@@ -62,8 +62,10 @@
       border-bottom: 4px solid var(--orange);
       box-shadow: 0 10px 26px rgba(57, 55, 71, 0.16);
     }
-    .control-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .control-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--white); }
+    .control-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .control-head h1 { margin: 0; font-size: 1.45rem; font-weight: 800; color: var(--white); font-family: var(--font-ar); }
+    .hero-cta { margin: 0 0 16px; font-size: 0.94rem; color: var(--grey-light); font-family: var(--font-ar); line-height: 1.65; }
+    .control-bar[dir="rtl"] { text-align: right; font-family: var(--font-ar); }
     .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill { background: var(--purple-dark); border: 1px solid #535066; color: var(--grey-light); font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; }
     .pill.price { border-color: var(--orange); color: var(--white); background: rgba(242, 79, 38, 0.22); }
@@ -245,34 +247,35 @@
 </head>
 <body>
   <div class="container">
-    <div class="control-bar">
+    <div class="control-bar" id="control-bar" dir="rtl">
       <div class="control-head">
-        <h1>Official Character Profile &amp; Natal Chart Report</h1>
+        <h1 id="hero-title">تحليل الشخصية الشامل من البرج والخريطة الفلكية</h1>
         <div class="pill-row" id="meta"></div>
       </div>
+      <p class="hero-cta" id="hero-cta">أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!</p>
       <div class="form-grid">
         <div class="field">
-          <label>Person Name / الاسم *</label>
-          <input id="full_name" placeholder="e.g., Omar / مثال: عمر" autocomplete="off" />
+          <label id="lbl-name">اسم الشخص *</label>
+          <input id="full_name" placeholder="مثال: ناصر" autocomplete="off" />
         </div>
         <div class="field">
-          <label>Gender / الجنس *</label>
+          <label id="lbl-gender">الجنس *</label>
           <select id="gender">
-            <option value="male">Male / ذكر</option>
-            <option value="female">Female / أنثى</option>
+            <option value="male">ذكر / Male</option>
+            <option value="female">أنثى / Female</option>
           </select>
         </div>
         <div class="field">
-          <label>Birth Date (YYYY-MM-DD) *</label>
+          <label id="lbl-date">تاريخ الميلاد *</label>
           <input id="birth_date" type="date" />
         </div>
         <div class="field">
-          <label>Birth City / المدينة</label>
-          <input id="birth_city" placeholder="e.g., Riyadh / مثال: الرياض" autocomplete="off" />
+          <label id="lbl-city">المدينة والدولة (أقرب مدينة)</label>
+          <input id="birth_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" />
         </div>
         <div class="field">
-          <label>Language / اللغة</label>
-          <select id="language">
+          <label id="lbl-lang">لغة التقرير / Language</label>
+          <select id="language" onchange="applyUiLanguage()">
             <option value="ar">العربية (Arabic)</option>
             <option value="en">English</option>
           </select>
@@ -282,16 +285,16 @@
       <div id="form-error" style="color:#ff8a6b;font-size:0.86rem;margin-top:8px;display:none;"></div>
 
       <div class="vip-row" id="vip-row" style="display:none;">
-        <input id="vip_code" placeholder="Free Trial / VIP Code / كود التفعيل" />
-        <button class="btn-white" onclick="redeemVipCode()">Unlock With Code / تفعيل الكود</button>
+        <input id="vip_code" placeholder="كود التفعيل / VIP Code" />
+        <button class="btn-white" onclick="redeemVipCode()">تفعيل الكود / Unlock</button>
         <span id="vip-status" style="font-size:0.82rem;color:#D1D1D1;"></span>
       </div>
 
       <div class="btn-row">
-        <button class="btn-orange" id="btn-free" onclick="generateReport()">Generate Character Profile (Free) / إنشاء التقرير مجاناً</button>
-        <button class="btn-orange" id="btn-checkout" style="display:none;" onclick="startCheckout()">Pay $0.50 USDC (Stellar QR / Wallet)</button>
-        <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">Download / Print PDF</button>
-        <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">Save AI Knowledge (.md)</button>
+        <button class="btn-orange" id="btn-free" onclick="generateReport()">أنشئ تقرير تحليل الشخصية الآن (مجاناً)</button>
+        <button class="btn-orange" id="btn-checkout" style="display:none;" onclick="startCheckout()">فتح التقرير الكامل ($0.50 USDC)</button>
+        <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">تحميل / طباعة التقرير PDF</button>
+        <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">حفظ ملف الذكاء الاصطناعي (.md)</button>
       </div>
     </div>
 
@@ -313,7 +316,30 @@
     let vipSessionToken = null;
     let pollTimer = null;
 
+    window.applyUiLanguage = function() {
+      const ar = document.getElementById('language').value === 'ar';
+      const bar = document.getElementById('control-bar');
+      bar.setAttribute('dir', ar ? 'rtl' : 'ltr');
+      document.getElementById('hero-title').textContent = ar
+        ? 'تحليل الشخصية الشامل من البرج والخريطة الفلكية'
+        : 'Official Zodiac & Natal Chart Character Report';
+      document.getElementById('hero-cta').textContent = ar
+        ? 'أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!'
+        : 'Enter a person’s name, birth date, and city & country below to instantly generate an official Zodiac & Natal Chart character report (strengths, outer & inner traits, how to deal with them) — plus a live AI Advisor!';
+      document.getElementById('lbl-name').textContent = ar ? 'اسم الشخص *' : 'Person Name *';
+      document.getElementById('full_name').placeholder = ar ? 'مثال: ناصر' : 'e.g., Nasser';
+      document.getElementById('lbl-gender').textContent = ar ? 'الجنس *' : 'Gender *';
+      document.getElementById('lbl-date').textContent = ar ? 'تاريخ الميلاد *' : 'Birth Date *';
+      document.getElementById('lbl-city').textContent = ar ? 'المدينة والدولة (أقرب مدينة)' : 'City & Country (Nearest City)';
+      document.getElementById('birth_city').placeholder = ar ? 'مثال: الرياض، السعودية' : 'e.g., Riyadh, Saudi Arabia';
+      document.getElementById('btn-free').textContent = ar ? 'أنشئ تقرير تحليل الشخصية الآن (مجاناً)' : 'Generate Zodiac Character Report Now (Free)';
+      document.getElementById('btn-checkout').textContent = ar ? 'فتح التقرير الكامل ($0.50 USDC)' : 'Unlock Full Character Report ($0.50 USDC)';
+      document.getElementById('btn-pdf').textContent = ar ? 'تحميل / طباعة التقرير PDF' : 'Download / Print PDF Report';
+      document.getElementById('btn-md').textContent = ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Knowledge (.md)';
+    };
+
     async function init() {
+      applyUiLanguage();
       // Track page visit for owner analytics
       fetch('/api/track', {
         method: 'POST',

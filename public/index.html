@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Official Character Profile & Natal Chart Report — Stellar x402</title>
+  <!-- Clean fallback webfonts if visitor doesn't have local Jannah LT / Basic Sans Heavy installed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Optional self-hosted font files: drop Jannah-LT.woff2 & Basic-Sans-Heavy.woff2 into public/fonts/ for all online visitors */
+    @font-face {
+      font-family: "Basic Sans Heavy";
+      src: local("Basic Sans Heavy"), local("BasicSans-Heavy"), url("/fonts/Basic-Sans-Heavy.woff2") format("woff2"), url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
+      font-weight: 700 900;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Jannah LT";
+      src: local("Jannah LT"), local("JannahLT-Regular"), local("Jannah"), url("/fonts/Jannah-LT.woff2") format("woff2"), url("/fonts/Jannah-LT.ttf") format("truetype");
+      font-weight: 400 700;
+      unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+      font-display: swap;
+    }
+
+    :root {
+      /* Exact Salla Store Brand Palette */
+      --orange: #F24F26;
+      --orange-hover: #d8411b;
+      --orange-soft: #fff3ef;
+      --purple: #393747;
+      --purple-dark: #2c2a38;
+      --grey-light: #D1D1D1;
+      --grey-bg: #f6f6f7;
+      --grey-dark: #737373;
+      --white: #FFFFFF;
+      --font-en: "Basic Sans Heavy", "Montserrat", system-ui, sans-serif;
+      --font-ar: "Jannah LT", "Basic Sans Heavy", "Tajawal", Tahoma, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--grey-bg);
+      color: var(--purple);
+      font-family: var(--font-en);
+      line-height: 1.7;
+      padding: 20px;
+    }
+    body.embed { background: var(--white); padding: 8px; }
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* Top Brand Control Bar */
+    .control-bar {
+      background: var(--purple);
+      color: var(--white);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      border-bottom: 4px solid var(--orange);
+      box-shadow: 0 10px 26px rgba(57, 55, 71, 0.16);
+    }
+    .control-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .control-head h1 { margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--white); }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { background: var(--purple-dark); border: 1px solid #535066; color: var(--grey-light); font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; }
+    .pill.price { border-color: var(--orange); color: var(--white); background: rgba(242, 79, 38, 0.22); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--grey-light); margin-bottom: 4px; font-family: var(--font-ar); }
+    .field input, .field select {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #555269;
+      background: var(--purple-dark); color: var(--white); font-size: 0.9rem; font-family: var(--font-ar);
+    }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--orange); }
+
+    .vip-row {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(209, 209, 209, 0.18);
+    }
+    .vip-row input {
+      max-width: 240px; padding: 8px 12px; border-radius: 8px; border: 1px solid #555269;
+      background: var(--purple-dark); color: var(--white); font-size: 0.86rem; text-transform: uppercase;
+    }
+
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    button { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.15s; font-family: var(--font-ar); }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-orange:hover { background: var(--orange-hover); }
+    .btn-white { background: var(--white); color: var(--purple); }
+    .btn-white:hover { background: var(--grey-light); }
+    .btn-outline { background: transparent; color: var(--white); border: 1px solid var(--grey-light); }
+    .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+
+    /* Checkout Panel */
+    .checkout-panel {
+      background: var(--white);
+      border: 2px solid var(--orange);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 8px 24px rgba(242, 79, 38, 0.12);
+    }
+    .checkout-grid { display: grid; grid-template-columns: 230px 1fr; gap: 22px; align-items: center; }
+    @media (max-width: 720px) { .checkout-grid { grid-template-columns: 1fr; } }
+    .qr-wrap { background: var(--white); border: 1px solid var(--grey-light); border-radius: 12px; padding: 10px; text-align: center; }
+    .qr-wrap svg { width: 200px; height: 200px; display: block; margin: 0 auto; }
+    .pay-detail { background: var(--grey-bg); border: 1px solid var(--grey-light); border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 0.86rem; word-break: break-all; }
+    .pay-detail strong { color: var(--purple); }
+
+    /* Official Report Paper */
+    .report {
+      background: var(--white);
+      border: 1px solid var(--grey-light);
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 4px 20px rgba(57, 55, 71, 0.06);
+      text-align: left;
+      font-family: var(--font-en);
+    }
+    .report[dir="rtl"] {
+      text-align: right;
+      font-family: var(--font-ar);
+    }
+    .num { font-family: var(--font-en); direction: ltr; display: inline-block; }
+    .svg-banner svg { width: 100%; height: auto; display: block; border-radius: 14px; }
+    .subject-bar {
+      display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between;
+      padding: 12px 16px; margin-top: 14px; background: var(--grey-bg);
+      border: 1px solid var(--grey-light); border-radius: 10px; font-size: 0.88rem; color: var(--grey-dark);
+    }
+    .subject-bar strong { color: var(--purple); }
+
+    .section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--grey-light); }
+    .section h2 { margin: 0 0 10px; font-size: 1.38rem; color: var(--purple); font-weight: 800; }
+    .section-note {
+      background: var(--grey-bg); border-left: 4px solid var(--orange); padding: 12px 14px;
+      border-radius: 8px; font-size: 0.9rem; color: var(--purple); margin-bottom: 16px;
+    }
+    .report[dir="rtl"] .section-note { border-left: 0; border-right: 4px solid var(--orange); }
+
+    /* Natal Wheel + Legend */
+    .wheel-layout { display: grid; grid-template-columns: minmax(280px, 430px) 1fr; gap: 22px; align-items: center; }
+    @media (max-width: 780px) { .wheel-layout { grid-template-columns: 1fr; } }
+    .wheel-box svg { width: 100%; height: auto; display: block; border: 1px solid var(--grey-light); border-radius: 14px; }
+    .legend-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .legend-table th { text-align: left; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--grey-dark); border-bottom: 2px solid var(--purple); padding: 7px 8px; }
+    .legend-table td { padding: 7px 8px; border-bottom: 1px solid #ebebee; text-align: left; color: var(--purple); }
+    .report[dir="rtl"] .legend-table th,
+    .report[dir="rtl"] .legend-table td { text-align: right; letter-spacing: 0; text-transform: none; }
+    .p-dot { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid; font-weight: 700; margin-inline-end: 6px; font-size: 0.9rem; vertical-align: middle; }
+
+    /* Sign Intro */
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
+    .meta-card { background: var(--grey-bg); border: 1px solid var(--grey-light); border-radius: 10px; padding: 10px 12px; }
+    .meta-card small { display: block; color: var(--grey-dark); font-size: 0.76rem; }
+    .meta-card strong { font-size: 0.96rem; color: var(--purple); }
+    .gift-box { background: var(--orange-soft); border: 1px solid var(--orange); border-radius: 12px; padding: 14px 16px; margin: 14px 0; color: var(--purple); }
+    .clean-list { padding-left: 20px; padding-right: 0; margin: 8px 0; }
+    .report[dir="rtl"] .clean-list { padding-left: 0; padding-right: 22px; }
+    .clean-list li { margin: 6px 0; color: var(--purple); }
+
+    /* Sun & Moon */
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .core-card { border: 1px solid var(--grey-light); border-top: 4px solid var(--purple); border-radius: 14px; padding: 18px; background: var(--white); }
+    .core-card h3 { margin: 0 0 4px; font-size: 1.06rem; color: var(--purple); }
+    .who-sees { font-size: 0.82rem; color: var(--grey-dark); margin-bottom: 10px; }
+    .energy-box { border-radius: 10px; padding: 11px 13px; margin-top: 10px; font-size: 0.88rem; border: 1px solid var(--grey-light); }
+    .energy-bal { background: var(--white); border-inline-start: 4px solid var(--purple); }
+    .energy-high { background: var(--orange-soft); border-inline-start: 4px solid var(--orange); }
+    .energy-low { background: var(--grey-bg); border-inline-start: 4px solid var(--grey-dark); }
+    .energy-title { font-weight: 700; font-size: 0.84rem; margin-bottom: 3px; color: var(--purple); }
+    .example-line { margin-top: 6px; color: var(--grey-dark); font-size: 0.84rem; }
+
+    /* Planet Cards */
+    .planet-card { border: 1px solid var(--grey-light); border-radius: 12px; padding: 16px 18px; margin-top: 14px; background: var(--white); break-inside: avoid; }
+    .planet-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .planet-card-head h3 { margin: 0; font-size: 1.04rem; color: var(--purple); }
+    .strength-badge { font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--grey-bg); color: var(--purple); border: 1px solid var(--grey-light); }
+    .kv-row { margin: 6px 0; font-size: 0.92rem; color: var(--purple); }
+    .kv-label { font-weight: 700; color: var(--purple); }
+    .merge-box { background: var(--grey-bg); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 0.92rem; }
+
+    /* Summaries */
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .sum-card { border: 1px solid var(--grey-light); border-radius: 12px; padding: 16px; background: var(--white); break-inside: avoid; }
+    .sum-card h3 { margin: 0 0 8px; font-size: 1.02rem; color: var(--purple); }
+    .mars-box { background: var(--orange-soft); border: 1.5px solid var(--orange); border-radius: 12px; padding: 16px 18px; margin-top: 14px; break-inside: avoid; }
+    .mars-box h3 { margin: 0 0 6px; color: var(--orange); font-size: 1.06rem; }
+
+    /* Action Lists */
+    .dos-card { background: var(--white); border: 1.5px solid var(--purple); border-radius: 12px; padding: 16px 18px; break-inside: avoid; }
+    .donts-card { background: var(--orange-soft); border: 1.5px solid var(--orange); border-radius: 12px; padding: 16px 18px; break-inside: avoid; }
+    .dos-card h3 { margin: 0 0 8px; color: var(--purple); }
+    .donts-card h3 { margin: 0 0 8px; color: var(--orange); }
+
+    /* How to Deal */
+    .deal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 12px; }
+    .deal-card { border: 1px solid var(--grey-light); border-top: 3px solid var(--orange); border-radius: 10px; padding: 14px; background: var(--white); break-inside: avoid; }
+    .deal-card h4 { margin: 0 0 6px; font-size: 0.95rem; color: var(--purple); }
+    .deal-card p { margin: 0; font-size: 0.88rem; color: var(--grey-dark); }
+
+    /* Interactive Character Advisor Chat Panel */
+    .agent-panel {
+      background: var(--white);
+      border: 2px solid var(--purple);
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-top: 24px;
+      box-shadow: 0 6px 24px rgba(57, 55, 71, 0.08);
+    }
+    .agent-panel[dir="rtl"] { text-align: right; font-family: var(--font-ar); }
+    .agent-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .agent-head h2 { margin: 0; font-size: 1.25rem; color: var(--purple); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip {
+      background: var(--grey-bg); border: 1px solid var(--grey-light); color: var(--purple);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--orange); color: var(--orange); }
+    .chat-log { max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+    .msg { padding: 13px 16px; border-radius: 12px; font-size: 0.92rem; }
+    .msg-user { background: var(--purple); color: var(--white); align-self: flex-end; max-width: 85%; }
+    .msg-bot { background: var(--grey-bg); border: 1px solid var(--grey-light); color: var(--purple); align-self: flex-start; width: 100%; }
+    .msg-tips { margin: 8px 0 0; padding-inline-start: 20px; }
+    .msg-tips li { margin: 5px 0; }
+    .msg-disclaimer { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--grey-light); font-size: 0.8rem; color: var(--grey-dark); }
+    .chat-input-row { display: flex; gap: 10px; margin-top: 10px; }
+    .chat-input-row input {
+      flex: 1; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--grey-light); font-size: 0.94rem; color: var(--purple);
+    }
+    .chat-input-row input:focus { outline: none; border-color: var(--orange); }
+
+    pre { background: var(--purple); color: var(--white); padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 0.8rem; direction: ltr; text-align: left; }
+
+    @media print {
+      body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .control-bar, .x402-panel, .agent-panel, .checkout-panel { display: none !important; }
+      .report { border: 0; box-shadow: none; padding: 0; }
+      .core-card, .planet-card, .sum-card, .mars-box, .dos-card, .donts-card, .deal-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="control-bar">
+      <div class="control-head">
+        <h1>Official Character Profile &amp; Natal Chart Report</h1>
+        <div class="pill-row" id="meta"></div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Person Name / الاسم *</label>
+          <input id="full_name" value="Nasser" placeholder="e.g., Nasser / سارة" />
+        </div>
+        <div class="field">
+          <label>Gender / الجنس *</label>
+          <select id="gender">
+            <option value="male">Male / ذكر</option>
+            <option value="female">Female / أنثى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Birth Date (YYYY-MM-DD) *</label>
+          <input id="birth_date" type="date" value="1992-05-26" />
+        </div>
+        <div class="field">
+          <label>Birth City / المدينة</label>
+          <input id="birth_city" value="Jubail Industrial City" placeholder="Nearest city" />
+        </div>
+        <div class="field">
+          <label>Language / اللغة</label>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="ar">العربية (Arabic)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="vip-row">
+        <input id="vip_code" placeholder="Free Trial / VIP / Salla Code" />
+        <button class="btn-white" onclick="redeemVipCode()">Unlock With Code / تفعيل الكود</button>
+        <span id="vip-status" style="font-size:0.82rem;color:#D1D1D1;"></span>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-orange" id="btn-checkout" onclick="startCheckout()">Pay $0.50 USDC (Stellar QR / Wallet)</button>
+        <button class="btn-white" id="btn-demo" onclick="generateReport()">Free Preview (Test Mode)</button>
+        <button class="btn-outline" onclick="window.print()">Download / Print PDF</button>
+        <button class="btn-outline" onclick="downloadAiKnowledge()">Save AI Knowledge (.md)</button>
+        <button class="btn-outline" onclick="checkPaywall()">Stellar x402 API</button>
+      </div>
+    </div>
+
+    <div id="checkout-box"></div>
+    <div id="x402-box"></div>
+    <div id="report-root"></div>
+    <div id="agent-root"></div>
+  </div>
+
+  <script>
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      document.body.classList.add('embed');
+    }
+
+    let currentReport = null;
+    let chatHistory = [];
+    let isDemoMode = true;
+    let paidOrderMemo = null;
+    let vipSessionToken = null;
+    let pollTimer = null;
+
+    async function init() {
+      const res = await fetch('/skills');
+      const data = await res.json();
+      const s = data.skills[0];
+      isDemoMode = Boolean(data.demoMode);
+      document.getElementById('meta').innerHTML = `
+        <span class="pill price">Profile + 5 AI Questions: ${s?.price || '$0.50'} USDC</span>
+        <span class="pill">${data.networkLabel || data.network}</span>
+      `;
+      if (!isDemoMode) {
+        document.getElementById('btn-demo').style.display = 'none';
+      } else {
+        generateReport();
+      }
+    }
+
+    function getPayload() {
+      return {
+        full_name: document.getElementById('full_name').value,
+        gender: document.getElementById('gender').value,
+        birth_date: document.getElementById('birth_date').value,
+        birth_city: document.getElementById('birth_city').value,
+        language: document.getElementById('language').value
+      };
+    }
+
+    window.redeemVipCode = async function() {
+      const code = document.getElementById('vip_code').value.trim();
+      const status = document.getElementById('vip-status');
+      if (!code) { status.textContent = 'Enter a code first.'; return; }
+      status.textContent = 'Checking code...';
+      try {
+        const res = await fetch('/access/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, payload: getPayload() })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          status.textContent = data.error || 'Invalid code.';
+          return;
+        }
+        vipSessionToken = data.sessionToken;
+        paidOrderMemo = null;
+        status.textContent = `Unlocked! (${data.chatCredits} free AI questions included)`;
+        document.getElementById('checkout-box').innerHTML = '';
+        renderFullReport(data.report);
+      } catch {
+        status.textContent = 'Network error checking code.';
+      }
+    };
+
+    window.startCheckout = async function() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      const box = document.getElementById('checkout-box');
+      box.innerHTML = '<div class="checkout-panel">Creating your Stellar USDC payment invoice...</div>';
+      const res = await fetch('/checkout/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(getPayload())
+      });
+      const order = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div class="checkout-panel" style="color:#F24F26;">${order.error}</div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="checkout-panel">
+          <h3 style="margin:0 0 8px;color:#393747;">Unlock Full Character Profile + 5 AI Advisor Questions (<span class="num">${order.amount} USDC</span>)</h3>
+          <div style="font-size:0.86rem;color:#737373;margin-bottom:14px;">Scan with <strong>Lobstr, Freighter, Beans, or any Stellar wallet</strong> — or send manually with the exact Memo below (${order.network}).</div>
+          <div class="checkout-grid">
+            <div class="qr-wrap">
+              ${order.qrSvg}
+              <a href="${order.sep7Uri}" style="display:inline-block;margin-top:8px;color:#F24F26;font-size:0.84rem;font-weight:700;text-decoration:none;">Open in Stellar Wallet →</a>
+            </div>
+            <div>
+              <div class="pay-detail"><strong>Amount:</strong> <span class="num">${order.amount} USDC</span> (Official Circle USDC)</div>
+              <div class="pay-detail"><strong>Destination Wallet:</strong> <code class="num">${order.payTo}</code></div>
+              <div class="pay-detail"><strong>Required Memo (Text):</strong> <code class="num" style="font-size:1rem;color:#F24F26;font-weight:800;">${order.memo}</code></div>
+              <div class="btn-row" style="margin-top:12px;">
+                <button class="btn-orange" onclick="verifyOrder('${order.memo}')">I Paid — Verify &amp; Unlock Now</button>
+                <span id="pay-status" style="align-self:center;font-size:0.86rem;color:#737373;">Waiting for Stellar confirmation (~5s)...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      pollTimer = setInterval(() => verifyOrder(order.memo, true), 4500);
+    };
+
+    window.verifyOrder = async function(memo, silent = false) {
+      const statusEl = document.getElementById('pay-status');
+      if (!silent && statusEl) statusEl.textContent = 'Checking Stellar Horizon...';
+      try {
+        const res = await fetch('/checkout/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ memo })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (statusEl) statusEl.textContent = data.error;
+          return;
+        }
+        if (data.paid && data.report) {
+          if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+          paidOrderMemo = data.memo;
+          vipSessionToken = null;
+          document.getElementById('checkout-box').innerHTML = `
+            <div class="checkout-panel" style="background:#fff3ef;">
+              <strong style="color:#F24F26;">Payment Confirmed On-Chain!</strong>
+              <span style="font-size:0.86rem;color:#393747;"> TX: <code class="num">${data.txHash.slice(0,16)}...</code> · ${data.chatCredits} AI Advisor questions unlocked below.</span>
+            </div>
+          `;
+          renderFullReport(data.report);
+        } else if (!silent && statusEl) {
+          statusEl.textContent = 'Not seen on Stellar yet — send USDC with the exact Memo and wait ~5 seconds.';
+        }
+      } catch {
+        if (!silent && statusEl) statusEl.textContent = 'Error checking Stellar Horizon.';
+      }
+    };
+
+    window.generateReport = async function() {
+      document.getElementById('x402-box').innerHTML = '';
+      const root = document.getElementById('report-root');
+      root.innerHTML = '<div class="report">Calculating exact planetary positions and preparing character profile...</div>';
+      const res = await fetch('/demo/natal-chart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(getPayload())
+      });
+      const d = await res.json();
+      if (!res.ok) {
+        root.innerHTML = `<div class="report" style="color:#F24F26;">${d.error}</div>`;
+        return;
+      }
+      renderFullReport(d);
+    };
+
+    function renderFullReport(d) {
+      const root = document.getElementById('report-root');
+      currentReport = d;
+      chatHistory = [];
+
+      const ar = d.language === 'ar';
+      const L = ar ? {
+        chartTitle: 'الخريطة الفلكية الكاملة (الناتال شارت)',
+        chartNote: 'توضح الخريطة أدناه مواقع الكواكب العشرة بأيقوناتها ودرجاتها الدقيقة في الأبراج والمنازل الطبيعية (1–12) لمتابعة القراءة بسهولة.',
+        planetCol: 'الكوكب', signCol: 'البرج', degCol: 'الدرجة', houseCol: 'المنزل',
+        element: 'العنصر', modality: 'النوع', ruler: 'الكوكب المسيطر', house: 'المنزل الطبيعي',
+        nameMeaning: 'معنى الاسم والرمز',
+        strengthsTitle: 'نقاط القوة والمهارات',
+        uniqueGift: 'ميزة فريدة في هذا البرج',
+        balancing: 'البرج الموازن', harmonious: 'الأبراج المنسجمة',
+        attitude: 'طاقة الكوكب:', houseLbl: 'معنى المنزل:', mergeLbl: 'كيف يندمجان معاً:',
+        uniqueFeatures: 'السمات والمميزات الفريدة',
+        coreStrengths: 'أبرز نقاط القوة',
+        minimize: 'ما يُفضَّل موازنته وتخفيفه بلطف'
+      } : {
+        chartTitle: 'Visual Natal Chart & Planetary Positions',
+        chartNote: 'Follow along with the profile using the visual chart wheel and planetary table below (local noon · Natural Houses 1–12).',
+        planetCol: 'Planet', signCol: 'Zodiac Sign', degCol: 'Degree', houseCol: 'Natural House',
+        element: 'Element', modality: 'Modality', ruler: 'Ruling Planet', house: 'Natural House',
+        nameMeaning: 'Meaning of the Sign',
+        strengthsTitle: 'Core Strengths & Skills',
+        uniqueGift: 'Unique Gift of This Sign',
+        balancing: 'Balancing Sign', harmonious: 'Harmonious Signs',
+        attitude: 'Planet Attitude:', houseLbl: 'House Meaning:', mergeLbl: 'How They Merge:',
+        uniqueFeatures: 'Unique Features',
+        coreStrengths: 'Core Strengths',
+        minimize: 'What to Gently Minimize or Balance'
+      };
+
+      const renderCoreCard = (c) => `
+        <div class="core-card">
+          <h3>${c.roleTitle}</h3>
+          <div class="who-sees">${c.whoSees}</div>
+          <div style="font-size:0.9rem;">${c.meaning}</div>
+          <div class="energy-box energy-bal">
+            <div class="energy-title">${c.balanced.label}</div>
+            <div>${c.balanced.traits}</div>
+            <div class="example-line">${c.balanced.example}</div>
+          </div>
+          <div class="energy-box energy-high">
+            <div class="energy-title">${c.high.label}</div>
+            <div>${c.high.traits}</div>
+            <div class="example-line">${c.high.example}</div>
+          </div>
+          <div class="energy-box energy-low">
+            <div class="energy-title">${c.low.label}</div>
+            <div>${c.low.traits}</div>
+            <div class="example-line">${c.low.example}</div>
+          </div>
+        </div>
+      `;
+
+      root.innerHTML = `
+        <article class="report" dir="${d.dir}">
+          <div class="svg-banner">${d.zodiacEmblemSvg}</div>
+          <div class="subject-bar">
+            <span><strong>${ar ? 'الاسم:' : 'Name:'}</strong> ${d.subject.name} (${d.subject.gender})</span>
+            <span><strong>${ar ? 'تاريخ الميلاد:' : 'Birth Date:'}</strong> <span class="num">${d.subject.birthDate}</span></span>
+            <span><strong>${ar ? 'المدينة:' : 'City:'}</strong> ${d.subject.city}</span>
+            <span><strong>${ar ? 'الوقت:' : 'Birth Time:'}</strong> ${d.subject.birthTime}</span>
+          </div>
+
+          ${d.aiWelcomeNote ? `<div class="section-note" style="margin-top:16px;">${d.aiWelcomeNote}</div>` : ''}
+
+          <section class="section">
+            <h2>${L.chartTitle}</h2>
+            <div class="section-note">${L.chartNote}</div>
+            <div class="wheel-layout">
+              <div class="wheel-box">${d.natalWheelSvg}</div>
+              <div>
+                <table class="legend-table">
+                  <thead>
+                    <tr>
+                      <th>${L.planetCol}</th>
+                      <th>${L.signCol}</th>
+                      <th>${L.degCol}</th>
+                      <th>${L.houseCol}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${d.planets.map(p => `
+                      <tr>
+                        <td><span class="p-dot" style="color:${p.color};border-color:${p.color};">${p.symbol}</span><strong>${p.planet}</strong></td>
+                        <td>${p.signSymbol} ${p.sign}</td>
+                        <td><span class="num">${p.degree}</span></td>
+                        <td>${p.houseLabel}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>${d.zodiacOverview.title}</h2>
+            <div class="meta-grid">
+              <div class="meta-card"><small>${L.element}</small><strong>${d.zodiacOverview.element}</strong></div>
+              <div class="meta-card"><small>${L.modality}</small><strong>${d.zodiacOverview.modality}</strong></div>
+              <div class="meta-card"><small>${L.ruler}</small><strong>${d.zodiacOverview.ruler}</strong></div>
+              <div class="meta-card"><small>${L.house}</small><strong>${d.zodiacOverview.naturalHouse}</strong></div>
+            </div>
+            <p style="font-size:0.84rem;color:var(--grey-dark);margin-top:4px;">${d.zodiacOverview.dateNote}</p>
+            <p><strong>${L.nameMeaning}:</strong> ${d.zodiacOverview.nameMeaning}</p>
+            <p>${d.zodiacOverview.overview}</p>
+            <h3>${L.strengthsTitle}</h3>
+            <ul class="clean-list">${d.zodiacOverview.strengths.map(s => `<li>${s}</li>`).join('')}</ul>
+            <div class="gift-box"><strong>${L.uniqueGift}:</strong> ${d.zodiacOverview.uniqueGift}</div>
+            <p style="font-size:0.9rem;"><strong>${L.balancing}:</strong> ${d.zodiacOverview.balancingSign}</p>
+            <p style="font-size:0.9rem;"><strong>${L.harmonious}:</strong> ${d.zodiacOverview.harmoniousSigns}</p>
+          </section>
+
+          <section class="section">
+            <h2>${d.coreCharacters.title}</h2>
+            <div class="section-note">${d.coreCharacters.explanation}</div>
+            <div class="two-col">
+              ${renderCoreCard(d.coreCharacters.sun)}
+              ${renderCoreCard(d.coreCharacters.moon)}
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>${d.planetByPlanet.title}</h2>
+            <div class="section-note">${d.planetByPlanet.orderExplanation}</div>
+            ${d.planetByPlanet.items.map(item => `
+              <div class="planet-card">
+                <div class="planet-card-head">
+                  <h3><span class="p-dot" style="color:${item.color};border-color:${item.color};">${item.symbol}</span><span class="num">${item.order}.</span> ${item.placement}</h3>
+                  <span class="strength-badge">${item.strengthLabel}</span>
+                </div>
+                <div class="kv-row"><span class="kv-label">${L.attitude}</span> ${item.planetAttitude}</div>
+                <div class="kv-row"><span class="kv-label">${L.houseLbl}</span> ${item.houseMeaning}</div>
+                <div class="merge-box">
+                  <div><span class="kv-label">${L.mergeLbl}</span> ${item.mergedExplanation}</div>
+                  <div class="example-line">${item.example}</div>
+                </div>
+              </div>
+            `).join('')}
+          </section>
+
+          <section class="section">
+            <h2>${d.summaries.title}</h2>
+            <div class="summary-grid">
+              <div class="sum-card">
+                <h3>${L.uniqueFeatures}</h3>
+                <ul class="clean-list">${d.summaries.uniqueFeatures.map(x => `<li>${x}</li>`).join('')}</ul>
+              </div>
+              <div class="sum-card">
+                <h3>${L.coreStrengths}</h3>
+                <ul class="clean-list">${d.summaries.strengths.map(x => `<li>${x}</li>`).join('')}</ul>
+              </div>
+              <div class="sum-card">
+                <h3>${L.minimize}</h3>
+                <ul class="clean-list">${d.summaries.minimizeOrBalance.map(x => `<li>${x}</li>`).join('')}</ul>
+              </div>
+            </div>
+            <div class="mars-box">
+              <h3>${d.summaries.whereYouNeverStop.title}</h3>
+              <p style="margin:0;">${d.summaries.whereYouNeverStop.description}</p>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>${d.dosAndDonts.title}</h2>
+            <div class="two-col">
+              <div class="dos-card">
+                <h3>${d.dosAndDonts.dosTitle}</h3>
+                <ul class="clean-list">${d.dosAndDonts.dos.map(x => `<li>${x}</li>`).join('')}</ul>
+              </div>
+              <div class="donts-card">
+                <h3>${d.dosAndDonts.dontsTitle}</h3>
+                <ul class="clean-list">${d.dosAndDonts.donts.map(x => `<li>${x}</li>`).join('')}</ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>${d.howToDeal.title}</h2>
+            <div class="deal-grid">
+              ${d.howToDeal.items.map(card => `
+                <div class="deal-card">
+                  <h4>${card.label}</h4>
+                  <p>${card.text}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </article>
+      `;
+
+      renderAgentPanel(d);
+    }
+
+    function renderAgentPanel(d) {
+      const ar = d.language === 'ar';
+      const name = d.subject.name;
+      const chips = d.suggestedQuestions || [];
+
+      document.getElementById('agent-root').innerHTML = `
+        <section class="agent-panel" dir="${d.dir}">
+          <div class="agent-head">
+            <h2>${ar ? `اسأل المستشار الذكي حول شخصية ${name}` : `Ask the Character Advisor About ${name}`}</h2>
+            <span class="strength-badge" id="ai-mode-badge">${ar ? 'ملف الشخصية كمرجع + مهارات التواصل' : 'Profile Reference + Open Communication Advice'}</span>
+          </div>
+          <div style="font-size:0.88rem;color:var(--grey-dark);">
+            ${ar
+              ? `احكِ أي موقف أو مشكلة متكررة مع ${name}، وسيساعدك المستشار بشرح مرن ونصائح عملية بالاستعانة بهذا الملف كمرجع.`
+              : `Describe any real-life situation or repeated issue with ${name} for flexible explanations and practical tips anchored in this profile.`}
+          </div>
+          <div class="section-note" style="margin:12px 0;font-size:0.84rem;">
+            ${ar
+              ? `<strong>نصيحة ذكية:</strong> يمكنك تحميل هذا التقرير بصيغة <strong>PDF</strong> أو <strong>ملف المعرفة (.md)</strong> من الأعلى وحفظه كمرجع دائم داخل أداتك المفضلة مثل <strong>ChatGPT</strong> أو <strong>Gemini</strong>.`
+              : `<strong>Smart Tip:</strong> Save this profile as a <strong>PDF</strong> or <strong>AI Knowledge File (.md)</strong> using the buttons above and upload it to your personal <strong>ChatGPT</strong> or <strong>Gemini</strong> as permanent context!`}
+          </div>
+          <div class="chip-row">
+            ${chips.map((c) => `<button type="button" class="chip" onclick="sendQuestion(${JSON.stringify(c).replace(/"/g, '&quot;')})">${c}</button>`).join('')}
+          </div>
+          <div class="chat-log" id="chat-log"></div>
+          <div class="chat-input-row">
+            <input id="chat-input" placeholder="${ar ? `اكتب موقفك أو سؤالك حول ${name} هنا...` : `Describe your situation or question about ${name}...`}" onkeydown="if(event.key==='Enter') sendQuestion()" />
+            <button class="btn-orange" onclick="sendQuestion()">${ar ? 'إرسال' : 'Ask'}</button>
+          </div>
+        </section>
+      `;
+    }
+
+    window.downloadAiKnowledge = function() {
+      if (!currentReport) return;
+      const d = currentReport;
+      const lines = [
+        `# ${d.title}`,
+        `Name: ${d.subject.name} (${d.subject.gender})`,
+        `Birth Date: ${d.subject.birthDate} | City: ${d.subject.city} | ${d.subject.birthTime}`,
+        ``,
+        `## Planetary Positions`,
+        ...d.planets.map(p => `- ${p.planet}: ${p.sign} (${p.degree}) — ${p.houseLabel}`),
+        ``,
+        `## Zodiac Overview`,
+        d.zodiacOverview.overview,
+        `Unique Gift: ${d.zodiacOverview.uniqueGift}`,
+        ``,
+        `## Core Personalities (Sun & Moon)`,
+        `- ${d.coreCharacters.sun.roleTitle}: Balanced (${d.coreCharacters.sun.balanced.traits}) | High (${d.coreCharacters.sun.high.traits}) | Low (${d.coreCharacters.sun.low.traits})`,
+        `- ${d.coreCharacters.moon.roleTitle}: Balanced (${d.coreCharacters.moon.balanced.traits}) | High (${d.coreCharacters.moon.high.traits}) | Low (${d.coreCharacters.moon.low.traits})`,
+        ``,
+        `## Planet-by-Planet (Strongest to Lowest)`,
+        ...d.planetByPlanet.items.map(i => `- ${i.placement}: ${i.mergedExplanation}`),
+        ``,
+        `## Summaries`,
+        ...d.summaries.uniqueFeatures.map(x => `- ${x}`),
+        `- ${d.summaries.whereYouNeverStop.title}: ${d.summaries.whereYouNeverStop.description}`,
+        ``,
+        `## ${d.dosAndDonts.dosTitle}`,
+        ...d.dosAndDonts.dos.map(x => `- ${x}`),
+        ``,
+        `## ${d.dosAndDonts.dontsTitle}`,
+        ...d.dosAndDonts.donts.map(x => `- ${x}`),
+        ``,
+        `## ${d.howToDeal.title}`,
+        ...d.howToDeal.items.map(i => `- ${i.label}: ${i.text}`)
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${d.subject.name.replace(/\s+/g, '_')}_Character_Profile_AI_Reference.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.sendQuestion = async function(prefill) {
+      const inputEl = document.getElementById('chat-input');
+      const question = (prefill ?? inputEl.value).trim();
+      if (!question || !currentReport) return;
+      inputEl.value = '';
+
+      const log = document.getElementById('chat-log');
+      log.innerHTML += `<div class="msg msg-user">${question.replace(/</g, '&lt;')}</div>`;
+      chatHistory.push({ role: 'user', text: question });
+
+      const pendingId = 'pending_' + Date.now();
+      log.innerHTML += `<div class="msg msg-bot" id="${pendingId}">...</div>`;
+      log.scrollTop = log.scrollHeight;
+
+      try {
+        let endpoint = '/demo/natal-chat';
+        const body = { report: currentReport, question, history: chatHistory };
+        if (paidOrderMemo) {
+          endpoint = '/checkout/chat';
+          body.memo = paidOrderMemo;
+        } else if (vipSessionToken) {
+          endpoint = '/access/chat';
+          body.sessionToken = vipSessionToken;
+        }
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const reply = await res.json();
+        const el = document.getElementById(pendingId);
+        if (!res.ok) {
+          el.innerHTML = `<span style="color:#F24F26;">${reply.error}</span>`;
+          return;
+        }
+        chatHistory.push({ role: 'advisor', text: reply.answer });
+        const badge = document.getElementById('ai-mode-badge');
+        if (badge && reply.aiLive) {
+          badge.textContent = `Live AI: ${reply.engine}`;
+          badge.style.background = '#fff3ef';
+          badge.style.color = '#F24F26';
+          badge.style.borderColor = '#F24F26';
+        }
+        el.innerHTML = `
+          <div>${reply.answer.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
+          ${(reply.tips || []).length ? `<ul class="msg-tips">${reply.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+          <div class="msg-disclaimer">${reply.disclaimer}</div>
+        `;
+        log.scrollTop = log.scrollHeight;
+      } catch {
+        document.getElementById(pendingId).innerText = 'Error contacting advisor.';
+      }
+    };
+
+    window.checkPaywall = async function() {
+      const box = document.getElementById('x402-box');
+      const [manifest, r1, r2] = await Promise.all([
+        fetch('/.well-known/x402.json').then(r => r.json()),
+        fetch('/paid/natal-chart', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(getPayload()) }),
+        fetch('/paid/natal-chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'test' }) })
+      ]);
+      const decode = (r) => {
+        const h = r.headers.get('payment-required') || r.headers.get('x-payment-required');
+        return h ? JSON.parse(atob(h)) : {};
+      };
+      box.innerHTML = `
+        <div class="report x402-panel" style="margin-bottom:20px;">
+          <h3 style="margin-top:0;color:#393747;">Stellar x402 Passive AI-Agent Endpoints Active</h3>
+          <p style="font-size:0.88rem;color:#737373;">Discovery: <code>/.well-known/x402.json</code> · Paid Report: HTTP ${r1.status} ($0.50 USDC) · Paid Q&amp;A: HTTP ${r2.status} ($0.10 USDC)</p>
+          <pre>${JSON.stringify({ discovery: manifest, reportInvoice: decode(r1).accepts?.[0], chatInvoice: decode(r2).accepts?.[0] }, null, 2)}</pre>
+        </div>
+      `;
+    };
+
+    init();
+  </script>
+</body>
+</html>

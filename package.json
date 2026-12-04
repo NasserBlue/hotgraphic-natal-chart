@@ -1,0 +1,21 @@
+{
+  "name": "hotgraphic-natal-chart",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "HotGraphic Asset #1 — Official Character Profile & Natal Chart Analyzer with Stellar USDC & x402",
+  "scripts": {
+    "start": "node server.js",
+    "test-402": "node test-402.js"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^14.0.0",
+    "@x402/core": "latest",
+    "@x402/express": "latest",
+    "@x402/fetch": "latest",
+    "@x402/stellar": "latest",
+    "astronomy-engine": "^2.1.19",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}

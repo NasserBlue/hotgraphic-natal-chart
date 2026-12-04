@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: stellar-character-profile
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: STELLAR_NETWORK
+        value: stellar:pubnet
+      - key: DEMO_MODE
+        value: "false"
+      - key: FACILITATOR_URL
+        value: https://channels.openzeppelin.com/x402
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: STELLAR_RECIPIENT
+        sync: false
+      - key: OZ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ACCESS_CODES
+        sync: false

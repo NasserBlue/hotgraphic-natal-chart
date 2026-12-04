@@ -1,0 +1,13 @@
+{
+  "id": "natal-chart",
+  "title": "Official Personal Character & Natal Chart Profile",
+  "price": "$0.50",
+  "description": "Balanced, positive, official third-person character profile (Male/Female, EN/AR) featuring a Zodiac emblem, Astrotheme-style Natal Chart wheel, Sun & Moon energy balance, strongest-to-lowest planet analysis, Things to Do/Avoid, How-to-Deal guide, and an interactive Character Q&A Advisor Agent.",
+  "inputs": [
+    { "name": "full_name", "label": "Person Name / الاسم", "placeholder": "e.g., Nasser / سارة", "required": true },
+    { "name": "gender", "label": "Gender / الجنس (male or female)", "placeholder": "male", "required": true },
+    { "name": "birth_date", "label": "Birth Date (YYYY-MM-DD) / تاريخ الميلاد", "placeholder": "1992-05-26", "required": true },
+    { "name": "birth_city", "label": "Birth City / المدينة", "placeholder": "e.g., Jubail Industrial City", "required": false },
+    { "name": "language", "label": "Language (en or ar)", "placeholder": "en", "required": false }
+  ]
+}

@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     /* Optional self-hosted font files: drop Jannah-LT.woff2 & Basic-Sans-Heavy.woff2 into public/fonts/ for all online visitors */
     @font-face {
@@ -237,9 +238,29 @@
 
     pre { background: var(--purple); color: var(--white); padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 0.8rem; direction: ltr; text-align: left; }
 
+    /* Google Sign-In & Saved Reports Bar */
+    .auth-bar {
+      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(209, 209, 209, 0.2);
+    }
+    .btn-google { background: #FFFFFF; color: #393747; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; }
+    .btn-google:hover { background: #f0f0f2; }
+    .saved-panel {
+      background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px;
+      padding: 16px 20px; margin-bottom: 20px; display: none;
+    }
+    .saved-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .saved-chip {
+      display: inline-flex; align-items: center; gap: 8px; background: var(--grey-bg);
+      border: 1px solid var(--grey-light); border-radius: 999px; padding: 6px 12px; font-size: 0.84rem; color: var(--purple);
+    }
+    .saved-chip button { background: transparent; padding: 0; font-size: 0.84rem; color: var(--purple); font-weight: 700; }
+    .saved-chip .del-btn { color: var(--grey-dark); margin-inline-start: 4px; }
+    .saved-chip .del-btn:hover { color: var(--orange); }
+
     @media print {
       body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .control-bar, .x402-panel, .agent-panel, .checkout-panel { display: none !important; }
+      .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel { display: none !important; }
       .report { border: 0; box-shadow: none; padding: 0; }
       .core-card, .planet-card, .sum-card, .mars-box, .dos-card, .donts-card, .deal-card { break-inside: avoid; }
     }
@@ -248,6 +269,13 @@
 <body>
   <div class="container">
     <div class="control-bar" id="control-bar" dir="rtl">
+      <div class="auth-bar" id="auth-bar">
+        <span id="auth-user-info" style="font-size:0.84rem;color:#D1D1D1;">سجّل الدخول بحساب Google لحفظ تقاريرك والعودة إليها في أي وقت</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">Sign in with Google / دخول بـ Google</button>
+          <button class="btn-outline" id="btn-google-logout" style="display:none;padding:7px 12px;font-size:0.8rem;" onclick="signOutGoogle()">خروج / Sign Out</button>
+        </div>
+      </div>
       <div class="control-head">
         <h1 id="hero-title">تحليل الشخصية الشامل من البرج والخريطة الفلكية</h1>
         <div class="pill-row" id="meta"></div>
@@ -298,6 +326,7 @@
       </div>
     </div>
 
+    <div id="saved-panel" class="saved-panel"></div>
     <div id="checkout-box"></div>
     <div id="x402-box"></div>
     <div id="report-root"></div>
@@ -315,6 +344,102 @@
     let paidOrderMemo = null;
     let vipSessionToken = null;
     let pollTimer = null;
+    let supabaseClient = null;
+    let authToken = null;
+    let authUser = null;
+
+    function authHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (authToken) h['Authorization'] = `Bearer ${authToken}`;
+      return h;
+    }
+
+    async function initAuth() {
+      try {
+        const cfg = await (await fetch('/api/auth/config')).json();
+        if (!cfg.enabled || !window.supabase) return;
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
+        document.getElementById('auth-bar').style.display = 'flex';
+
+        const applySession = async (session) => {
+          authToken = session?.access_token || null;
+          authUser = session?.user || null;
+          const ar = document.getElementById('language').value === 'ar';
+          if (authUser) {
+            document.getElementById('auth-user-info').textContent = ar
+              ? `مرحباً ${authUser.email} — تقاريرك تُحفظ تلقائياً في حسابك`
+              : `Signed in as ${authUser.email} — reports save automatically`;
+            document.getElementById('btn-google-login').style.display = 'none';
+            document.getElementById('btn-google-logout').style.display = 'inline-block';
+            loadSavedReports();
+          } else {
+            document.getElementById('auth-user-info').textContent = ar
+              ? 'سجّل الدخول بحساب Google لحفظ تقاريرك والعودة إليها في أي وقت'
+              : 'Sign in with Google to save your character reports permanently';
+            document.getElementById('btn-google-login').style.display = 'inline-flex';
+            document.getElementById('btn-google-logout').style.display = 'none';
+            document.getElementById('saved-panel').style.display = 'none';
+          }
+        };
+
+        const { data } = await supabaseClient.auth.getSession();
+        await applySession(data?.session || null);
+        supabaseClient.auth.onAuthStateChange((_event, session) => applySession(session));
+      } catch {}
+    }
+
+    window.signInWithGoogle = async function() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      });
+    };
+
+    window.signOutGoogle = async function() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+    };
+
+    async function loadSavedReports() {
+      if (!authToken) return;
+      try {
+        const res = await fetch('/api/reports', { headers: authHeaders() });
+        if (!res.ok) return;
+        const data = await res.json();
+        const panel = document.getElementById('saved-panel');
+        const ar = document.getElementById('language').value === 'ar';
+        panel.setAttribute('dir', ar ? 'rtl' : 'ltr');
+        if (!data.reports?.length) {
+          panel.style.display = 'none';
+          return;
+        }
+        panel.style.display = 'block';
+        panel.innerHTML = `
+          <strong style="color:var(--purple);">${ar ? 'تقاريري المحفوظة' : 'My Saved Reports'} (${data.reports.length})</strong>
+          <div class="saved-list">
+            ${data.reports.map(r => `
+              <span class="saved-chip">
+                <button onclick="openSavedReport('${r.id}')">${r.person_name} · ${r.sun_sign} (${r.birth_date})</button>
+                <button class="del-btn" title="Delete" onclick="deleteSavedReport('${r.id}')">✕</button>
+              </span>
+            `).join('')}
+          </div>
+        `;
+      } catch {}
+    }
+
+    window.openSavedReport = async function(id) {
+      const res = await fetch('/api/reports/' + id, { headers: authHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.report) renderFullReport(data.report);
+    };
+
+    window.deleteSavedReport = async function(id) {
+      await fetch('/api/reports/' + id, { method: 'DELETE', headers: authHeaders() });
+      loadSavedReports();
+    };
 
     window.applyUiLanguage = function() {
       const ar = document.getElementById('language').value === 'ar';
@@ -340,10 +465,11 @@
 
     async function init() {
       applyUiLanguage();
+      await initAuth();
       // Track page visit for owner analytics
       fetch('/api/track', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ referrer: document.referrer || '' })
       }).catch(() => {});
 
@@ -403,7 +529,7 @@
       try {
         const res = await fetch('/access/redeem', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify({ code, payload: getPayload() })
         });
         const data = await res.json();
@@ -416,6 +542,7 @@
         status.textContent = `Unlocked! (${data.chatCredits} free AI questions included)`;
         document.getElementById('checkout-box').innerHTML = '';
         renderFullReport(data.report);
+        if (data.savedId) loadSavedReports();
       } catch {
         status.textContent = 'Network error checking code.';
       }
@@ -468,7 +595,7 @@
       try {
         const res = await fetch('/checkout/verify', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify({ memo })
         });
         const data = await res.json();
@@ -487,6 +614,7 @@
             </div>
           `;
           renderFullReport(data.report);
+          if (data.savedId) loadSavedReports();
         } else if (!silent && statusEl) {
           statusEl.textContent = 'Not seen on Stellar yet — send USDC with the exact Memo and wait ~5 seconds.';
         }
@@ -502,7 +630,7 @@
       root.innerHTML = '<div class="report">Calculating exact planetary positions and preparing character profile...</div>';
       const res = await fetch('/demo/natal-chart', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(getPayload())
       });
       const d = await res.json();
@@ -511,6 +639,7 @@
         return;
       }
       renderFullReport(d);
+      if (d.savedId) loadSavedReports();
     };
 
     function renderFullReport(d) {
@@ -817,7 +946,7 @@
 
         const res = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify(body)
         });
         const reply = await res.json();

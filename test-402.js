@@ -49,7 +49,14 @@ async function main() {
   if (paid.status !== 402) throw new Error(`Expected 402 on x402 paid route, got ${paid.status}`);
   console.log("5) OK: Stellar x402 paywall active (HTTP 402)!");
 
-  console.log("\nALL UPGRADE 1 CHECKS PASSED!");
+  const authCfg = await (await fetch(`${BASE}/api/auth/config`)).json();
+  const reports401 = await fetch(`${BASE}/api/reports`);
+  if (typeof authCfg.enabled !== "boolean" || reports401.status !== 401) {
+    throw new Error("Auth config or /api/reports protection failed!");
+  }
+  console.log(`6) OK: /api/auth/config (enabled=${authCfg.enabled}) & /api/reports protected (401 without token)!`);
+
+  console.log("\nALL UPGRADE 2 CHECKS PASSED!");
 }
 
 main().catch((err) => {

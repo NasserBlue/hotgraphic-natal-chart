@@ -25,6 +25,15 @@ import {
   trackProfile,
   trackVisit
 } from "./analytics.js";
+import {
+  deleteUserReport,
+  getPublicSupabaseConfig,
+  getUserFromRequest,
+  getUserReportById,
+  isSupabaseConfigured,
+  listUserReports,
+  saveUserReport
+} from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SKILLS_DIR = path.join(__dirname, "skills");
@@ -39,7 +48,6 @@ const FACILITATOR_URL = process.env.FACILITATOR_URL || (
 );
 const CHAT_PRICE = process.env.NATAL_CHAT_PRICE || "$0.10";
 
-// LAUNCH_MODE: "free" (open to all website visitors while building audience) or "paid" (paywall locked)
 const LAUNCH_MODE = (
   process.env.LAUNCH_MODE
     ? String(process.env.LAUNCH_MODE).trim().toLowerCase()
@@ -137,7 +145,6 @@ if (x402Ready) {
 const app = express();
 app.use(express.json({ limit: "2mb" }));
 
-// CORS + x402 headers
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-PAYMENT, PAYMENT-SIGNATURE, Authorization, x-admin-key");
@@ -161,23 +168,50 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-app.get("/api/admin/stats", requireAdmin, (_req, res) => {
-  res.json({
-    launchMode: LAUNCH_MODE,
-    network: NETWORK,
-    ...getAnalyticsSummary()
-  });
+app.get("/api/admin/stats", requireAdmin, async (_req, res) => {
+  const summary = await getAnalyticsSummary();
+  res.json({ launchMode: LAUNCH_MODE, network: NETWORK, ...summary });
 });
 
-app.get("/api/admin/logs.csv", requireAdmin, (_req, res) => {
+app.get("/api/admin/logs.csv", requireAdmin, async (_req, res) => {
+  const csv = await getLogsCsv();
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", "attachment; filename=hotgraphic_logs.csv");
-  res.send(getLogsCsv());
+  res.send(csv);
+});
+
+// Public Auth Config (safe anon key only)
+app.get("/api/auth/config", (_req, res) => {
+  res.json(getPublicSupabaseConfig());
+});
+
+// Signed-in User Saved Reports APIs
+app.get("/api/reports", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Sign in with Google to view saved reports." });
+  const reports = await listUserReports(user.id);
+  res.json({ user: user.email, reports });
+});
+
+app.get("/api/reports/:id", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+  const row = await getUserReportById(user.id, req.params.id);
+  if (!row) return res.status(404).json({ error: "Saved report not found." });
+  res.json({ id: row.id, createdAt: row.created_at, report: row.report_json });
+});
+
+app.delete("/api/reports/:id", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+  const ok = await deleteUserReport(user.id, req.params.id);
+  res.json({ deleted: ok });
 });
 
 // Visitor tracking
-app.post("/api/track", (req, res) => {
-  trackVisit(req, req.body?.referrer || req.headers.referer || "");
+app.post("/api/track", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  trackVisit(req, req.body?.referrer || req.headers.referer || "", user);
   res.json({ ok: true });
 });
 
@@ -209,12 +243,17 @@ app.get("/.well-known/x402.json", (req, res) => {
   });
 });
 
-// Health check
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, network: NETWORK, launchMode: LAUNCH_MODE, demoMode: LAUNCH_MODE === "free", x402Ready });
+  res.json({
+    ok: true,
+    network: NETWORK,
+    launchMode: LAUNCH_MODE,
+    demoMode: LAUNCH_MODE === "free",
+    x402Ready,
+    cloudDb: isSupabaseConfigured
+  });
 });
 
-// Public discovery & frontend config
 app.get("/skills", (_req, res) => {
   res.json({
     network: NETWORK,
@@ -225,6 +264,8 @@ app.get("/skills", (_req, res) => {
     launchMode: LAUNCH_MODE,
     demoMode: LAUNCH_MODE === "free",
     x402Ready,
+    cloudDb: isSupabaseConfigured,
+    googleAuth: getPublicSupabaseConfig().enabled,
     aiMode: process.env.GEMINI_API_KEY?.trim() ? "gemini-live" : "built-in-advisor",
     chatPrice: CHAT_PRICE,
     count: skills.length,
@@ -244,13 +285,15 @@ app.post("/access/redeem", async (req, res) => {
     if (!code || !validCodes.has(code)) {
       return res.status(401).json({ error: "Invalid access code." });
     }
+    const user = await getUserFromRequest(req);
     const payload = req.body?.payload || {};
     const skill = skillsById.get("natal-chart");
     const report = await runSkill(skill, payload);
-    trackProfile(req, { mode: "vip", report, revenueUsd: 0 });
+    const saved = user ? await saveUserReport(user, report) : null;
+    trackProfile(req, { mode: "vip", report, revenueUsd: 0, user });
     const sessionToken = `VIP-${code}-${Date.now().toString(36).toUpperCase()}`;
     vipSessions.set(sessionToken, { code, remainingCredits: 10 });
-    res.json({ unlocked: true, mode: "vip-code", sessionToken, chatCredits: 10, report });
+    res.json({ unlocked: true, mode: "vip-code", sessionToken, chatCredits: 10, savedId: saved?.id || null, report });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -264,8 +307,9 @@ app.post("/access/chat", async (req, res) => {
       return res.status(402).json({ error: "VIP session expired or out of questions." });
     }
     sess.remainingCredits -= 1;
+    const user = await getUserFromRequest(req);
     const reply = await askCharacterAgent({ report, question, history });
-    trackChat(req, { mode: "vip", report, question, aiLive: reply.aiLive, revenueUsd: 0 });
+    trackChat(req, { mode: "vip", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
     res.json({ ...reply, remainingCredits: sess.remainingCredits });
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -280,13 +324,14 @@ app.post("/checkout/create", async (req, res) => {
     if (!String(payload.full_name || "").trim() || !String(payload.birth_date || "").trim()) {
       return res.status(400).json({ error: "Please enter the person's Name and Birth Date first." });
     }
+    const user = await getUserFromRequest(req);
     const order = await createCheckoutOrder({
       payTo: PAY_TO,
       amountUsd: skill?.price || "$0.50",
       networkId: NETWORK,
       payload
     });
-    trackCheckoutCreated(req, { memo: order.memo, amount: order.amount });
+    trackCheckoutCreated(req, { memo: order.memo, amount: order.amount, user });
     res.json(order);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -301,10 +346,12 @@ app.post("/checkout/verify", async (req, res) => {
     const check = await verifyCheckoutOrder(memo);
     if (!check.paid) return res.json({ paid: false, status: "pending" });
 
+    const user = await getUserFromRequest(req);
     const skill = skillsById.get("natal-chart");
     const report = await runSkill(skill, check.order.payload);
-    trackProfile(req, { mode: "stellar-qr", report, revenueUsd: check.order.amount });
-    res.json({ paid: true, txHash: check.txHash, memo, chatCredits: check.chatCredits, report });
+    const saved = user ? await saveUserReport(user, report) : null;
+    trackProfile(req, { mode: "stellar-qr", report, revenueUsd: check.order.amount, user });
+    res.json({ paid: true, txHash: check.txHash, memo, chatCredits: check.chatCredits, savedId: saved?.id || null, report });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -320,23 +367,25 @@ app.post("/checkout/chat", async (req, res) => {
     if (!consumeChatCredit(memo)) {
       return res.status(402).json({ error: "All included Advisor questions have been used." });
     }
+    const user = await getUserFromRequest(req);
     const reply = await askCharacterAgent({ report, question, history });
-    trackChat(req, { mode: "stellar-qr", report, question, aiLive: reply.aiLive, revenueUsd: 0 });
+    trackChat(req, { mode: "stellar-qr", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
     res.json({ ...reply, remainingCredits: order.chatCredits });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-// Free Launch Mode Endpoints (locked automatically when LAUNCH_MODE=paid!)
+// Free Launch Mode Endpoints
 app.post("/demo/natal-chat", async (req, res) => {
   if (LAUNCH_MODE !== "free") {
     return res.status(402).json({ error: "Free mode is disabled. Please unlock via payment or access code." });
   }
   try {
+    const user = await getUserFromRequest(req);
     const { report, question, history } = req.body || {};
     const reply = await askCharacterAgent({ report, question, history });
-    trackChat(req, { mode: "free", report, question, aiLive: reply.aiLive, revenueUsd: 0 });
+    trackChat(req, { mode: "free", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
     res.json({ mode: "free", ...reply });
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -350,9 +399,11 @@ app.post("/demo/:id", async (req, res) => {
   const skill = skillsById.get(req.params.id);
   if (!skill) return res.status(404).json({ error: "Skill not found" });
   try {
+    const user = await getUserFromRequest(req);
     const output = await runSkill(skill, req.body || {});
-    trackProfile(req, { mode: "free", report: output, revenueUsd: 0 });
-    res.json({ mode: "free", ...output });
+    const saved = user ? await saveUserReport(user, output) : null;
+    trackProfile(req, { mode: "free", report: output, revenueUsd: 0, user });
+    res.json({ mode: "free", savedId: saved?.id || null, ...output });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -386,7 +437,6 @@ app.post("/paid/natal-chat", async (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`\n🚀 HotGraphic Asset #1 running at http://localhost:${PORT}`);
-  console.log(`   Launch Mode: ${LAUNCH_MODE.toUpperCase()} | Owner Dashboard: http://localhost:${PORT}/admin`);
-  console.log(`   Network:     ${netCfg.networkLabel} (${NETWORK})`);
-  console.log(`   Agent x402:  POST /paid/natal-chart ($0.50) + /paid/natal-chat (${CHAT_PRICE})\n`);
+  console.log(`   Launch Mode: ${LAUNCH_MODE.toUpperCase()} | Cloud DB: ${isSupabaseConfigured ? "SUPABASE" : "LOCAL"}`);
+  console.log(`   Dashboard:   http://localhost:${PORT}/admin\n`);
 });

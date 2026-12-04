@@ -1,13 +1,14 @@
 /**
- * Lightweight Persistent Analytics, History & Logs Store
- * Records page visits, generated character profiles, AI Advisor questions, and payment events.
- * Designed cleanly so Upgrade 2 (Supabase) can plug straight in for permanent cloud persistence.
+ * Dual-Mode Analytics, History & Logs Store:
+ * - Permanent Cloud Mode: writes & reads from Supabase PostgreSQL (`usage_logs` + `saved_reports`) when configured.
+ * - Local Fallback Mode: stores in `data/analytics.json` when Supabase keys are not yet configured.
  */
 
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { fileURLToPath } from "url";
+import { isSupabaseConfigured, supabaseAdmin } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, "data");
@@ -17,43 +18,31 @@ const MAX_LOGS = 1000;
 function defaultStore() {
   return {
     startedAt: new Date().toISOString(),
-    totals: {
-      visits: 0,
-      profiles: 0,
-      chatQuestions: 0,
-      checkoutsCreated: 0,
-      paidOrders: 0,
-      revenueUsd: 0
-    },
-    uniqueVisitors: [], // hashed IPs (privacy-friendly)
+    totals: { visits: 0, profiles: 0, chatQuestions: 0, checkoutsCreated: 0, paidOrders: 0, revenueUsd: 0 },
+    uniqueVisitors: [],
     byMode: { free: 0, vip: 0, "stellar-qr": 0, x402: 0 },
     byLanguage: { ar: 0, en: 0 },
     bySign: {},
-    logs: [] // newest first
+    logs: []
   };
 }
 
 function loadStore() {
   try {
     if (fs.existsSync(STORE_PATH)) {
-      const parsed = JSON.parse(fs.readFileSync(STORE_PATH, "utf8"));
-      return { ...defaultStore(), ...parsed };
+      return { ...defaultStore(), ...JSON.parse(fs.readFileSync(STORE_PATH, "utf8")) };
     }
-  } catch {
-    // Corrupted file -> start fresh
-  }
+  } catch { /* ignore */ }
   return defaultStore();
 }
 
 let store = loadStore();
 
-function persist() {
+function persistLocal() {
   try {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), "utf8");
-  } catch {
-    // Non-fatal on read-only filesystems
-  }
+  } catch { /* non-fatal */ }
 }
 
 function hashVisitor(req) {
@@ -62,27 +51,42 @@ function hashVisitor(req) {
   return crypto.createHash("sha256").update(`${ip}|${ua}`).digest("hex").slice(0, 12);
 }
 
-function pushLog(entry) {
-  store.logs.unshift({
-    id: crypto.randomBytes(4).toString("hex"),
-    at: new Date().toISOString(),
-    ...entry
-  });
-  if (store.logs.length > MAX_LOGS) store.logs.length = MAX_LOGS;
-  persist();
+function writeCloudLog(row) {
+  if (!isSupabaseConfigured || !supabaseAdmin) return;
+  supabaseAdmin
+    .from("usage_logs")
+    .insert(row)
+    .then(({ error }) => {
+      if (error) console.warn("Supabase usage_logs insert error:", error.message);
+    })
+    .catch(() => {});
 }
 
-export function trackVisit(req, referrer = "") {
+function pushLocalLog(entry) {
+  store.logs.unshift({ id: crypto.randomBytes(4).toString("hex"), at: new Date().toISOString(), ...entry });
+  if (store.logs.length > MAX_LOGS) store.logs.length = MAX_LOGS;
+  persistLocal();
+}
+
+export function trackVisit(req, referrer = "", user = null) {
   const visitor = hashVisitor(req);
+  const cleanRef = String(referrer || "").slice(0, 120);
   store.totals.visits += 1;
   if (!store.uniqueVisitors.includes(visitor)) {
     store.uniqueVisitors.push(visitor);
     if (store.uniqueVisitors.length > 50000) store.uniqueVisitors.shift();
   }
-  pushLog({ type: "visit", visitor, referrer: String(referrer || "").slice(0, 120) });
+  pushLocalLog({ type: "visit", visitor, userEmail: user?.email || "", referrer: cleanRef });
+  writeCloudLog({
+    event_type: "visit",
+    visitor_id: visitor,
+    user_id: user?.id || null,
+    user_email: user?.email || "",
+    details: cleanRef
+  });
 }
 
-export function trackProfile(req, { mode, report, revenueUsd = 0 }) {
+export function trackProfile(req, { mode, report, revenueUsd = 0, user = null }) {
   const visitor = hashVisitor(req);
   if (!store.uniqueVisitors.includes(visitor)) store.uniqueVisitors.push(visitor);
 
@@ -100,10 +104,11 @@ export function trackProfile(req, { mode, report, revenueUsd = 0 }) {
     store.totals.revenueUsd = Number((store.totals.revenueUsd + revenueUsd).toFixed(2));
   }
 
-  pushLog({
+  pushLocalLog({
     type: "profile",
     visitor,
     mode,
+    userEmail: user?.email || "",
     name: report?.subject?.name || "",
     gender: report?.gender || "",
     city: report?.subject?.city || "",
@@ -112,46 +117,152 @@ export function trackProfile(req, { mode, report, revenueUsd = 0 }) {
     moonSign: moon?.signKey || "",
     revenueUsd
   });
+
+  writeCloudLog({
+    event_type: "profile",
+    mode,
+    visitor_id: visitor,
+    user_id: user?.id || null,
+    user_email: user?.email || "",
+    person_name: report?.subject?.name || "",
+    gender: report?.gender || "",
+    city: report?.subject?.city || "",
+    language: lang,
+    sun_sign: sun?.signKey || "",
+    moon_sign: moon?.signKey || "",
+    revenue_usd: revenueUsd
+  });
 }
 
-export function trackChat(req, { mode, report, question, aiLive, revenueUsd = 0 }) {
+export function trackChat(req, { mode, report, question, aiLive, revenueUsd = 0, user = null }) {
   const visitor = hashVisitor(req);
+  const preview = String(question || "").slice(0, 120);
   store.totals.chatQuestions += 1;
   if (revenueUsd > 0) {
     store.totals.revenueUsd = Number((store.totals.revenueUsd + revenueUsd).toFixed(2));
   }
-  pushLog({
+  pushLocalLog({
     type: "chat",
     visitor,
     mode,
+    userEmail: user?.email || "",
     name: report?.subject?.name || "",
     language: report?.language || "",
     aiLive: Boolean(aiLive),
-    questionPreview: String(question || "").slice(0, 100),
+    questionPreview: preview,
     revenueUsd
   });
-}
 
-export function trackCheckoutCreated(req, { memo, amount }) {
-  store.totals.checkoutsCreated += 1;
-  pushLog({
-    type: "checkout_created",
-    visitor: hashVisitor(req),
-    memo,
-    amountUsd: Number(amount || 0)
+  writeCloudLog({
+    event_type: "chat",
+    mode,
+    visitor_id: visitor,
+    user_id: user?.id || null,
+    user_email: user?.email || "",
+    person_name: report?.subject?.name || "",
+    language: report?.language || "",
+    revenue_usd: revenueUsd,
+    details: preview
   });
 }
 
-export function getAnalyticsSummary() {
-  const topSigns = Object.entries(store.bySign)
-    .sort((a, b) => b[1] - a[1])
-    .map(([sign, count]) => ({ sign, count }));
+export function trackCheckoutCreated(req, { memo, amount, user = null }) {
+  const visitor = hashVisitor(req);
+  store.totals.checkoutsCreated += 1;
+  pushLocalLog({ type: "checkout_created", visitor, userEmail: user?.email || "", memo, amountUsd: Number(amount || 0) });
+  writeCloudLog({
+    event_type: "checkout_created",
+    visitor_id: visitor,
+    user_id: user?.id || null,
+    user_email: user?.email || "",
+    revenue_usd: 0,
+    details: `${memo} ($${amount})`
+  });
+}
 
+export async function getAnalyticsSummary() {
+  if (isSupabaseConfigured && supabaseAdmin) {
+    try {
+      const [{ data: logs, error }, { count: savedCount }] = await Promise.all([
+        supabaseAdmin.from("usage_logs").select("*").order("created_at", { ascending: false }).limit(2000),
+        supabaseAdmin.from("saved_reports").select("*", { count: "exact", head: true })
+      ]);
+
+      if (!error && Array.isArray(logs)) {
+        const visitors = new Set();
+        const emails = new Set();
+        const byMode = { free: 0, vip: 0, "stellar-qr": 0, x402: 0 };
+        const byLanguage = { ar: 0, en: 0 };
+        const bySign = {};
+        let visits = 0, profiles = 0, chatQuestions = 0, paidOrders = 0, revenueUsd = 0;
+
+        for (const r of logs) {
+          if (r.visitor_id) visitors.add(r.visitor_id);
+          if (r.user_email) emails.add(r.user_email);
+          const rev = Number(r.revenue_usd || 0);
+          revenueUsd += rev;
+
+          if (r.event_type === "visit") visits += 1;
+          else if (r.event_type === "profile") {
+            profiles += 1;
+            if (r.mode) byMode[r.mode] = (byMode[r.mode] || 0) + 1;
+            if (r.language === "ar" || r.language === "en") byLanguage[r.language] += 1;
+            if (r.sun_sign) bySign[r.sun_sign] = (bySign[r.sun_sign] || 0) + 1;
+            if (rev > 0) paidOrders += 1;
+          } else if (r.event_type === "chat") {
+            chatQuestions += 1;
+          }
+        }
+
+        const topSigns = Object.entries(bySign).sort((a, b) => b[1] - a[1]).map(([sign, count]) => ({ sign, count }));
+
+        return {
+          storage: "supabase-cloud",
+          startedAt: logs[logs.length - 1]?.created_at || store.startedAt,
+          totals: {
+            visits,
+            uniqueVisitors: visitors.size,
+            registeredUsers: emails.size,
+            savedReports: savedCount || 0,
+            profiles,
+            chatQuestions,
+            paidOrders,
+            revenueUsd: Number(revenueUsd.toFixed(2))
+          },
+          byMode,
+          byLanguage,
+          topSigns,
+          recentLogs: logs.slice(0, 200).map((r) => ({
+            at: r.created_at,
+            type: r.event_type,
+            mode: r.mode,
+            visitor: r.visitor_id,
+            userEmail: r.user_email,
+            name: r.person_name,
+            gender: r.gender,
+            city: r.city,
+            language: r.language,
+            sunSign: r.sun_sign,
+            moonSign: r.moon_sign,
+            revenueUsd: Number(r.revenue_usd || 0),
+            details: r.details
+          }))
+        };
+      }
+    } catch (err) {
+      console.warn("Supabase stats query failed, falling back to local:", err.message);
+    }
+  }
+
+  const topSigns = Object.entries(store.bySign).sort((a, b) => b[1] - a[1]).map(([sign, count]) => ({ sign, count }));
   return {
+    storage: "local-file",
     startedAt: store.startedAt,
     totals: {
       ...store.totals,
-      uniqueVisitors: store.uniqueVisitors.length
+      uniqueVisitors: store.uniqueVisitors.length,
+      registeredUsers: 0,
+      savedReports: 0
     },
     byMode: store.byMode,
     byLanguage: store.byLanguage,
@@ -160,13 +271,14 @@ export function getAnalyticsSummary() {
   };
 }
 
-export function getLogsCsv() {
-  const headers = ["timestamp", "type", "mode", "visitor_id", "name", "gender", "city", "language", "sun_sign", "moon_sign", "revenue_usd", "details"];
+export async function getLogsCsv() {
+  const summary = await getAnalyticsSummary();
+  const headers = ["timestamp", "type", "mode", "visitor_id", "user_email", "name", "gender", "city", "language", "sun_sign", "moon_sign", "revenue_usd", "details"];
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const rows = store.logs.map((l) => [
-    l.at, l.type, l.mode || "", l.visitor || "", l.name || "", l.gender || "",
+  const rows = (summary.recentLogs || []).map((l) => [
+    l.at, l.type, l.mode || "", l.visitor || "", l.userEmail || "", l.name || "", l.gender || "",
     l.city || "", l.language || "", l.sunSign || "", l.moonSign || "",
-    l.revenueUsd || 0, l.questionPreview || l.memo || l.referrer || ""
+    l.revenueUsd || 0, l.details || l.questionPreview || l.memo || l.referrer || ""
   ].map(esc).join(","));
   return [headers.join(","), ...rows].join("\n");
 }

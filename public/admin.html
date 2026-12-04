@@ -82,19 +82,20 @@
         <div class="kpi-grid">
           <div class="kpi"><small>Total Page Visits</small><strong>${d.totals.visits}</strong></div>
           <div class="kpi"><small>Unique Visitors</small><strong>${d.totals.uniqueVisitors}</strong></div>
+          <div class="kpi"><small>Signed-In Users (Google)</small><strong>${d.totals.registeredUsers || 0}</strong></div>
+          <div class="kpi"><small>Saved Cloud Profiles</small><strong>${d.totals.savedReports || 0}</strong></div>
           <div class="kpi"><small>Profiles Generated</small><strong>${d.totals.profiles}</strong></div>
           <div class="kpi"><small>AI Advisor Questions</small><strong>${d.totals.chatQuestions}</strong></div>
-          <div class="kpi"><small>Paid Orders</small><strong>${d.totals.paidOrders}</strong></div>
           <div class="kpi"><small>Total Revenue (USD)</small><strong>$${Number(d.totals.revenueUsd || 0).toFixed(2)}</strong></div>
         </div>
 
         <div class="two-col">
           <div class="panel">
-            <h3 style="margin-top:0;">Usage Breakdown</h3>
+            <h3 style="margin-top:0;">System &amp; Usage Breakdown</h3>
+            <p><strong>Database:</strong> <span class="tag ${d.storage === 'supabase-cloud' ? 'profile' : ''}">${d.storage === 'supabase-cloud' ? 'Supabase Cloud (Permanent)' : 'Local File (Resets on Restart)'}</span></p>
             <p><strong>Launch Mode:</strong> <span class="tag profile">${d.launchMode}</span></p>
             <p><strong>Languages:</strong> Arabic: <strong>${d.byLanguage.ar || 0}</strong> · English: <strong>${d.byLanguage.en || 0}</strong></p>
-            <p><strong>Modes:</strong> Free: ${d.byMode.free || 0} · VIP Code: ${d.byMode.vip || 0} · Stellar QR: ${d.byMode['stellar-qr'] || 0} · x402 AI: ${d.byMode.x402 || 0}</p>
-            <p style="font-size:0.8rem;color:var(--grey-dark);">Tracking since: ${new Date(d.startedAt).toLocaleString()}</p>
+            <p><strong>Modes:</strong> Free: ${d.byMode.free || 0} · VIP: ${d.byMode.vip || 0} · Stellar QR: ${d.byMode['stellar-qr'] || 0} · x402 AI: ${d.byMode.x402 || 0}</p>
           </div>
           <div class="panel">
             <h3 style="margin-top:0;">Top Zodiac Signs Analyzed</h3>
@@ -109,7 +110,7 @@
           <table>
             <thead>
               <tr>
-                <th>Time</th><th>Type</th><th>Mode</th><th>Person / Sign</th><th>Lang</th><th>Details</th>
+                <th>Time</th><th>Type</th><th>User Email</th><th>Person / Sign</th><th>Lang</th><th>Details</th>
               </tr>
             </thead>
             <tbody>
@@ -117,10 +118,10 @@
                 <tr>
                   <td style="white-space:nowrap;color:var(--grey-dark);">${new Date(l.at).toLocaleString()}</td>
                   <td><span class="tag ${l.type}">${l.type}</span></td>
-                  <td>${l.mode || '-'}</td>
+                  <td style="font-size:0.8rem;">${l.userEmail || '<span style="color:#999;">Guest</span>'}</td>
                   <td>${l.name ? `<strong>${l.name}</strong>` : '-'}${l.sunSign ? ` (${l.sunSign} / ${l.moonSign})` : ''}</td>
                   <td>${l.language || '-'}</td>
-                  <td>${l.questionPreview || l.memo || l.referrer || (l.revenueUsd ? '$' + l.revenueUsd : '-')}</td>
+                  <td>${l.details || l.questionPreview || l.memo || l.referrer || (l.revenueUsd ? '$' + l.revenueUsd : '-')}</td>
                 </tr>
               `).join('')}
             </tbody>

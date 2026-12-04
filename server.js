@@ -20,20 +20,33 @@ import {
 import {
   getAnalyticsSummary,
   getLogsCsv,
+  trackCardPayment,
   trackChat,
   trackCheckoutCreated,
   trackProfile,
   trackVisit
 } from "./analytics.js";
 import {
+  consumeUserCredit,
   deleteUserReport,
   getPublicSupabaseConfig,
+  getUserCredits,
   getUserFromRequest,
   getUserReportById,
+  grantUserCredits,
   isSupabaseConfigured,
   listUserReports,
+  recordPaymentOrder,
   saveUserReport
 } from "./db.js";
+import {
+  createLemonSqueezyCheckout,
+  getCardPriceLabel,
+  getCreditsPerOrder,
+  isLemonSqueezyConfigured,
+  parseOrderCreatedWebhook,
+  verifyLemonSqueezySignature
+} from "./lemonsqueezy.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SKILLS_DIR = path.join(__dirname, "skills");
@@ -143,7 +156,14 @@ if (x402Ready) {
 }
 
 const app = express();
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({
+  limit: "2mb",
+  verify: (req, _res, buf) => {
+    req.rawBody = buf;
+  }
+}));
+
+const creditChatSessions = new Map(); // token -> { userId, remainingCredits }
 
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -183,6 +203,143 @@ app.get("/api/admin/logs.csv", requireAdmin, async (_req, res) => {
 // Public Auth Config (safe anon key only)
 app.get("/api/auth/config", (_req, res) => {
   res.json(getPublicSupabaseConfig());
+});
+
+// Signed-in User Credits & Lemon Squeezy Card Checkout APIs (Upgrade 3)
+app.get("/api/credits", async (req, res) => {
+  const user = await getUserFromRequest(req);
+  if (!user) {
+    return res.json({
+      signedIn: false,
+      credits: 0,
+      cardPaymentsEnabled: isLemonSqueezyConfigured(),
+      cardPrice: getCardPriceLabel(),
+      creditsPerOrder: getCreditsPerOrder()
+    });
+  }
+  const credits = await getUserCredits(user);
+  res.json({
+    signedIn: true,
+    email: user.email,
+    credits,
+    cardPaymentsEnabled: isLemonSqueezyConfigured(),
+    cardPrice: getCardPriceLabel(),
+    creditsPerOrder: getCreditsPerOrder()
+  });
+});
+
+app.post("/api/lemonsqueezy/checkout", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) {
+      return res.status(401).json({ error: "Please sign in with Google first so your purchased credit is saved to your account." });
+    }
+    const origin = req.body?.redirectOrigin || `${req.protocol}://${req.get("host")}`;
+    const result = await createLemonSqueezyCheckout({
+      user,
+      redirectUrl: `${origin}/?paid=1`
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/webhooks/lemonsqueezy", async (req, res) => {
+  const signature = req.headers["x-signature"];
+  if (!verifyLemonSqueezySignature(req.rawBody, signature)) {
+    return res.status(401).json({ error: "Invalid Lemon Squeezy webhook signature" });
+  }
+
+  try {
+    const parsed = parseOrderCreatedWebhook(req.body || {});
+    if (parsed.eventName !== "order_created" || parsed.status !== "paid") {
+      return res.json({ received: true, ignored: true });
+    }
+    if (!parsed.userId) {
+      console.warn("Lemon Squeezy order_created missing custom_data.user_id:", parsed.orderId);
+      return res.json({ received: true, warning: "missing user_id" });
+    }
+
+    const creditsToGrant = getCreditsPerOrder();
+    const isNew = await recordPaymentOrder({
+      orderId: parsed.orderId,
+      provider: "lemonsqueezy",
+      userId: parsed.userId,
+      userEmail: parsed.userEmail,
+      amountUsd: parsed.totalUsd,
+      creditsGranted: creditsToGrant
+    });
+
+    if (isNew) {
+      await grantUserCredits({
+        userId: parsed.userId,
+        userEmail: parsed.userEmail,
+        amount: creditsToGrant
+      });
+      trackCardPayment({
+        provider: "lemonsqueezy",
+        orderId: parsed.orderId,
+        userId: parsed.userId,
+        userEmail: parsed.userEmail,
+        amountUsd: parsed.totalUsd,
+        creditsGranted: creditsToGrant
+      });
+    }
+
+    res.json({ received: true, credited: isNew, creditsGranted: isNew ? creditsToGrant : 0 });
+  } catch (err) {
+    console.error("Lemon Squeezy webhook processing error:", err.message);
+    res.status(500).json({ error: "Webhook processing error" });
+  }
+});
+
+app.post("/api/reports/generate-with-credit", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return res.status(401).json({ error: "Please sign in with Google first." });
+
+    const spent = await consumeUserCredit(user);
+    if (!spent.ok) {
+      return res.status(402).json({ error: "No report credits remaining. Please purchase a credit first.", credits: 0 });
+    }
+
+    const skill = skillsById.get("natal-chart");
+    const report = await runSkill(skill, req.body || {});
+    const saved = await saveUserReport(user, report);
+    trackProfile(req, { mode: "credit", report, revenueUsd: 0, user });
+
+    const chatToken = `CRD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    creditChatSessions.set(chatToken, { userId: user.id, remainingCredits: 10 });
+
+    res.json({
+      mode: "credit",
+      remainingCredits: spent.remaining,
+      chatToken,
+      chatCredits: 10,
+      savedId: saved?.id || null,
+      report
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/credits/chat", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    const { chatToken, report, question, history } = req.body || {};
+    const sess = creditChatSessions.get(String(chatToken || "").trim());
+    if (!sess || sess.remainingCredits <= 0) {
+      return res.status(402).json({ error: "All 10 included AI Advisor questions for this session have been used." });
+    }
+    sess.remainingCredits -= 1;
+    const reply = await askCharacterAgent({ report, question, history });
+    trackChat(req, { mode: "credit", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
+    res.json({ ...reply, remainingCredits: sess.remainingCredits });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // Signed-in User Saved Reports APIs
@@ -250,7 +407,8 @@ app.get("/health", (_req, res) => {
     launchMode: LAUNCH_MODE,
     demoMode: LAUNCH_MODE === "free",
     x402Ready,
-    cloudDb: isSupabaseConfigured
+    cloudDb: isSupabaseConfigured,
+    cardPaymentsEnabled: isLemonSqueezyConfigured()
   });
 });
 
@@ -266,6 +424,9 @@ app.get("/skills", (_req, res) => {
     x402Ready,
     cloudDb: isSupabaseConfigured,
     googleAuth: getPublicSupabaseConfig().enabled,
+    cardPaymentsEnabled: isLemonSqueezyConfigured(),
+    cardPrice: getCardPriceLabel(),
+    creditsPerOrder: getCreditsPerOrder(),
     aiMode: process.env.GEMINI_API_KEY?.trim() ? "gemini-live" : "built-in-advisor",
     chatPrice: CHAT_PRICE,
     count: skills.length,

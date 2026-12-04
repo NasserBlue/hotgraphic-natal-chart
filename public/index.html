@@ -320,7 +320,9 @@
 
       <div class="btn-row">
         <button class="btn-orange" id="btn-free" onclick="generateReport()">أنشئ تقرير تحليل الشخصية الآن (مجاناً)</button>
-        <button class="btn-orange" id="btn-checkout" style="display:none;" onclick="startCheckout()">فتح التقرير الكامل ($0.50 USDC)</button>
+        <button class="btn-orange" id="btn-use-credit" style="display:none;" onclick="generateWithCredit()">استخدم رصيد (1) — أنشئ التقرير الآن</button>
+        <button class="btn-orange" id="btn-buy-card" style="display:none;" onclick="startCardCheckout()">شراء التقرير بالبطاقة / Apple Pay</button>
+        <button class="btn-outline" id="btn-checkout" style="display:none;" onclick="startCheckout()">أو ادفع بـ Stellar USDC ($0.50)</button>
         <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">تحميل / طباعة التقرير PDF</button>
         <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">حفظ ملف الذكاء الاصطناعي (.md)</button>
       </div>
@@ -343,10 +345,14 @@
     let isDemoMode = true;
     let paidOrderMemo = null;
     let vipSessionToken = null;
+    let creditChatToken = null;
     let pollTimer = null;
     let supabaseClient = null;
     let authToken = null;
     let authUser = null;
+    let userCredits = 0;
+    let cardPaymentsEnabled = false;
+    let cardPriceLabel = '$2.99';
 
     function authHeaders() {
       const h = { 'Content-Type': 'application/json' };
@@ -371,14 +377,17 @@
               : `Signed in as ${authUser.email} — reports save automatically`;
             document.getElementById('btn-google-login').style.display = 'none';
             document.getElementById('btn-google-logout').style.display = 'inline-block';
+            await refreshCredits();
             loadSavedReports();
           } else {
+            userCredits = 0;
             document.getElementById('auth-user-info').textContent = ar
               ? 'سجّل الدخول بحساب Google لحفظ تقاريرك والعودة إليها في أي وقت'
               : 'Sign in with Google to save your character reports permanently';
             document.getElementById('btn-google-login').style.display = 'inline-flex';
             document.getElementById('btn-google-logout').style.display = 'none';
             document.getElementById('saved-panel').style.display = 'none';
+            updateActionButtons();
           }
         };
 
@@ -429,6 +438,110 @@
       } catch {}
     }
 
+    async function refreshCredits() {
+      try {
+        const res = await fetch('/api/credits', { headers: authHeaders() });
+        const data = await res.json();
+        userCredits = Number(data.credits || 0);
+        cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
+        cardPriceLabel = data.cardPrice || '$2.99';
+        updateActionButtons();
+      } catch {}
+    }
+
+    function updateActionButtons() {
+      const ar = document.getElementById('language').value === 'ar';
+      const btnFree = document.getElementById('btn-free');
+      const btnUseCredit = document.getElementById('btn-use-credit');
+      const btnBuyCard = document.getElementById('btn-buy-card');
+      const btnStellar = document.getElementById('btn-checkout');
+      const meta = document.getElementById('meta');
+
+      if (isDemoMode) {
+        meta.innerHTML = `<span class="pill price">${ar ? 'تجربة مجانية' : 'Free Launch Access'}</span>`;
+        btnFree.style.display = 'inline-block';
+        btnUseCredit.style.display = 'none';
+        btnBuyCard.style.display = 'none';
+        btnStellar.style.display = 'none';
+        document.getElementById('vip-row').style.display = 'none';
+        return;
+      }
+
+      btnFree.style.display = 'none';
+      document.getElementById('vip-row').style.display = 'flex';
+      btnStellar.style.display = 'inline-block';
+
+      if (authUser && userCredits > 0) {
+        meta.innerHTML = `<span class="pill price">${ar ? `رصيدك المتاح: ${userCredits} تقرير` : `Available Credits: ${userCredits}`}</span>`;
+        btnUseCredit.style.display = 'inline-block';
+        btnUseCredit.textContent = ar
+          ? `استخدم رصيد (1 من ${userCredits}) — أنشئ التقرير الآن`
+          : `Use 1 Credit (${userCredits} left) — Generate Report`;
+        btnBuyCard.style.display = cardPaymentsEnabled ? 'inline-block' : 'none';
+        btnBuyCard.className = 'btn-outline';
+        btnBuyCard.textContent = ar ? `شراء رصيد إضافي (${cardPriceLabel})` : `Buy Extra Credit (${cardPriceLabel})`;
+      } else {
+        meta.innerHTML = `<span class="pill price">${cardPaymentsEnabled ? `${cardPriceLabel} (Visa / Apple Pay)` : '$0.50 USDC (Stellar)'}</span>`;
+        btnUseCredit.style.display = 'none';
+        if (cardPaymentsEnabled) {
+          btnBuyCard.style.display = 'inline-block';
+          btnBuyCard.className = 'btn-orange';
+          btnBuyCard.textContent = ar
+            ? `شراء التقرير بالبطاقة / Apple Pay (${cardPriceLabel})`
+            : `Pay with Visa / Apple Pay / Google Pay (${cardPriceLabel})`;
+        } else {
+          btnBuyCard.style.display = 'none';
+          btnStellar.className = 'btn-orange';
+        }
+      }
+    }
+
+    window.startCardCheckout = async function() {
+      const ar = document.getElementById('language').value === 'ar';
+      if (!authUser) {
+        const box = document.getElementById('checkout-box');
+        box.innerHTML = `<div class="checkout-panel"><strong>${ar ? 'يرجى تسجيل الدخول بحساب Google أولاً' : 'Please Sign in with Google first'}</strong> — ${ar ? 'لحفظ رصيدك وتقاريرك المدفوعة بشكل دائم في حسابك.' : 'so your purchased credits and reports are saved permanently to your account.'}</div>`;
+        signInWithGoogle();
+        return;
+      }
+      const box = document.getElementById('checkout-box');
+      box.innerHTML = `<div class="checkout-panel">${ar ? 'جاري تحويلك لصفحة الدفع الآمنة (Visa / Apple Pay / Google Pay)...' : 'Opening secure checkout (Visa / Apple Pay / Google Pay)...'}</div>`;
+      const res = await fetch('/api/lemonsqueezy/checkout', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ redirectOrigin: window.location.origin })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.checkoutUrl) {
+        box.innerHTML = `<div class="checkout-panel" style="color:#F24F26;">${data.error || 'Checkout error'}</div>`;
+        return;
+      }
+      window.location.href = data.checkoutUrl;
+    };
+
+    window.generateWithCredit = async function() {
+      if (!validateForm()) return;
+      const root = document.getElementById('report-root');
+      root.innerHTML = '<div class="report">Generating and saving your Character Profile...</div>';
+      const res = await fetch('/api/reports/generate-with-credit', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(getPayload())
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        root.innerHTML = `<div class="report" style="color:#F24F26;">${data.error}</div>`;
+        return;
+      }
+      userCredits = Number(data.remainingCredits || 0);
+      creditChatToken = data.chatToken;
+      paidOrderMemo = null;
+      vipSessionToken = null;
+      updateActionButtons();
+      renderFullReport(data.report);
+      if (data.savedId) loadSavedReports();
+    };
+
     window.openSavedReport = async function(id) {
       const res = await fetch('/api/reports/' + id, { headers: authHeaders() });
       if (!res.ok) return;
@@ -475,24 +588,21 @@
 
       const res = await fetch('/skills');
       const data = await res.json();
-      const s = data.skills[0];
       isDemoMode = data.launchMode === 'free';
+      cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
+      cardPriceLabel = data.cardPrice || '$2.99';
+      updateActionButtons();
 
-      if (isDemoMode) {
-        document.getElementById('meta').innerHTML = `
-          <span class="pill price">Free Launch Access / تجربة مجانية</span>
+      // Show friendly confirmation if returning from Lemon Squeezy payment
+      if (new URLSearchParams(location.search).get('paid') === '1') {
+        const ar = document.getElementById('language').value === 'ar';
+        document.getElementById('checkout-box').innerHTML = `
+          <div class="checkout-panel" style="background:#fff3ef;">
+            <strong style="color:#F24F26;">${ar ? 'تم استلام دفعتك بنجاح!' : 'Payment Received!'}</strong>
+            <span style="font-size:0.88rem;color:#393747;"> ${ar ? 'تمت إضافة الرصيد لحسابك — أدخل بيانات الشخص واضغط على إنشاء التقرير الآن.' : 'Your report credit has been added to your account — enter details above and generate now!'}</span>
+          </div>
         `;
-        document.getElementById('btn-free').style.display = 'inline-block';
-        document.getElementById('btn-checkout').style.display = 'none';
-        document.getElementById('vip-row').style.display = 'none';
-      } else {
-        document.getElementById('meta').innerHTML = `
-          <span class="pill price">Profile + 5 AI Questions: ${s?.price || '$0.50'} USDC</span>
-          <span class="pill">${data.networkLabel || data.network}</span>
-        `;
-        document.getElementById('btn-free').style.display = 'none';
-        document.getElementById('btn-checkout').style.display = 'inline-block';
-        document.getElementById('vip-row').style.display = 'flex';
+        setTimeout(() => refreshCredits(), 2000);
       }
     }
 
@@ -936,7 +1046,10 @@
       try {
         let endpoint = '/demo/natal-chat';
         const body = { report: currentReport, question, history: chatHistory };
-        if (paidOrderMemo) {
+        if (creditChatToken) {
+          endpoint = '/api/credits/chat';
+          body.chatToken = creditChatToken;
+        } else if (paidOrderMemo) {
           endpoint = '/checkout/chat';
           body.memo = paidOrderMemo;
         } else if (vipSessionToken) {

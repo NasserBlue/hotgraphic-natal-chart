@@ -180,6 +180,26 @@ export function trackCheckoutCreated(req, { memo, amount, user = null }) {
   });
 }
 
+export function trackCardPayment({ provider = "lemonsqueezy", orderId, userId, userEmail, amountUsd, creditsGranted }) {
+  store.totals.paidOrders += 1;
+  store.totals.revenueUsd = Number((store.totals.revenueUsd + Number(amountUsd || 0)).toFixed(2));
+  pushLocalLog({
+    type: "payment",
+    mode: provider,
+    userEmail: userEmail || "",
+    revenueUsd: Number(amountUsd || 0),
+    details: `Order ${orderId} (+${creditsGranted} credit)`
+  });
+  writeCloudLog({
+    event_type: "payment",
+    mode: provider,
+    user_id: userId || null,
+    user_email: userEmail || "",
+    revenue_usd: Number(amountUsd || 0),
+    details: `Order ${orderId} (+${creditsGranted} credit)`
+  });
+}
+
 export async function getAnalyticsSummary() {
   if (isSupabaseConfigured && supabaseAdmin) {
     try {
@@ -203,7 +223,9 @@ export async function getAnalyticsSummary() {
           revenueUsd += rev;
 
           if (r.event_type === "visit") visits += 1;
-          else if (r.event_type === "profile") {
+          else if (r.event_type === "payment") {
+            if (rev > 0) paidOrders += 1;
+          } else if (r.event_type === "profile") {
             profiles += 1;
             if (r.mode) byMode[r.mode] = (byMode[r.mode] || 0) + 1;
             if (r.language === "ar" || r.language === "en") byLanguage[r.language] += 1;

@@ -51,3 +51,9 @@ drop policy if exists "Users delete own reports" on public.saved_reports;
 create policy "Users delete own reports"
   on public.saved_reports for delete
   using (auth.uid() = user_id);
+
+-- Grant explicit table permissions for service_role & authenticated users
+grant usage on schema public to service_role, authenticated;
+grant all on public.saved_reports to service_role;
+grant all on public.usage_logs to service_role;
+grant select, insert, delete on public.saved_reports to authenticated;

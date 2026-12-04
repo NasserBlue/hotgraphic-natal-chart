@@ -31,3 +31,17 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      - key: LEMONSQUEEZY_API_KEY
+        sync: false
+      - key: LEMONSQUEEZY_STORE_ID
+        sync: false
+      - key: LEMONSQUEEZY_VARIANT_ID
+        sync: false
+      - key: LEMONSQUEEZY_WEBHOOK_SECRET
+        sync: false
+      - key: CARD_PRICE_LABEL
+        value: "$2.99"
+      - key: LEMONSQUEEZY_CREDITS_PER_ORDER
+        value: "1"
+      - key: FREE_SIGNUP_CREDITS
+        value: "1"

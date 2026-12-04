@@ -116,3 +116,96 @@ export async function deleteUserReport(userId, reportId) {
     .eq("user_id", userId);
   return !error;
 }
+
+// --- Permanent User Credits & Card Payment Orders (Upgrade 3) ---
+
+const FREE_SIGNUP_CREDITS = () => {
+  const n = Number(process.env.FREE_SIGNUP_CREDITS || 0);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+};
+
+export async function getUserCredits(user) {
+  if (!supabaseAdmin || !user?.id) return 0;
+  const { data, error } = await supabaseAdmin
+    .from("user_credits")
+    .select("credits")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.warn("getUserCredits error:", error.message);
+    return 0;
+  }
+
+  if (!data) {
+    const initial = FREE_SIGNUP_CREDITS();
+    await supabaseAdmin.from("user_credits").insert({
+      user_id: user.id,
+      user_email: user.email || "",
+      credits: initial
+    });
+    return initial;
+  }
+  return Number(data.credits || 0);
+}
+
+export async function grantUserCredits({ userId, userEmail = "", amount = 1 }) {
+  if (!supabaseAdmin || !userId || amount <= 0) return null;
+  const current = await getUserCredits({ id: userId, email: userEmail });
+  const next = current + amount;
+  const { error } = await supabaseAdmin
+    .from("user_credits")
+    .upsert({
+      user_id: userId,
+      user_email: userEmail,
+      credits: next,
+      updated_at: new Date().toISOString()
+    });
+  if (error) {
+    console.warn("grantUserCredits error:", error.message);
+    return null;
+  }
+  return next;
+}
+
+export async function consumeUserCredit(user) {
+  if (!supabaseAdmin || !user?.id) return { ok: false, remaining: 0 };
+  const current = await getUserCredits(user);
+  if (current <= 0) return { ok: false, remaining: 0 };
+  const next = current - 1;
+  const { error } = await supabaseAdmin
+    .from("user_credits")
+    .update({ credits: next, updated_at: new Date().toISOString() })
+    .eq("user_id", user.id);
+  if (error) return { ok: false, remaining: current };
+  return { ok: true, remaining: next };
+}
+
+/**
+ * Idempotently records a paid order so duplicate webhook retries never double-credit.
+ * Returns true if this is a brand-new order, false if already processed.
+ */
+export async function recordPaymentOrder({ orderId, provider = "lemonsqueezy", userId, userEmail, amountUsd, creditsGranted }) {
+  if (!supabaseAdmin || !orderId) return false;
+  const { data: existing } = await supabaseAdmin
+    .from("payment_orders")
+    .select("order_id")
+    .eq("order_id", orderId)
+    .maybeSingle();
+
+  if (existing) return false;
+
+  const { error } = await supabaseAdmin.from("payment_orders").insert({
+    order_id: orderId,
+    provider,
+    user_id: userId || null,
+    user_email: userEmail || "",
+    amount_usd: Number(amountUsd || 0),
+    credits_granted: Number(creditsGranted || 1)
+  });
+  if (error) {
+    console.warn("recordPaymentOrder error:", error.message);
+    return false;
+  }
+  return true;
+}

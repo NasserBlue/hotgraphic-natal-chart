@@ -6,8 +6,11 @@
  * 4. Stellar x402 paywalls stay active (HTTP 402)
  */
 
+import crypto from "crypto";
+
 const BASE = process.env.BASE_URL || "http://localhost:3003";
 const ADMIN_KEY = process.env.ADMIN_KEY || "test-secret-key";
+const LS_SECRET = process.env.LEMONSQUEEZY_WEBHOOK_SECRET || "ls-test-secret";
 
 async function main() {
   const html = await (await fetch(`${BASE}/`)).text();
@@ -56,7 +59,34 @@ async function main() {
   }
   console.log(`6) OK: /api/auth/config (enabled=${authCfg.enabled}) & /api/reports protected (401 without token)!`);
 
-  console.log("\nALL UPGRADE 2 CHECKS PASSED!");
+  const cred = await (await fetch(`${BASE}/api/credits`)).json();
+  if (typeof cred.credits !== "number" || typeof cred.cardPaymentsEnabled !== "boolean") {
+    throw new Error("/api/credits check failed");
+  }
+  const lsAuth = await fetch(`${BASE}/api/lemonsqueezy/checkout`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  if (lsAuth.status !== 401) throw new Error(`Expected 401 on unsigned Lemon Squeezy checkout, got ${lsAuth.status}`);
+
+  const badSig = await fetch(`${BASE}/api/webhooks/lemonsqueezy`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Signature": "deadbeef" },
+    body: JSON.stringify({ meta: { event_name: "order_created" } })
+  });
+  if (badSig.status !== 401) throw new Error(`Expected 401 on invalid webhook signature, got ${badSig.status}`);
+
+  const webhookPayload = JSON.stringify({
+    meta: { event_name: "order_created", custom_data: { user_id: "00000000-0000-0000-0000-000000000001", user_email: "buyer@example.com" } },
+    data: { id: "LS-ORDER-999", attributes: { status: "paid", total_usd: 299 } }
+  });
+  const goodSig = crypto.createHmac("sha256", LS_SECRET).update(webhookPayload).digest("hex");
+  const okHook = await fetch(`${BASE}/api/webhooks/lemonsqueezy`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Signature": goodSig },
+    body: webhookPayload
+  });
+  if (!okHook.ok) throw new Error(`Valid HMAC webhook failed: ${okHook.status}`);
+  console.log("7) OK: Lemon Squeezy checkout guard (401) + HMAC-SHA256 webhook verification (401 bad / 200 valid) passed!");
+
+  console.log("\nALL UPGRADE 3 CHECKS PASSED!");
 }
 
 main().catch((err) => {

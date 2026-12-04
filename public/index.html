@@ -73,6 +73,7 @@
       width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #555269;
       background: var(--purple-dark); color: var(--white); font-size: 0.9rem; font-family: var(--font-ar);
     }
+    .field input::placeholder { color: rgba(209, 209, 209, 0.45); font-style: italic; }
     .field input:focus, .field select:focus { outline: none; border-color: var(--orange); }
 
     .vip-row {
@@ -252,7 +253,7 @@
       <div class="form-grid">
         <div class="field">
           <label>Person Name / الاسم *</label>
-          <input id="full_name" value="Nasser" placeholder="e.g., Nasser / سارة" />
+          <input id="full_name" placeholder="e.g., Omar / مثال: عمر" autocomplete="off" />
         </div>
         <div class="field">
           <label>Gender / الجنس *</label>
@@ -263,33 +264,34 @@
         </div>
         <div class="field">
           <label>Birth Date (YYYY-MM-DD) *</label>
-          <input id="birth_date" type="date" value="1992-05-26" />
+          <input id="birth_date" type="date" />
         </div>
         <div class="field">
           <label>Birth City / المدينة</label>
-          <input id="birth_city" value="Jubail Industrial City" placeholder="Nearest city" />
+          <input id="birth_city" placeholder="e.g., Riyadh / مثال: الرياض" autocomplete="off" />
         </div>
         <div class="field">
           <label>Language / اللغة</label>
           <select id="language">
-            <option value="en">English</option>
             <option value="ar">العربية (Arabic)</option>
+            <option value="en">English</option>
           </select>
         </div>
       </div>
 
-      <div class="vip-row">
-        <input id="vip_code" placeholder="Free Trial / VIP / Salla Code" />
+      <div id="form-error" style="color:#ff8a6b;font-size:0.86rem;margin-top:8px;display:none;"></div>
+
+      <div class="vip-row" id="vip-row" style="display:none;">
+        <input id="vip_code" placeholder="Free Trial / VIP Code / كود التفعيل" />
         <button class="btn-white" onclick="redeemVipCode()">Unlock With Code / تفعيل الكود</button>
         <span id="vip-status" style="font-size:0.82rem;color:#D1D1D1;"></span>
       </div>
 
       <div class="btn-row">
-        <button class="btn-orange" id="btn-checkout" onclick="startCheckout()">Pay $0.50 USDC (Stellar QR / Wallet)</button>
-        <button class="btn-white" id="btn-demo" onclick="generateReport()">Free Preview (Test Mode)</button>
-        <button class="btn-outline" onclick="window.print()">Download / Print PDF</button>
-        <button class="btn-outline" onclick="downloadAiKnowledge()">Save AI Knowledge (.md)</button>
-        <button class="btn-outline" onclick="checkPaywall()">Stellar x402 API</button>
+        <button class="btn-orange" id="btn-free" onclick="generateReport()">Generate Character Profile (Free) / إنشاء التقرير مجاناً</button>
+        <button class="btn-orange" id="btn-checkout" style="display:none;" onclick="startCheckout()">Pay $0.50 USDC (Stellar QR / Wallet)</button>
+        <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">Download / Print PDF</button>
+        <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">Save AI Knowledge (.md)</button>
       </div>
     </div>
 
@@ -312,19 +314,48 @@
     let pollTimer = null;
 
     async function init() {
+      // Track page visit for owner analytics
+      fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ referrer: document.referrer || '' })
+      }).catch(() => {});
+
       const res = await fetch('/skills');
       const data = await res.json();
       const s = data.skills[0];
-      isDemoMode = Boolean(data.demoMode);
-      document.getElementById('meta').innerHTML = `
-        <span class="pill price">Profile + 5 AI Questions: ${s?.price || '$0.50'} USDC</span>
-        <span class="pill">${data.networkLabel || data.network}</span>
-      `;
-      if (!isDemoMode) {
-        document.getElementById('btn-demo').style.display = 'none';
+      isDemoMode = data.launchMode === 'free';
+
+      if (isDemoMode) {
+        document.getElementById('meta').innerHTML = `
+          <span class="pill price">Free Launch Access / تجربة مجانية</span>
+        `;
+        document.getElementById('btn-free').style.display = 'inline-block';
+        document.getElementById('btn-checkout').style.display = 'none';
+        document.getElementById('vip-row').style.display = 'none';
       } else {
-        generateReport();
+        document.getElementById('meta').innerHTML = `
+          <span class="pill price">Profile + 5 AI Questions: ${s?.price || '$0.50'} USDC</span>
+          <span class="pill">${data.networkLabel || data.network}</span>
+        `;
+        document.getElementById('btn-free').style.display = 'none';
+        document.getElementById('btn-checkout').style.display = 'inline-block';
+        document.getElementById('vip-row').style.display = 'flex';
       }
+    }
+
+    function validateForm() {
+      const errEl = document.getElementById('form-error');
+      const p = getPayload();
+      if (!p.full_name.trim() || !p.birth_date.trim()) {
+        errEl.textContent = p.language === 'ar'
+          ? 'يرجى إدخال الاسم وتاريخ الميلاد أولاً قبل المتابعة.'
+          : 'Please enter the person’s Name and Birth Date before continuing.';
+        errEl.style.display = 'block';
+        return false;
+      }
+      errEl.style.display = 'none';
+      return true;
     }
 
     function getPayload() {
@@ -338,6 +369,7 @@
     }
 
     window.redeemVipCode = async function() {
+      if (!validateForm()) return;
       const code = document.getElementById('vip_code').value.trim();
       const status = document.getElementById('vip-status');
       if (!code) { status.textContent = 'Enter a code first.'; return; }
@@ -364,6 +396,7 @@
     };
 
     window.startCheckout = async function() {
+      if (!validateForm()) return;
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       const box = document.getElementById('checkout-box');
       box.innerHTML = '<div class="checkout-panel">Creating your Stellar USDC payment invoice...</div>';
@@ -437,6 +470,7 @@
     };
 
     window.generateReport = async function() {
+      if (!validateForm()) return;
       document.getElementById('x402-box').innerHTML = '';
       const root = document.getElementById('report-root');
       root.innerHTML = '<div class="report">Calculating exact planetary positions and preparing character profile...</div>';
@@ -455,6 +489,8 @@
 
     function renderFullReport(d) {
       const root = document.getElementById('report-root');
+      document.getElementById('btn-pdf').style.display = 'inline-block';
+      document.getElementById('btn-md').style.display = 'inline-block';
       currentReport = d;
       chatHistory = [];
 

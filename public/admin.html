@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Statistics & Logs — HotGraphic Asset #1</title>
+  <style>
+    :root { --orange: #F24F26; --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #f6f6f7; }
+    * { box-sizing: border-box; font-family: "Basic Sans Heavy", "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--purple); padding: 24px; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    .header { background: var(--purple); color: var(--white); padding: 20px 24px; border-radius: 14px; border-bottom: 4px solid var(--orange); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .header h1 { margin: 0; font-size: 1.3rem; }
+    .login-box { background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px; padding: 24px; max-width: 440px; margin: 40px auto; text-align: center; }
+    input { width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--grey-light); font-size: 0.95rem; margin: 12px 0; }
+    button { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-white { background: var(--white); color: var(--purple); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin: 20px 0; }
+    .kpi { background: var(--white); border: 1px solid var(--grey-light); border-top: 3px solid var(--orange); border-radius: 12px; padding: 16px; }
+    .kpi small { display: block; color: var(--grey-dark); font-size: 0.78rem; }
+    .kpi strong { font-size: 1.7rem; color: var(--purple); display: block; margin-top: 4px; }
+    .panel { background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px; padding: 20px; margin-top: 16px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th { text-align: left; color: var(--grey-dark); border-bottom: 2px solid var(--purple); padding: 8px; font-size: 0.76rem; text-transform: uppercase; }
+    td { padding: 8px; border-bottom: 1px solid #ececef; vertical-align: top; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--bg); color: var(--purple); border: 1px solid var(--grey-light); }
+    .tag.profile { background: #fff3ef; color: var(--orange); border-color: var(--orange); }
+    .tag.chat { background: #393747; color: #ffffff; border-color: #393747; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>HotGraphic Asset #1 — Owner Statistics &amp; Logs</h1>
+      <div id="top-actions" style="display:none;gap:8px;flex-wrap:wrap;">
+        <button class="btn-white" onclick="loadStats()">Refresh</button>
+        <button class="btn-orange" onclick="downloadCsv()">Export CSV</button>
+        <a href="/" style="color:#D1D1D1;align-self:center;font-size:0.85rem;text-decoration:none;margin-left:8px;">← Back to App</a>
+      </div>
+    </div>
+
+    <div id="login-view" class="login-box">
+      <h2 style="margin-top:0;">Owner Sign In</h2>
+      <p style="color:var(--grey-dark);font-size:0.88rem;">Enter your <code>ADMIN_KEY</code> to view live visitor statistics, generated profiles, AI questions, and revenue logs.</p>
+      <input id="admin-key" type="password" placeholder="Enter ADMIN_KEY" onkeydown="if(event.key==='Enter') login()" />
+      <button class="btn-orange" style="width:100%;" onclick="login()">Open Dashboard</button>
+      <div id="login-err" style="color:var(--orange);margin-top:10px;font-size:0.86rem;"></div>
+    </div>
+
+    <div id="dash-view" style="display:none;"></div>
+  </div>
+
+  <script>
+    let savedKey = sessionStorage.getItem('hg_admin_key') || '';
+    if (savedKey) loadStats();
+
+    window.login = function() {
+      savedKey = document.getElementById('admin-key').value.trim();
+      if (!savedKey) return;
+      loadStats();
+    };
+
+    window.loadStats = async function() {
+      const errEl = document.getElementById('login-err');
+      errEl.textContent = '';
+      const res = await fetch('/api/admin/stats', { headers: { 'x-admin-key': savedKey } });
+      if (res.status === 401 || res.status === 403) {
+        sessionStorage.removeItem('hg_admin_key');
+        errEl.textContent = 'Invalid ADMIN_KEY. Check your Render Environment variables.';
+        return;
+      }
+      const d = await res.json();
+      sessionStorage.setItem('hg_admin_key', savedKey);
+      document.getElementById('login-view').style.display = 'none';
+      document.getElementById('top-actions').style.display = 'flex';
+      const dash = document.getElementById('dash-view');
+      dash.style.display = 'block';
+
+      dash.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi"><small>Total Page Visits</small><strong>${d.totals.visits}</strong></div>
+          <div class="kpi"><small>Unique Visitors</small><strong>${d.totals.uniqueVisitors}</strong></div>
+          <div class="kpi"><small>Profiles Generated</small><strong>${d.totals.profiles}</strong></div>
+          <div class="kpi"><small>AI Advisor Questions</small><strong>${d.totals.chatQuestions}</strong></div>
+          <div class="kpi"><small>Paid Orders</small><strong>${d.totals.paidOrders}</strong></div>
+          <div class="kpi"><small>Total Revenue (USD)</small><strong>$${Number(d.totals.revenueUsd || 0).toFixed(2)}</strong></div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3 style="margin-top:0;">Usage Breakdown</h3>
+            <p><strong>Launch Mode:</strong> <span class="tag profile">${d.launchMode}</span></p>
+            <p><strong>Languages:</strong> Arabic: <strong>${d.byLanguage.ar || 0}</strong> · English: <strong>${d.byLanguage.en || 0}</strong></p>
+            <p><strong>Modes:</strong> Free: ${d.byMode.free || 0} · VIP Code: ${d.byMode.vip || 0} · Stellar QR: ${d.byMode['stellar-qr'] || 0} · x402 AI: ${d.byMode.x402 || 0}</p>
+            <p style="font-size:0.8rem;color:var(--grey-dark);">Tracking since: ${new Date(d.startedAt).toLocaleString()}</p>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top:0;">Top Zodiac Signs Analyzed</h3>
+            ${(d.topSigns || []).length
+              ? d.topSigns.slice(0, 6).map(s => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f2;"><span>${s.sign}</span><strong>${s.count}</strong></div>`).join('')
+              : '<p style="color:var(--grey-dark);">No profiles generated yet.</p>'}
+          </div>
+        </div>
+
+        <div class="panel" style="overflow-x:auto;">
+          <h3 style="margin-top:0;">Recent Activity &amp; Generation History (${d.recentLogs.length})</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th><th>Type</th><th>Mode</th><th>Person / Sign</th><th>Lang</th><th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${d.recentLogs.map(l => `
+                <tr>
+                  <td style="white-space:nowrap;color:var(--grey-dark);">${new Date(l.at).toLocaleString()}</td>
+                  <td><span class="tag ${l.type}">${l.type}</span></td>
+                  <td>${l.mode || '-'}</td>
+                  <td>${l.name ? `<strong>${l.name}</strong>` : '-'}${l.sunSign ? ` (${l.sunSign} / ${l.moonSign})` : ''}</td>
+                  <td>${l.language || '-'}</td>
+                  <td>${l.questionPreview || l.memo || l.referrer || (l.revenueUsd ? '$' + l.revenueUsd : '-')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    };
+
+    window.downloadCsv = async function() {
+      const res = await fetch('/api/admin/logs.csv', { headers: { 'x-admin-key': savedKey } });
+      if (!res.ok) return;
+      const csv = await res.text();
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hotgraphic_asset1_logs_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+  </script>
+</body>
+</html>

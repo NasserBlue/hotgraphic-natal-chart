@@ -258,6 +258,29 @@
     .saved-chip .del-btn { color: var(--grey-dark); margin-inline-start: 4px; }
     .saved-chip .del-btn:hover { color: var(--orange); }
 
+    /* Payment Confirmation Receipt Modal */
+    .pay-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(57, 55, 71, 0.72);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+    }
+    .pay-modal-backdrop.open { display: flex; }
+    .pay-modal {
+      background: #FFFFFF; border-radius: 18px; max-width: 440px; width: 100%;
+      padding: 28px 26px; text-align: center; box-shadow: 0 20px 55px rgba(0, 0, 0, 0.28);
+      border-top: 5px solid #16a34a;
+    }
+    .pay-modal-icon {
+      width: 58px; height: 58px; border-radius: 50%; background: #dcfce7; color: #16a34a;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; margin-bottom: 12px;
+    }
+    .pay-modal h3 { margin: 0 0 8px; color: var(--purple); font-size: 1.25rem; }
+    .pay-modal p { margin: 6px 0; color: var(--grey-dark); font-size: 0.94rem; }
+    .pay-receipt {
+      background: var(--grey-bg); border: 1px solid var(--grey-light); border-radius: 10px;
+      padding: 12px 14px; margin: 14px 0 18px; font-size: 0.86rem; color: var(--purple); text-align: start;
+    }
+    .pay-receipt div { display: flex; justify-content: space-between; margin: 4px 0; gap: 10px; }
+
     @media print {
       body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel { display: none !important; }
@@ -333,6 +356,10 @@
     <div id="x402-box"></div>
     <div id="report-root"></div>
     <div id="agent-root"></div>
+  </div>
+
+  <div id="pay-modal-backdrop" class="pay-modal-backdrop" onclick="if(event.target===this) closePayModal()">
+    <div id="pay-modal" class="pay-modal"></div>
   </div>
 
   <script>
@@ -472,7 +499,8 @@
 
       btnFree.style.display = 'none';
       document.getElementById('vip-row').style.display = 'flex';
-      btnStellar.style.display = 'inline-block';
+      // Hide Stellar Testnet $0.50 crypto button when PayPal/Card is active so human buyers are never confused
+      btnStellar.style.display = cardPaymentsEnabled ? 'none' : 'inline-block';
 
       if (authUser && userCredits > 0) {
         meta.innerHTML = `<span class="pill price">${ar ? `رصيدك المتاح: ${userCredits} تقرير` : `Available Credits: ${userCredits}`}</span>`;
@@ -562,12 +590,15 @@
               }
               userCredits = Number(cap.totalCredits || userCredits + 1);
               updateActionButtons();
+              const added = Number(cap.creditsGranted || 1);
+              const receiptId = cap.orderId || data.orderID || '';
               box.innerHTML = `
-                <div class="checkout-panel" style="background:#fff3ef;">
-                  <strong style="color:#F24F26;">${ar ? 'تم الدفع بنجاح!' : 'Payment Confirmed!'}</strong>
-                  <span style="font-size:0.88rem;color:#393747;"> ${ar ? `أصبح رصيدك الآن ${userCredits} تقرير — اضغط على زر إنشاء التقرير بالأعلى.` : `You now have ${userCredits} credit(s) — click Generate Report above!`}</span>
+                <div class="checkout-panel" style="background:#f0fdf4;border-color:#16a34a;" dir="${ar ? 'rtl' : 'ltr'}">
+                  <strong style="color:#15803d;">✓ ${ar ? 'تم تأكيد الدفع بنجاح!' : 'Payment Confirmed!'}</strong>
+                  <span style="font-size:0.9rem;color:#393747;"> ${ar ? `تمت إضافة +${added} رصيد — رصيدك الآن ${userCredits} تقرير (رقم العملية: ${receiptId})` : `+${added} credit added — your balance is now ${userCredits} (Receipt: ${receiptId})`}</span>
                 </div>
               `;
+              showPaySuccessModal({ ar, added, total: userCredits, receiptId, price: cardPriceLabel });
             },
             onError: (err) => {
               const statusEl = document.getElementById('paypal-status');
@@ -593,6 +624,32 @@
       }
       window.location.href = data.checkoutUrl;
     };
+
+    window.closePayModal = function() {
+      const el = document.getElementById('pay-modal-backdrop');
+      if (el) el.classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function showPaySuccessModal({ ar, added, total, receiptId, price }) {
+      const backdrop = document.getElementById('pay-modal-backdrop');
+      const modal = document.getElementById('pay-modal');
+      if (!backdrop || !modal) return;
+      modal.setAttribute('dir', ar ? 'rtl' : 'ltr');
+      modal.innerHTML = `
+        <div class="pay-modal-icon">✓</div>
+        <h3>${ar ? 'تم تأكيد الدفع بنجاح!' : 'Payment Confirmed!'}</h3>
+        <p>${ar ? 'شكراً لك! تمت إضافة الرصيد إلى حسابك فوراً ويمكنك إنشاء تقريرك الآن.' : 'Thank you! Your report credit has been added instantly to your account.'}</p>
+        <div class="pay-receipt">
+          <div><span>${ar ? 'المبلغ المدفوع' : 'Amount Paid'}</span><strong>${price}</strong></div>
+          <div><span>${ar ? 'الرصيد المضاف' : 'Credits Added'}</span><strong>+${added}</strong></div>
+          <div><span>${ar ? 'إجمالي رصيدك الآن' : 'New Credit Balance'}</span><strong style="color:#16a34a;">${total}</strong></div>
+          ${receiptId ? `<div><span>${ar ? 'رقم الإيصال' : 'Receipt ID'}</span><span style="font-family:monospace;">${receiptId}</span></div>` : ''}
+        </div>
+        <button class="btn-orange" style="width:100%;" onclick="closePayModal()">${ar ? 'ممتاز — إنشاء التقرير الآن' : 'Awesome — Generate Report Now'}</button>
+      `;
+      backdrop.classList.add('open');
+    }
 
     window.generateWithCredit = async function() {
       if (!validateForm()) return;

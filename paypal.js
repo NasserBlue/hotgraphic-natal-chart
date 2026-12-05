@@ -30,8 +30,8 @@ export function isPayPalConfigured() {
 }
 
 export function getPayPalPriceUsd() {
-  const raw = Number.parseFloat(String(process.env.PAYPAL_PRICE_USD || "2.99"));
-  return Number.isFinite(raw) && raw > 0 ? raw.toFixed(2) : "2.99";
+  const raw = Number.parseFloat(String(process.env.PAYPAL_PRICE_USD || "0.99"));
+  return Number.isFinite(raw) && raw > 0 ? raw.toFixed(2) : "0.99";
 }
 
 export function getPayPalPriceLabel() {

@@ -381,7 +381,7 @@
     let cardPaymentsEnabled = false;
     let paypalEnabled = false;
     let paypalSdkLoaded = false;
-    let cardPriceLabel = '$2.99';
+    let cardPriceLabel = '$0.99';
 
     function authHeaders() {
       const h = { 'Content-Type': 'application/json' };
@@ -474,7 +474,7 @@
         userCredits = Number(data.credits || 0);
         paypalEnabled = Boolean(data.paypalEnabled);
         cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
-        cardPriceLabel = data.cardPrice || '$2.99';
+        cardPriceLabel = data.cardPrice || '$0.99';
         updateActionButtons();
       } catch {}
     }
@@ -723,7 +723,7 @@
       isDemoMode = data.launchMode === 'free';
       paypalEnabled = Boolean(data.paypalEnabled);
       cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
-      cardPriceLabel = data.cardPrice || '$2.99';
+      cardPriceLabel = data.cardPrice || '$0.99';
       updateActionButtons();
 
       // Show friendly confirmation if returning from Lemon Squeezy payment

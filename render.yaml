@@ -38,7 +38,7 @@ services:
       - key: PAYPAL_MODE
         value: sandbox
       - key: PAYPAL_PRICE_USD
-        value: "2.99"
+        value: "0.99"
       - key: PAYPAL_CREDITS_PER_ORDER
         value: "1"
       - key: FREE_SIGNUP_CREDITS

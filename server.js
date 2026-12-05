@@ -161,6 +161,7 @@ if (x402Ready) {
 }
 
 const app = express();
+app.set("trust proxy", 1);
 app.use(express.json({
   limit: "2mb",
   verify: (req, _res, buf) => {
@@ -457,29 +458,189 @@ app.post("/api/track", async (req, res) => {
   res.json({ ok: true });
 });
 
-// Standard x402 AI-Agent Discovery Manifest
+function getPublicBaseUrl(req) {
+  const proto = req.headers["x-forwarded-proto"]?.toString().split(",")[0].trim() || req.protocol || "https";
+  return `${proto}://${req.get("host")}`;
+}
+
+function buildOpenApiSpec(baseUrl) {
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: "HotGraphic Official Character Profile & Natal Chart API",
+      version: "1.0.0",
+      description: "Pay-per-use Stellar x402 API for generating Astrotheme-accurate Zodiac & Natal Chart Character Profiles (Arabic & English, Male/Female, SVG chart, strengths, Do's/Don'ts, How-to-Deal guide) and querying a live AI Character Advisor."
+    },
+    servers: [{ url: baseUrl }],
+    paths: {
+      "/paid/natal-chart": {
+        post: {
+          operationId: "generateNatalCharacterProfile",
+          summary: "Generate Official Character & Natal Chart Profile ($0.50 USDC)",
+          description: "Computes exact planetary placements using local city noon astronomy and returns a structured, positive third-person character profile in Arabic or English with SVG visuals and an interactive Q&A guide.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["full_name", "birth_date"],
+                  properties: {
+                    full_name: {
+                      type: "string",
+                      description: "Person's name for the third-person character profile",
+                      example: "Nasser"
+                    },
+                    birth_date: {
+                      type: "string",
+                      format: "date",
+                      description: "Birth date in YYYY-MM-DD format",
+                      example: "1992-05-26"
+                    },
+                    gender: {
+                      type: "string",
+                      enum: ["male", "female"],
+                      default: "male",
+                      description: "Gender for accurate third-person phrasing (especially Arabic grammar)"
+                    },
+                    birth_city: {
+                      type: "string",
+                      description: "Birth city and country used to determine exact local noon timezone",
+                      example: "Riyadh, Saudi Arabia"
+                    },
+                    language: {
+                      type: "string",
+                      enum: ["ar", "en"],
+                      default: "en",
+                      description: "Output report language ('ar' for Arabic, 'en' for English)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": {
+              description: "Generated character profile, planetary chart data, SVG visuals, and suggested advisor questions",
+              content: {
+                "application/json": {
+                  schema: { type: "object" }
+                }
+              }
+            },
+            "402": {
+              description: "Payment Required via Stellar x402 (USDC on Stellar Mainnet)"
+            }
+          }
+        }
+      },
+      "/paid/natal-chat": {
+        post: {
+          operationId: "askCharacterAdvisor",
+          summary: "Ask the Live AI Character Advisor ($0.10 USDC)",
+          description: "Answers specific relationship, communication, or career questions grounded in a previously generated character profile.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["report", "question"],
+                  properties: {
+                    report: {
+                      type: "object",
+                      description: "The JSON character report object returned by POST /paid/natal-chart"
+                    },
+                    question: {
+                      type: "string",
+                      description: "Question about how to understand, communicate with, or work with this person",
+                      example: "How should I approach an important negotiation with this person?"
+                    },
+                    history: {
+                      type: "array",
+                      description: "Optional prior conversation turns",
+                      items: {
+                        type: "object",
+                        properties: {
+                          role: { type: "string", enum: ["user", "assistant"] },
+                          text: { type: "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": {
+              description: "Grounded advisor response with actionable tips",
+              content: {
+                "application/json": {
+                  schema: { type: "object" }
+                }
+              }
+            },
+            "402": {
+              description: "Payment Required via Stellar x402 (USDC on Stellar Mainnet)"
+            }
+          }
+        }
+      }
+    }
+  };
+}
+
+// OpenAPI 3.1 Spec for x402scan & AI-Agent Discovery
+app.get("/openapi.json", (req, res) => {
+  res.json(buildOpenApiSpec(getPublicBaseUrl(req)));
+});
+
+// Standard x402 Discovery Document (x402scan / Bazaar)
+app.get("/.well-known/x402", (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  res.json({
+    version: 1,
+    resources: [
+      `POST ${baseUrl}/paid/natal-chart`,
+      `POST ${baseUrl}/paid/natal-chat`
+    ],
+    openapi: `${baseUrl}/openapi.json`,
+    instructions: "Use POST /paid/natal-chart ($0.50 USDC on Stellar) to generate a complete Zodiac & Natal Chart Character Profile, and POST /paid/natal-chat ($0.10 USDC) to ask follow-up questions grounded in that profile."
+  });
+});
+
+// Extended x402 AI-Agent Discovery Manifest
 app.get("/.well-known/x402.json", (req, res) => {
-  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const baseUrl = getPublicBaseUrl(req);
+  const spec = buildOpenApiSpec(baseUrl);
   res.json({
     x402Version: 2,
     name: "HotGraphic Official Character Profile & Natal Chart Analyzer",
     network: NETWORK,
     facilitator: FACILITATOR_URL,
     payTo: PAY_TO,
+    openapi: `${baseUrl}/openapi.json`,
+    resources: [
+      `${baseUrl}/paid/natal-chart`,
+      `${baseUrl}/paid/natal-chat`
+    ],
     endpoints: [
       {
         method: "POST",
         url: `${baseUrl}/paid/natal-chart`,
         price: skillsById.get("natal-chart")?.price || "$0.50",
         asset: "USDC",
-        description: "Generate full Astrotheme-accurate Character Profile (EN/AR, Male/Female, SVG chart + guide)"
+        description: "Generate full Astrotheme-accurate Character Profile (EN/AR, Male/Female, SVG chart + guide)",
+        inputSchema: spec.paths["/paid/natal-chart"].post.requestBody.content["application/json"].schema
       },
       {
         method: "POST",
         url: `${baseUrl}/paid/natal-chat`,
         price: CHAT_PRICE,
         asset: "USDC",
-        description: "Ask follow-up questions to the live AI Character Advisor grounded in a profile"
+        description: "Ask follow-up questions to the live AI Character Advisor grounded in a profile",
+        inputSchema: spec.paths["/paid/natal-chat"].post.requestBody.content["application/json"].schema
       }
     ]
   });

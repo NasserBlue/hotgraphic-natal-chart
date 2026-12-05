@@ -61,19 +61,15 @@ const SKILLS_DIR = path.join(__dirname, "skills");
 const PUBLIC_DIR = path.join(__dirname, "public");
 
 const PORT = Number(process.env.PORT || 3001);
-const NETWORK = process.env.STELLAR_NETWORK || "stellar:testnet";
-const FACILITATOR_URL = process.env.FACILITATOR_URL || (
+const LIVE_MAINNET_RECIPIENT = "GBCJPJUUZ3QHAQRQ6GQV56J2R22B4B4WLU4YF2XFBWL7HNOOYZGEBSN5";
+const NETWORK = process.env.FORCE_TESTNET === "true" ? "stellar:testnet" : "stellar:pubnet";
+const FACILITATOR_URL =
   NETWORK === "stellar:pubnet"
     ? "https://channels.openzeppelin.com/x402"
-    : "https://x402.org/facilitator"
-);
+    : "https://x402.org/facilitator";
 const CHAT_PRICE = process.env.NATAL_CHAT_PRICE || "$0.10";
 
-const LAUNCH_MODE = (
-  process.env.LAUNCH_MODE
-    ? String(process.env.LAUNCH_MODE).trim().toLowerCase()
-    : (String(process.env.DEMO_MODE ?? "true").toLowerCase() !== "false" ? "free" : "paid")
-) === "free" ? "free" : "paid";
+const LAUNCH_MODE = process.env.FORCE_FREE === "true" ? "free" : "paid";
 
 const ADMIN_KEY = String(process.env.ADMIN_KEY || "hotgraphic-admin-2026").trim();
 
@@ -89,6 +85,7 @@ function getValidAccessCodes() {
 const vipSessions = new Map();
 
 function resolveRecipient() {
+  if (NETWORK === "stellar:pubnet") return LIVE_MAINNET_RECIPIENT;
   const raw = (process.env.STELLAR_RECIPIENT || "").trim().replace(/['"]/g, "");
   if (!raw) return "";
   if (raw.startsWith("S")) {
@@ -291,7 +288,7 @@ app.get("/api/credits", async (req, res) => {
   const user = await getUserFromRequest(req);
   const paypalEnabled = isPayPalConfigured();
   const cardEnabled = paypalEnabled || isLemonSqueezyConfigured();
-  const priceLabel = paypalEnabled ? getPayPalPriceLabel() : getCardPriceLabel();
+  const priceLabel = getPayPalPriceLabel();
   const creditsPerOrder = paypalEnabled ? getPayPalCreditsPerOrder() : getCreditsPerOrder();
 
   if (!user) {
@@ -516,7 +513,7 @@ app.get("/skills", (_req, res) => {
     googleAuth: getPublicSupabaseConfig().enabled,
     paypalEnabled,
     cardPaymentsEnabled: paypalEnabled || isLemonSqueezyConfigured(),
-    cardPrice: paypalEnabled ? getPayPalPriceLabel() : getCardPriceLabel(),
+    cardPrice: getPayPalPriceLabel(),
     creditsPerOrder: paypalEnabled ? getPayPalCreditsPerOrder() : getCreditsPerOrder(),
     aiMode: process.env.GEMINI_API_KEY?.trim() ? "gemini-live" : "built-in-advisor",
     chatPrice: CHAT_PRICE,

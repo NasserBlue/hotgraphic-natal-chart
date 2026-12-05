@@ -10,13 +10,13 @@ services:
       - key: LAUNCH_MODE
         value: paid
       - key: STELLAR_NETWORK
-        value: stellar:testnet
+        value: stellar:pubnet
       - key: FACILITATOR_URL
-        value: https://x402.org/facilitator
+        value: https://channels.openzeppelin.com/x402
       - key: GEMINI_MODEL
         value: gemini-3.5-flash
       - key: STELLAR_RECIPIENT
-        sync: false
+        value: GBCJPJUUZ3QHAQRQ6GQV56J2R22B4B4WLU4YF2XFBWL7HNOOYZGEBSN5
       - key: GEMINI_API_KEY
         sync: false
       - key: ADMIN_KEY
@@ -36,7 +36,7 @@ services:
       - key: PAYPAL_CLIENT_SECRET
         sync: false
       - key: PAYPAL_MODE
-        value: sandbox
+        value: live
       - key: PAYPAL_PRICE_USD
         value: "1.35"
       - key: PAYPAL_CREDITS_PER_ORDER

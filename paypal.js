@@ -30,12 +30,12 @@ export function isPayPalConfigured() {
 }
 
 export function getPayPalPriceUsd() {
-  const raw = Number.parseFloat(String(process.env.PAYPAL_PRICE_USD || "1.35"));
+  const raw = Number.parseFloat(String(process.env.FORCE_PRICE_USD || "1.35"));
   return Number.isFinite(raw) && raw > 0 ? raw.toFixed(2) : "1.35";
 }
 
 export function getPayPalPriceLabel() {
-  return process.env.CARD_PRICE_LABEL?.trim() || `$${getPayPalPriceUsd()}`;
+  return `$${getPayPalPriceUsd()}`;
 }
 
 export function getPayPalCreditsPerOrder() {

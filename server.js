@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
+import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { runSkill } from "./engine.js";
 import { askCharacterAgent } from "./natal-agent.js";
@@ -108,38 +109,70 @@ const skillsById = new Map(skills.map((s) => [s.id, s]));
 const PAY_TO = resolveRecipient();
 const netCfg = getNetworkConfig(NETWORK);
 
+const SOLANA_NETWORK = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
+const SOLANA_PAY_TO = String(
+  process.env.SOLANA_RECIPIENT || "5ckqxZb6Dtm7ioq2tU9xK6KyuU1ZPQBan1V2rg2mFP6w"
+).trim();
+const SOLANA_FACILITATOR_URL = String(
+  process.env.SOLANA_FACILITATOR_URL || "https://facilitator.payai.network"
+).trim();
+
 const needsOzKey = FACILITATOR_URL.includes("channels.openzeppelin.com");
 const hasOzKey = Boolean(process.env.OZ_API_KEY?.trim());
-const x402Ready = Boolean(PAY_TO) && (!needsOzKey || hasOzKey);
+const stellarX402Ready =
+  process.env.ENABLE_STELLAR_X402 === "true" && Boolean(PAY_TO) && (!needsOzKey || hasOzKey);
+const solanaX402Ready = Boolean(SOLANA_PAY_TO);
+const x402Ready = solanaX402Ready || stellarX402Ready;
 
-const facilitatorConfig = { url: FACILITATOR_URL };
-if (hasOzKey && needsOzKey) {
-  facilitatorConfig.createAuthHeaders = async () => {
-    const h = { Authorization: `Bearer ${process.env.OZ_API_KEY.trim()}` };
-    return { verify: h, settle: h, supported: h };
-  };
+const facilitatorClients = [];
+const schemeRegistrations = [];
+
+if (solanaX402Ready) {
+  facilitatorClients.push(new HTTPFacilitatorClient({ url: SOLANA_FACILITATOR_URL }));
+  schemeRegistrations.push({ network: SOLANA_NETWORK, server: new ExactSvmScheme() });
 }
-const facilitator = new HTTPFacilitatorClient(facilitatorConfig);
+if (stellarX402Ready) {
+  const stellarFacConfig = { url: FACILITATOR_URL };
+  if (hasOzKey && needsOzKey) {
+    stellarFacConfig.createAuthHeaders = async () => {
+      const h = { Authorization: `Bearer ${process.env.OZ_API_KEY.trim()}` };
+      return { verify: h, settle: h, supported: h };
+    };
+  }
+  facilitatorClients.push(new HTTPFacilitatorClient(stellarFacConfig));
+  schemeRegistrations.push({ network: NETWORK, server: new ExactStellarScheme() });
+}
+
+function buildAccepts(price) {
+  const accepts = [];
+  if (solanaX402Ready) {
+    accepts.push({
+      scheme: "exact",
+      price,
+      network: SOLANA_NETWORK,
+      payTo: SOLANA_PAY_TO
+    });
+  }
+  if (stellarX402Ready) {
+    accepts.push({
+      scheme: "exact",
+      price,
+      network: NETWORK,
+      payTo: PAY_TO
+    });
+  }
+  return accepts;
+}
 
 const PAID_ROUTES = {};
 for (const skill of skills) {
   PAID_ROUTES[`POST /${skill.id}`] = {
-    accepts: {
-      scheme: "exact",
-      price: skill.price,
-      network: NETWORK,
-      payTo: PAY_TO
-    },
+    accepts: buildAccepts(skill.price),
     description: `${skill.title} — ${skill.description}`
   };
 }
 PAID_ROUTES["POST /natal-chat"] = {
-  accepts: {
-    scheme: "exact",
-    price: CHAT_PRICE,
-    network: NETWORK,
-    payTo: PAY_TO
-  },
+  accepts: buildAccepts(CHAT_PRICE),
   description: "Ask follow-up questions to the Character Profile Advisor Agent"
 };
 
@@ -147,15 +180,15 @@ let x402Middleware;
 if (x402Ready) {
   x402Middleware = paymentMiddlewareFromConfig(
     PAID_ROUTES,
-    facilitator,
-    [{ network: NETWORK, server: new ExactStellarScheme() }],
+    facilitatorClients,
+    schemeRegistrations,
     { appName: "HotGraphic Character Profile", testnet: NETWORK === "stellar:testnet" }
   );
 } else {
-  console.warn("x402 /paid routes paused (missing STELLAR_RECIPIENT or OZ_API_KEY).");
+  console.warn("x402 /paid routes paused (no active network configured).");
   x402Middleware = (_req, res) => {
     res.status(503).json({
-      error: "x402 agent middleware unavailable — configure STELLAR_RECIPIENT (and OZ_API_KEY for Mainnet OZ Channels)"
+      error: "x402 agent middleware unavailable"
     });
   };
 }
@@ -180,6 +213,14 @@ app.use((req, res, next) => {
 });
 
 app.use(express.static(PUBLIC_DIR));
+
+// Branded HotGraphic favicon for browsers & x402scan directory listing
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#393747"/><circle cx="32" cy="32" r="20" fill="none" stroke="#F24F26" stroke-width="4"/><circle cx="32" cy="32" r="7" fill="#F24F26"/></svg>`;
+app.get(["/favicon.ico", "/favicon.svg"], (_req, res) => {
+  res.setHeader("Content-Type", "image/svg+xml");
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  res.send(FAVICON_SVG);
+});
 
 // Private Owner Dashboard page & APIs
 app.get("/admin", (_req, res) => {
@@ -469,7 +510,12 @@ function buildOpenApiSpec(baseUrl) {
     info: {
       title: "HotGraphic Official Character Profile & Natal Chart API",
       version: "1.0.0",
-      description: "Pay-per-use Stellar x402 API for generating Astrotheme-accurate Zodiac & Natal Chart Character Profiles (Arabic & English, Male/Female, SVG chart, strengths, Do's/Don'ts, How-to-Deal guide) and querying a live AI Character Advisor."
+      description: "Pay-per-use multi-chain x402 API (Solana & Stellar Mainnet USDC) for generating Astrotheme-accurate Zodiac & Natal Chart Character Profiles (Arabic & English, Male/Female, SVG chart, strengths, Do's/Don'ts, How-to-Deal guide) and querying a live AI Character Advisor.",
+      contact: {
+        name: "HotGraphic",
+        email: "nasserj.6@gmail.com",
+        url: "https://chart.hotgraphicksa.com"
+      }
     },
     servers: [{ url: baseUrl }],
     paths: {
@@ -617,9 +663,10 @@ app.get("/.well-known/x402.json", (req, res) => {
   res.json({
     x402Version: 2,
     name: "HotGraphic Official Character Profile & Natal Chart Analyzer",
-    network: NETWORK,
-    facilitator: FACILITATOR_URL,
-    payTo: PAY_TO,
+    network: SOLANA_NETWORK,
+    facilitator: SOLANA_FACILITATOR_URL,
+    payTo: SOLANA_PAY_TO,
+    stellarPayTo: PAY_TO,
     openapi: `${baseUrl}/openapi.json`,
     resources: [
       `${baseUrl}/paid/natal-chart`,
@@ -649,7 +696,8 @@ app.get("/.well-known/x402.json", (req, res) => {
 app.get("/health", (_req, res) => {
   res.json({
     ok: true,
-    network: NETWORK,
+    network: SOLANA_NETWORK,
+    stellarNetwork: NETWORK,
     launchMode: LAUNCH_MODE,
     demoMode: LAUNCH_MODE === "free",
     x402Ready,

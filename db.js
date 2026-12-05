@@ -120,8 +120,8 @@ export async function deleteUserReport(userId, reportId) {
 // --- Permanent User Credits & Card Payment Orders (Upgrade 3) ---
 
 const FREE_SIGNUP_CREDITS = () => {
-  const n = Number(process.env.FREE_SIGNUP_CREDITS || 0);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+  const n = Number(process.env.FREE_SIGNUP_CREDITS ?? 1);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
 };
 
 export async function getUserCredits(user) {

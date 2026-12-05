@@ -18,7 +18,7 @@ Add these keys in Render → `stellar-character-profile` → **Environment**:
 - `PAYPAL_CLIENT_ID` = your Client ID
 - `PAYPAL_CLIENT_SECRET` = your Secret
 - `PAYPAL_MODE` = `sandbox` *(change to `live` when using Live keys!)*
-- `PAYPAL_PRICE_USD` = `0.99` *(or any USD price you want)*
+- `PAYPAL_PRICE_USD` = `1.35` *(~5 SAR, or any USD price you want)*
 - `PAYPAL_CREDITS_PER_ORDER` = `1`
 - `FREE_SIGNUP_CREDITS` = `1` *(1 free trial report for each new Google user)*
 - Flip **`LAUNCH_MODE`** = `paid` whenever you're ready to start charging → **Save, rebuild, and deploy**!

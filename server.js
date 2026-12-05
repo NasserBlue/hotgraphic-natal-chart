@@ -47,6 +47,14 @@ import {
   parseOrderCreatedWebhook,
   verifyLemonSqueezySignature
 } from "./lemonsqueezy.js";
+import {
+  capturePayPalOrder,
+  createPayPalOrder,
+  getPayPalCreditsPerOrder,
+  getPayPalPriceLabel,
+  getPublicPayPalConfig,
+  isPayPalConfigured
+} from "./paypal.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SKILLS_DIR = path.join(__dirname, "skills");
@@ -205,16 +213,95 @@ app.get("/api/auth/config", (_req, res) => {
   res.json(getPublicSupabaseConfig());
 });
 
-// Signed-in User Credits & Lemon Squeezy Card Checkout APIs (Upgrade 3)
+// Signed-in User Credits & Direct In-Site PayPal / Card Checkout APIs (Upgrade 3)
+app.get("/api/paypal/config", (_req, res) => {
+  res.json(getPublicPayPalConfig());
+});
+
+app.post("/api/paypal/create-order", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) {
+      return res.status(401).json({ error: "Please sign in with Google first so your purchased credit is saved to your account." });
+    }
+    const order = await createPayPalOrder({ user });
+    res.json(order);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/paypal/capture-order", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) {
+      return res.status(401).json({ error: "Please sign in with Google first." });
+    }
+    const orderId = String(req.body?.orderId || "").trim();
+    if (!orderId) return res.status(400).json({ error: "Missing orderId." });
+
+    const cap = await capturePayPalOrder(orderId);
+    if (!cap.ok) {
+      return res.status(400).json({ error: `PayPal order not completed (status: ${cap.status})` });
+    }
+    if (cap.customId && cap.customId !== user.id) {
+      return res.status(403).json({ error: "Order does not belong to the signed-in user." });
+    }
+
+    const creditsToGrant = getPayPalCreditsPerOrder();
+    const isNew = await recordPaymentOrder({
+      orderId: cap.orderId,
+      provider: "paypal",
+      userId: user.id,
+      userEmail: user.email || cap.payerEmail,
+      amountUsd: cap.amountUsd,
+      creditsGranted: creditsToGrant
+    });
+
+    if (isNew) {
+      await grantUserCredits({
+        userId: user.id,
+        userEmail: user.email || cap.payerEmail,
+        amount: creditsToGrant
+      });
+      trackCardPayment({
+        provider: "paypal",
+        orderId: cap.orderId,
+        userId: user.id,
+        userEmail: user.email || cap.payerEmail,
+        amountUsd: cap.amountUsd,
+        creditsGranted: creditsToGrant
+      });
+    }
+
+    const totalCredits = await getUserCredits(user);
+    res.json({
+      ok: true,
+      orderId: cap.orderId,
+      credited: isNew,
+      creditsGranted: isNew ? creditsToGrant : 0,
+      totalCredits
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 app.get("/api/credits", async (req, res) => {
   const user = await getUserFromRequest(req);
+  const paypalEnabled = isPayPalConfigured();
+  const cardEnabled = paypalEnabled || isLemonSqueezyConfigured();
+  const priceLabel = paypalEnabled ? getPayPalPriceLabel() : getCardPriceLabel();
+  const creditsPerOrder = paypalEnabled ? getPayPalCreditsPerOrder() : getCreditsPerOrder();
+
   if (!user) {
     return res.json({
       signedIn: false,
       credits: 0,
-      cardPaymentsEnabled: isLemonSqueezyConfigured(),
-      cardPrice: getCardPriceLabel(),
-      creditsPerOrder: getCreditsPerOrder()
+      paypalEnabled,
+      cardPaymentsEnabled: cardEnabled,
+      cardPrice: priceLabel,
+      creditsPerOrder
     });
   }
   const credits = await getUserCredits(user);
@@ -222,9 +309,10 @@ app.get("/api/credits", async (req, res) => {
     signedIn: true,
     email: user.email,
     credits,
-    cardPaymentsEnabled: isLemonSqueezyConfigured(),
-    cardPrice: getCardPriceLabel(),
-    creditsPerOrder: getCreditsPerOrder()
+    paypalEnabled,
+    cardPaymentsEnabled: cardEnabled,
+    cardPrice: priceLabel,
+    creditsPerOrder
   });
 });
 
@@ -408,11 +496,13 @@ app.get("/health", (_req, res) => {
     demoMode: LAUNCH_MODE === "free",
     x402Ready,
     cloudDb: isSupabaseConfigured,
-    cardPaymentsEnabled: isLemonSqueezyConfigured()
+    paypalEnabled: isPayPalConfigured(),
+    cardPaymentsEnabled: isPayPalConfigured() || isLemonSqueezyConfigured()
   });
 });
 
 app.get("/skills", (_req, res) => {
+  const paypalEnabled = isPayPalConfigured();
   res.json({
     network: NETWORK,
     networkLabel: netCfg.networkLabel,
@@ -424,9 +514,10 @@ app.get("/skills", (_req, res) => {
     x402Ready,
     cloudDb: isSupabaseConfigured,
     googleAuth: getPublicSupabaseConfig().enabled,
-    cardPaymentsEnabled: isLemonSqueezyConfigured(),
-    cardPrice: getCardPriceLabel(),
-    creditsPerOrder: getCreditsPerOrder(),
+    paypalEnabled,
+    cardPaymentsEnabled: paypalEnabled || isLemonSqueezyConfigured(),
+    cardPrice: paypalEnabled ? getPayPalPriceLabel() : getCardPriceLabel(),
+    creditsPerOrder: paypalEnabled ? getPayPalCreditsPerOrder() : getCreditsPerOrder(),
     aiMode: process.env.GEMINI_API_KEY?.trim() ? "gemini-live" : "built-in-advisor",
     chatPrice: CHAT_PRICE,
     count: skills.length,

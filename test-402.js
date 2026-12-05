@@ -86,6 +86,17 @@ async function main() {
   if (!okHook.ok) throw new Error(`Valid HMAC webhook failed: ${okHook.status}`);
   console.log("7) OK: Lemon Squeezy checkout guard (401) + HMAC-SHA256 webhook verification (401 bad / 200 valid) passed!");
 
+  const ppCfg = await (await fetch(`${BASE}/api/paypal/config`)).json();
+  if (typeof ppCfg.enabled !== "boolean" || ppCfg.currency !== "USD") {
+    throw new Error("/api/paypal/config check failed");
+  }
+  const ppCreate401 = await fetch(`${BASE}/api/paypal/create-order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  const ppCap401 = await fetch(`${BASE}/api/paypal/capture-order`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: "TEST" }) });
+  if (ppCreate401.status !== 401 || ppCap401.status !== 401) {
+    throw new Error(`Expected 401 on unauthenticated PayPal routes, got ${ppCreate401.status}/${ppCap401.status}`);
+  }
+  console.log(`8) OK: Direct PayPal Checkout routes protected (401 without Google login) & /api/paypal/config (enabled=${ppCfg.enabled}, mode=${ppCfg.mode}) verified!`);
+
   console.log("\nALL UPGRADE 3 CHECKS PASSED!");
 }
 

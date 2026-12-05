@@ -31,17 +31,15 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: LEMONSQUEEZY_API_KEY
+      - key: PAYPAL_CLIENT_ID
         sync: false
-      - key: LEMONSQUEEZY_STORE_ID
+      - key: PAYPAL_CLIENT_SECRET
         sync: false
-      - key: LEMONSQUEEZY_VARIANT_ID
-        sync: false
-      - key: LEMONSQUEEZY_WEBHOOK_SECRET
-        sync: false
-      - key: CARD_PRICE_LABEL
-        value: "$2.99"
-      - key: LEMONSQUEEZY_CREDITS_PER_ORDER
+      - key: PAYPAL_MODE
+        value: sandbox
+      - key: PAYPAL_PRICE_USD
+        value: "2.99"
+      - key: PAYPAL_CREDITS_PER_ORDER
         value: "1"
       - key: FREE_SIGNUP_CREDITS
         value: "1"

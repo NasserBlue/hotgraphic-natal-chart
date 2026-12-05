@@ -352,6 +352,8 @@
     let authUser = null;
     let userCredits = 0;
     let cardPaymentsEnabled = false;
+    let paypalEnabled = false;
+    let paypalSdkLoaded = false;
     let cardPriceLabel = '$2.99';
 
     function authHeaders() {
@@ -443,6 +445,7 @@
         const res = await fetch('/api/credits', { headers: authHeaders() });
         const data = await res.json();
         userCredits = Number(data.credits || 0);
+        paypalEnabled = Boolean(data.paypalEnabled);
         cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
         cardPriceLabel = data.cardPrice || '$2.99';
         updateActionButtons();
@@ -481,19 +484,30 @@
         btnBuyCard.className = 'btn-outline';
         btnBuyCard.textContent = ar ? `شراء رصيد إضافي (${cardPriceLabel})` : `Buy Extra Credit (${cardPriceLabel})`;
       } else {
-        meta.innerHTML = `<span class="pill price">${cardPaymentsEnabled ? `${cardPriceLabel} (Visa / Apple Pay)` : '$0.50 USDC (Stellar)'}</span>`;
+        meta.innerHTML = `<span class="pill price">${cardPaymentsEnabled ? `${cardPriceLabel} (PayPal / Visa / Card)` : '$0.50 USDC (Stellar)'}</span>`;
         btnUseCredit.style.display = 'none';
         if (cardPaymentsEnabled) {
           btnBuyCard.style.display = 'inline-block';
           btnBuyCard.className = 'btn-orange';
           btnBuyCard.textContent = ar
-            ? `شراء التقرير بالبطاقة / Apple Pay (${cardPriceLabel})`
-            : `Pay with Visa / Apple Pay / Google Pay (${cardPriceLabel})`;
+            ? `الدفع عبر PayPal أو البطاقة (${cardPriceLabel})`
+            : `Pay with PayPal / Card (${cardPriceLabel})`;
         } else {
           btnBuyCard.style.display = 'none';
           btnStellar.className = 'btn-orange';
         }
       }
+    }
+
+    function loadPayPalSdk(clientId) {
+      if (paypalSdkLoaded && window.paypal) return Promise.resolve(window.paypal);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=USD&intent=capture`;
+        s.onload = () => { paypalSdkLoaded = true; resolve(window.paypal); };
+        s.onerror = () => reject(new Error('Failed to load PayPal SDK'));
+        document.head.appendChild(s);
+      });
     }
 
     window.startCardCheckout = async function() {
@@ -504,8 +518,69 @@
         signInWithGoogle();
         return;
       }
+
       const box = document.getElementById('checkout-box');
-      box.innerHTML = `<div class="checkout-panel">${ar ? 'جاري تحويلك لصفحة الدفع الآمنة (Visa / Apple Pay / Google Pay)...' : 'Opening secure checkout (Visa / Apple Pay / Google Pay)...'}</div>`;
+      if (paypalEnabled) {
+        box.innerHTML = `
+          <div class="checkout-panel" style="flex-direction:column;align-items:stretch;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="color:#393747;">${ar ? `إتمام الدفع الآمن (${cardPriceLabel}) — PayPal أو البطاقة البنكية` : `Secure In-Site Checkout (${cardPriceLabel}) — PayPal or Card`}</strong>
+              <span style="font-size:0.82rem;color:#737373;">${ar ? 'يُضاف الرصيد لحسابك فوراً بعد الدفع' : 'Credit added instantly to your account'}</span>
+            </div>
+            <div id="paypal-btn-container" style="max-width:420px;width:100%;"></div>
+            <div id="paypal-status" style="font-size:0.86rem;color:#F24F26;"></div>
+          </div>
+        `;
+        try {
+          const cfg = await (await fetch('/api/paypal/config')).json();
+          if (!cfg.enabled || !cfg.clientId) throw new Error('PayPal is not configured yet.');
+          const paypal = await loadPayPalSdk(cfg.clientId);
+          paypal.Buttons({
+            style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' },
+            createOrder: async () => {
+              const res = await fetch('/api/paypal/create-order', {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({})
+              });
+              const data = await res.json();
+              if (!res.ok || !data.orderId) throw new Error(data.error || 'Could not start PayPal order');
+              return data.orderId;
+            },
+            onApprove: async (data) => {
+              const statusEl = document.getElementById('paypal-status');
+              if (statusEl) { statusEl.style.color = '#393747'; statusEl.textContent = ar ? 'جاري تأكيد الدفع وإضافة الرصيد...' : 'Verifying payment & adding credit...'; }
+              const res = await fetch('/api/paypal/capture-order', {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({ orderId: data.orderID })
+              });
+              const cap = await res.json();
+              if (!res.ok || !cap.ok) {
+                if (statusEl) { statusEl.style.color = '#F24F26'; statusEl.textContent = cap.error || 'Payment capture error'; }
+                return;
+              }
+              userCredits = Number(cap.totalCredits || userCredits + 1);
+              updateActionButtons();
+              box.innerHTML = `
+                <div class="checkout-panel" style="background:#fff3ef;">
+                  <strong style="color:#F24F26;">${ar ? 'تم الدفع بنجاح!' : 'Payment Confirmed!'}</strong>
+                  <span style="font-size:0.88rem;color:#393747;"> ${ar ? `أصبح رصيدك الآن ${userCredits} تقرير — اضغط على زر إنشاء التقرير بالأعلى.` : `You now have ${userCredits} credit(s) — click Generate Report above!`}</span>
+                </div>
+              `;
+            },
+            onError: (err) => {
+              const statusEl = document.getElementById('paypal-status');
+              if (statusEl) { statusEl.style.color = '#F24F26'; statusEl.textContent = String(err?.message || err || 'PayPal checkout error'); }
+            }
+          }).render('#paypal-btn-container');
+        } catch (err) {
+          box.innerHTML = `<div class="checkout-panel" style="color:#F24F26;">${err.message}</div>`;
+        }
+        return;
+      }
+
+      box.innerHTML = `<div class="checkout-panel">${ar ? 'جاري تحويلك لصفحة الدفع الآمنة...' : 'Opening secure checkout...'}</div>`;
       const res = await fetch('/api/lemonsqueezy/checkout', {
         method: 'POST',
         headers: authHeaders(),
@@ -589,6 +664,7 @@
       const res = await fetch('/skills');
       const data = await res.json();
       isDemoMode = data.launchMode === 'free';
+      paypalEnabled = Boolean(data.paypalEnabled);
       cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
       cardPriceLabel = data.cardPrice || '$2.99';
       updateActionButtons();

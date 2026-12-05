@@ -293,9 +293,9 @@
   <div class="container">
     <div class="control-bar" id="control-bar" dir="rtl">
       <div class="auth-bar" id="auth-bar">
-        <span id="auth-user-info" style="font-size:0.84rem;color:#D1D1D1;">سجّل الدخول بحساب Google لحفظ تقاريرك والعودة إليها في أي وقت</span>
+        <span id="auth-user-info" style="font-size:0.88rem;color:#FFFFFF;font-weight:600;">🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرك الأول مجاناً + حفظ تقاريرك تلقائياً</span>
         <div style="display:flex;gap:8px;align-items:center;">
-          <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">Sign in with Google / دخول بـ Google</button>
+          <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">دخول بـ Google (تقرير مجاني) / Sign in</button>
           <button class="btn-outline" id="btn-google-logout" style="display:none;padding:7px 12px;font-size:0.8rem;" onclick="signOutGoogle()">خروج / Sign Out</button>
         </div>
       </div>
@@ -411,8 +411,8 @@
           } else {
             userCredits = 0;
             document.getElementById('auth-user-info').textContent = ar
-              ? 'سجّل الدخول بحساب Google لحفظ تقاريرك والعودة إليها في أي وقت'
-              : 'Sign in with Google to save your character reports permanently';
+              ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرك الأول مجاناً + حفظ تقاريرك تلقائياً'
+              : '🎁 Sign in with Google now to get your 1st Report FREE + save reports automatically';
             document.getElementById('btn-google-login').style.display = 'inline-flex';
             document.getElementById('btn-google-logout').style.display = 'none';
             document.getElementById('saved-panel').style.display = 'none';
@@ -511,6 +511,14 @@
         btnBuyCard.style.display = cardPaymentsEnabled ? 'inline-block' : 'none';
         btnBuyCard.className = 'btn-outline';
         btnBuyCard.textContent = ar ? `شراء رصيد إضافي (${cardPriceLabel})` : `Buy Extra Credit (${cardPriceLabel})`;
+      } else if (!authUser && cardPaymentsEnabled) {
+        meta.innerHTML = `<span class="pill price">${ar ? `أول تقرير مجاناً · ثم ${cardPriceLabel}` : `1st Report FREE · then ${cardPriceLabel}`}</span>`;
+        btnUseCredit.style.display = 'none';
+        btnBuyCard.style.display = 'inline-block';
+        btnBuyCard.className = 'btn-orange';
+        btnBuyCard.textContent = ar
+          ? '🎁 سجّل بحساب Google واحصل على تقريرك الأول مجاناً'
+          : '🎁 Sign in with Google — Get Your 1st Report FREE';
       } else {
         meta.innerHTML = `<span class="pill price">${cardPaymentsEnabled ? `${cardPriceLabel} (PayPal / Visa / Card)` : '$0.50 USDC (Stellar)'}</span>`;
         btnUseCredit.style.display = 'none';
@@ -706,6 +714,12 @@
       document.getElementById('btn-checkout').textContent = ar ? 'فتح التقرير الكامل ($0.50 USDC)' : 'Unlock Full Character Report ($0.50 USDC)';
       document.getElementById('btn-pdf').textContent = ar ? 'تحميل / طباعة التقرير PDF' : 'Download / Print PDF Report';
       document.getElementById('btn-md').textContent = ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Knowledge (.md)';
+      if (!authUser) {
+        document.getElementById('auth-user-info').textContent = ar
+          ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرك الأول مجاناً + حفظ تقاريرك تلقائياً'
+          : '🎁 Sign in with Google now to get your 1st Report FREE + save reports automatically';
+      }
+      updateActionButtons();
     };
 
     async function init() {

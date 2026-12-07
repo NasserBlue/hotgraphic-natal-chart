@@ -209,3 +209,102 @@ export async function recordPaymentOrder({ orderId, provider = "lemonsqueezy", u
   }
   return true;
 }
+
+// --- SEO Marketing Articles (Cloud Supabase + Safe Local Fallback) ---
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __dbDir = path.dirname(fileURLToPath(import.meta.url));
+const LOCAL_ARTICLES_FILE = path.join(__dbDir, "data", "seo_articles.json");
+
+function readLocalArticles() {
+  try {
+    if (!fs.existsSync(LOCAL_ARTICLES_FILE)) return [];
+    const parsed = JSON.parse(fs.readFileSync(LOCAL_ARTICLES_FILE, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalArticles(list) {
+  try {
+    const dir = path.dirname(LOCAL_ARTICLES_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(LOCAL_ARTICLES_FILE, JSON.stringify(list, null, 2), "utf8");
+  } catch {}
+}
+
+export async function listSeoArticles(limit = 100) {
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin
+      .from("seo_articles")
+      .select("id, slug, title, meta_description, language, keywords, created_at")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (!error && Array.isArray(data)) return data;
+    if (error) console.warn("listSeoArticles supabase fallback:", error.message);
+  }
+  return readLocalArticles().slice(0, limit);
+}
+
+export async function getSeoArticleBySlug(slug) {
+  const clean = String(slug || "").trim().toLowerCase();
+  if (!clean) return null;
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin
+      .from("seo_articles")
+      .select("*")
+      .eq("slug", clean)
+      .maybeSingle();
+    if (!error && data) return data;
+  }
+  return readLocalArticles().find((a) => a.slug === clean) || null;
+}
+
+export async function saveSeoArticle(article) {
+  const record = {
+    slug: String(article.slug || "").trim().toLowerCase(),
+    title: String(article.title || "").trim(),
+    meta_description: String(article.meta_description || "").trim(),
+    language: article.language === "en" ? "en" : "ar",
+    keywords: String(article.keywords || "").trim(),
+    body_html: String(article.body_html || "").trim()
+  };
+
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin
+      .from("seo_articles")
+      .upsert(record, { onConflict: "slug" })
+      .select("*")
+      .single();
+    if (!error && data) return { storage: "supabase-cloud", article: data };
+    if (error) console.warn("saveSeoArticle supabase fallback:", error.message);
+  }
+
+  const local = readLocalArticles().filter((a) => a.slug !== record.slug);
+  const full = { id: `loc-${Date.now()}`, ...record, created_at: new Date().toISOString() };
+  local.unshift(full);
+  writeLocalArticles(local);
+  return { storage: "local-file", article: full };
+}
+
+export async function deleteSeoArticle(idOrSlug) {
+  const clean = String(idOrSlug || "").trim();
+  if (!clean) return false;
+  if (supabaseAdmin) {
+    const { error } = await supabaseAdmin
+      .from("seo_articles")
+      .delete()
+      .or(`id.eq.${clean},slug.eq.${clean}`);
+    if (!error) return true;
+  }
+  const local = readLocalArticles();
+  const next = local.filter((a) => a.id !== clean && a.slug !== clean);
+  if (next.length !== local.length) {
+    writeLocalArticles(next);
+    return true;
+  }
+  return false;
+}

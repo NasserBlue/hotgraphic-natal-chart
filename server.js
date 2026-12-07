@@ -29,17 +29,28 @@ import {
 } from "./analytics.js";
 import {
   consumeUserCredit,
+  deleteSeoArticle,
   deleteUserReport,
   getPublicSupabaseConfig,
+  getSeoArticleBySlug,
   getUserCredits,
   getUserFromRequest,
   getUserReportById,
   grantUserCredits,
   isSupabaseConfigured,
+  listSeoArticles,
   listUserReports,
   recordPaymentOrder,
+  saveSeoArticle,
   saveUserReport
 } from "./db.js";
+import {
+  generateSeoArticleWithGemini,
+  renderArticlesHubPage,
+  renderSingleArticlePage,
+  renderSitemapXml,
+  renderZodiacGuidePage
+} from "./seo.js";
 import {
   createLemonSqueezyCheckout,
   getCardPriceLabel,
@@ -245,6 +256,72 @@ app.get("/api/admin/logs.csv", requireAdmin, async (_req, res) => {
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", "attachment; filename=hotgraphic_logs.csv");
   res.send(csv);
+});
+
+// Admin SEO Article Marketing Agent APIs
+app.get("/api/admin/seo/articles", requireAdmin, async (_req, res) => {
+  const articles = await listSeoArticles(100);
+  res.json({ articles });
+});
+
+app.post("/api/admin/seo/generate", requireAdmin, async (req, res) => {
+  try {
+    const topic = String(req.body?.topic || "").trim();
+    const language = req.body?.language === "en" ? "en" : "ar";
+    const keywords = String(req.body?.keywords || "").trim();
+    const sourceNotes = String(req.body?.sourceNotes || "").trim();
+    if (!topic) return res.status(400).json({ error: "Please enter a topic." });
+
+    const generated = await generateSeoArticleWithGemini({ topic, language, keywords, sourceNotes });
+    const saved = await saveSeoArticle(generated);
+    res.json({
+      ok: true,
+      storage: saved.storage,
+      url: `/articles/${encodeURIComponent(saved.article.slug)}`,
+      article: saved.article
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete("/api/admin/seo/articles/:id", requireAdmin, async (req, res) => {
+  const deleted = await deleteSeoArticle(req.params.id);
+  res.json({ deleted });
+});
+
+// Public SEO Pages, Zodiac Guides, Articles Hub, Sitemap & Robots.txt
+app.get("/robots.txt", (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin/\nSitemap: ${baseUrl}/sitemap.xml\n`);
+});
+
+app.get("/sitemap.xml", async (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  const articles = await listSeoArticles(200);
+  res.type("application/xml").send(renderSitemapXml(articles, baseUrl));
+});
+
+app.get("/zodiac/:sign", (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  const lang = req.query.lang === "en" ? "en" : "ar";
+  const html = renderZodiacGuidePage(req.params.sign, baseUrl, lang);
+  if (!html) return res.status(404).send("Zodiac sign not found");
+  res.type("text/html; charset=utf-8").send(html);
+});
+
+app.get("/articles", async (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  const lang = req.query.lang === "en" ? "en" : "ar";
+  const articles = await listSeoArticles(100);
+  res.type("text/html; charset=utf-8").send(renderArticlesHubPage(articles, baseUrl, lang));
+});
+
+app.get("/articles/:slug", async (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  const article = await getSeoArticleBySlug(req.params.slug);
+  if (!article) return res.status(404).send("Article not found");
+  res.type("text/html; charset=utf-8").send(renderSingleArticlePage(article, baseUrl));
 });
 
 // Public Auth Config (safe anon key only)

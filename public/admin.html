@@ -3,50 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Owner Statistics & Logs — HotGraphic Asset #1</title>
+  <title>Owner Statistics & SEO Publisher — HotGraphic Asset #1</title>
+  <link rel="icon" href="/favicon.ico" />
   <style>
     :root { --orange: #F24F26; --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #f6f6f7; }
     * { box-sizing: border-box; font-family: "Basic Sans Heavy", "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--purple); padding: 24px; }
-    .wrap { max-width: 1100px; margin: 0 auto; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
     .header { background: var(--purple); color: var(--white); padding: 20px 24px; border-radius: 14px; border-bottom: 4px solid var(--orange); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .header h1 { margin: 0; font-size: 1.3rem; }
     .login-box { background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px; padding: 24px; max-width: 440px; margin: 40px auto; text-align: center; }
-    input { width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--grey-light); font-size: 0.95rem; margin: 12px 0; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--grey-light); font-size: 0.92rem; margin: 8px 0; font-family: inherit; }
     button { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    button:disabled { opacity: 0.6; cursor: wait; }
     .btn-orange { background: var(--orange); color: var(--white); }
     .btn-white { background: var(--white); color: var(--purple); }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin: 20px 0; }
-    .kpi { background: var(--white); border: 1px solid var(--grey-light); border-top: 3px solid var(--orange); border-radius: 12px; padding: 16px; }
-    .kpi small { display: block; color: var(--grey-dark); font-size: 0.78rem; }
-    .kpi strong { font-size: 1.7rem; color: var(--purple); display: block; margin-top: 4px; }
+    .btn-dark { background: var(--purple); color: var(--white); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+    .kpi { background: var(--white); border: 1px solid var(--grey-light); border-top: 3px solid var(--orange); border-radius: 12px; padding: 14px 16px; }
+    .kpi small { display: block; color: var(--grey-dark); font-size: 0.76rem; }
+    .kpi strong { font-size: 1.55rem; color: var(--purple); display: block; margin-top: 4px; }
     .panel { background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px; padding: 20px; margin-top: 16px; }
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th { text-align: left; color: var(--grey-dark); border-bottom: 2px solid var(--purple); padding: 8px; font-size: 0.76rem; text-transform: uppercase; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th { text-align: left; color: var(--grey-dark); border-bottom: 2px solid var(--purple); padding: 8px; font-size: 0.75rem; text-transform: uppercase; }
     td { padding: 8px; border-bottom: 1px solid #ececef; vertical-align: top; }
     .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--bg); color: var(--purple); border: 1px solid var(--grey-light); }
-    .tag.profile { background: #fff3ef; color: var(--orange); border-color: var(--orange); }
+    .tag.profile, .tag.payment { background: #fff3ef; color: var(--orange); border-color: var(--orange); }
     .tag.chat { background: #393747; color: #ffffff; border-color: #393747; }
+    .seo-form-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+    @media (max-width: 680px) { .seo-form-grid { grid-template-columns: 1fr; } }
+    .article-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ececef; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
-      <h1>HotGraphic Asset #1 — Owner Statistics &amp; Logs</h1>
-      <div id="top-actions" style="display:none;gap:8px;flex-wrap:wrap;">
+      <h1>HotGraphic Asset #1 — Owner Dashboard &amp; SEO Agent</h1>
+      <div id="top-actions" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
         <button class="btn-white" onclick="loadStats()">Refresh</button>
         <button class="btn-orange" onclick="downloadCsv()">Export CSV</button>
-        <a href="/" style="color:#D1D1D1;align-self:center;font-size:0.85rem;text-decoration:none;margin-left:8px;">← Back to App</a>
+        <a href="/articles" target="_blank" style="color:#fff;font-size:0.85rem;text-decoration:none;margin-left:6px;">SEO Articles ↗</a>
+        <a href="/sitemap.xml" target="_blank" style="color:#D1D1D1;font-size:0.85rem;text-decoration:none;">Sitemap ↗</a>
+        <a href="/" style="color:#D1D1D1;font-size:0.85rem;text-decoration:none;">← App</a>
+        <button class="btn-white" style="padding:6px 10px;font-size:0.78rem;" onclick="logoutAdmin()">Sign Out</button>
       </div>
     </div>
 
     <div id="login-view" class="login-box">
       <h2 style="margin-top:0;">Owner Sign In</h2>
-      <p style="color:var(--grey-dark);font-size:0.88rem;">Enter your <code>ADMIN_KEY</code> to view live visitor statistics, generated profiles, AI questions, and revenue logs.</p>
-      <input id="admin-key" type="password" placeholder="Enter ADMIN_KEY" onkeydown="if(event.key==='Enter') login()" />
-      <button class="btn-orange" style="width:100%;" onclick="login()">Open Dashboard</button>
-      <div id="login-err" style="color:var(--orange);margin-top:10px;font-size:0.86rem;"></div>
+      <p style="color:var(--grey-dark);font-size:0.88rem;">Enter your <code>ADMIN_KEY</code> to view live stats, revenue logs, and publish SEO articles.</p>
+      <form onsubmit="event.preventDefault(); login();">
+        <input id="admin-key" type="password" placeholder="Enter ADMIN_KEY" autocomplete="current-password" />
+        <button id="login-btn" type="submit" class="btn-orange" style="width:100%;">Open Dashboard</button>
+      </form>
+      <div id="login-status" style="color:var(--purple);margin-top:10px;font-size:0.86rem;"></div>
+      <div id="login-err" style="color:var(--orange);margin-top:8px;font-size:0.86rem;"></div>
     </div>
 
     <div id="dash-view" style="display:none;"></div>
@@ -54,80 +66,205 @@
 
   <script>
     let savedKey = sessionStorage.getItem('hg_admin_key') || '';
-    if (savedKey) loadStats();
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    window.logoutAdmin = function() {
+      savedKey = '';
+      sessionStorage.removeItem('hg_admin_key');
+      document.getElementById('dash-view').style.display = 'none';
+      document.getElementById('top-actions').style.display = 'none';
+      document.getElementById('login-view').style.display = 'block';
+      document.getElementById('admin-key').value = '';
+    };
 
     window.login = function() {
-      savedKey = document.getElementById('admin-key').value.trim();
-      if (!savedKey) return;
+      const val = document.getElementById('admin-key').value.trim();
+      if (!val) {
+        document.getElementById('login-err').textContent = 'Please enter your ADMIN_KEY first.';
+        return;
+      }
+      savedKey = val;
       loadStats();
     };
 
     window.loadStats = async function() {
       const errEl = document.getElementById('login-err');
-      errEl.textContent = '';
-      const res = await fetch('/api/admin/stats', { headers: { 'x-admin-key': savedKey } });
-      if (res.status === 401 || res.status === 403) {
-        sessionStorage.removeItem('hg_admin_key');
-        errEl.textContent = 'Invalid ADMIN_KEY. Check your Render Environment variables.';
-        return;
-      }
-      const d = await res.json();
-      sessionStorage.setItem('hg_admin_key', savedKey);
-      document.getElementById('login-view').style.display = 'none';
-      document.getElementById('top-actions').style.display = 'flex';
-      const dash = document.getElementById('dash-view');
-      dash.style.display = 'block';
+      const statusEl = document.getElementById('login-status');
+      const btn = document.getElementById('login-btn');
+      if (errEl) errEl.textContent = '';
+      if (statusEl) statusEl.textContent = 'Connecting to server... (first load may take ~20–30s if server was sleeping)';
+      if (btn) { btn.disabled = true; btn.textContent = 'Opening...'; }
 
-      dash.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi"><small>Total Page Visits</small><strong>${d.totals.visits}</strong></div>
-          <div class="kpi"><small>Unique Visitors</small><strong>${d.totals.uniqueVisitors}</strong></div>
-          <div class="kpi"><small>Signed-In Users (Google)</small><strong>${d.totals.registeredUsers || 0}</strong></div>
-          <div class="kpi"><small>Saved Cloud Profiles</small><strong>${d.totals.savedReports || 0}</strong></div>
-          <div class="kpi"><small>Profiles Generated</small><strong>${d.totals.profiles}</strong></div>
-          <div class="kpi"><small>AI Advisor Questions</small><strong>${d.totals.chatQuestions}</strong></div>
-          <div class="kpi"><small>Total Revenue (USD)</small><strong>$${Number(d.totals.revenueUsd || 0).toFixed(2)}</strong></div>
-        </div>
+      try {
+        const res = await fetch('/api/admin/stats', { headers: { 'x-admin-key': savedKey } });
+        if (res.status === 401 || res.status === 403) {
+          sessionStorage.removeItem('hg_admin_key');
+          savedKey = '';
+          if (errEl) errEl.textContent = 'Invalid ADMIN_KEY. Check your Render Environment variables.';
+          return;
+        }
+        if (!res.ok) {
+          throw new Error('Server returned HTTP ' + res.status);
+        }
+        const d = await res.json();
+        sessionStorage.setItem('hg_admin_key', savedKey);
+        document.getElementById('login-view').style.display = 'none';
+        document.getElementById('top-actions').style.display = 'flex';
+        const dash = document.getElementById('dash-view');
+        dash.style.display = 'block';
 
-        <div class="two-col">
-          <div class="panel">
-            <h3 style="margin-top:0;">System &amp; Usage Breakdown</h3>
-            <p><strong>Database:</strong> <span class="tag ${d.storage === 'supabase-cloud' ? 'profile' : ''}">${d.storage === 'supabase-cloud' ? 'Supabase Cloud (Permanent)' : 'Local File (Resets on Restart)'}</span></p>
-            <p><strong>Launch Mode:</strong> <span class="tag profile">${d.launchMode}</span></p>
-            <p><strong>Languages:</strong> Arabic: <strong>${d.byLanguage.ar || 0}</strong> · English: <strong>${d.byLanguage.en || 0}</strong></p>
-            <p><strong>Modes:</strong> Free: ${d.byMode.free || 0} · VIP: ${d.byMode.vip || 0} · Stellar QR: ${d.byMode['stellar-qr'] || 0} · x402 AI: ${d.byMode.x402 || 0}</p>
+        dash.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi"><small>Total Page Visits</small><strong>${d.totals.visits}</strong></div>
+            <div class="kpi"><small>Unique Visitors</small><strong>${d.totals.uniqueVisitors}</strong></div>
+            <div class="kpi"><small>Signed-In Users (Google)</small><strong>${d.totals.registeredUsers || 0}</strong></div>
+            <div class="kpi"><small>Saved Cloud Profiles</small><strong>${d.totals.savedReports || 0}</strong></div>
+            <div class="kpi"><small>Profiles Generated</small><strong>${d.totals.profiles}</strong></div>
+            <div class="kpi"><small>Paid Orders</small><strong>${d.totals.paidOrders || 0}</strong></div>
+            <div class="kpi"><small>Total Revenue (USD)</small><strong>$${Number(d.totals.revenueUsd || 0).toFixed(2)}</strong></div>
           </div>
-          <div class="panel">
-            <h3 style="margin-top:0;">Top Zodiac Signs Analyzed</h3>
-            ${(d.topSigns || []).length
-              ? d.topSigns.slice(0, 6).map(s => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f2;"><span>${s.sign}</span><strong>${s.count}</strong></div>`).join('')
-              : '<p style="color:var(--grey-dark);">No profiles generated yet.</p>'}
-          </div>
-        </div>
 
-        <div class="panel" style="overflow-x:auto;">
-          <h3 style="margin-top:0;">Recent Activity &amp; Generation History (${d.recentLogs.length})</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Time</th><th>Type</th><th>User Email</th><th>Person / Sign</th><th>Lang</th><th>Details</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${d.recentLogs.map(l => `
+          <div class="panel" style="border-top:4px solid var(--orange);">
+            <h3 style="margin-top:0;">🚀 AI SEO Marketing Agent — Generate &amp; Publish Articles on chart.hotgraphicksa.com</h3>
+            <p style="font-size:0.86rem;color:var(--grey-dark);margin-top:0;">
+              12 Zodiac Guides (<code>/zodiac/aries</code> … <code>/zodiac/pisces</code>) + <code>/sitemap.xml</code> are already live for Google.
+              Enter any topic (or paste notes from a Salla page to rewrite 100% uniquely without duplicate-content penalty):
+            </p>
+            <div class="seo-form-grid">
+              <input id="seo-topic" placeholder="Topic (e.g., كيف تتعامل مع رجل برج الجوزاء أو تحليل الشخصية من تاريخ الميلاد)" />
+              <select id="seo-lang">
+                <option value="ar">العربية (Arabic SEO)</option>
+                <option value="en">English SEO</option>
+              </select>
+            </div>
+            <input id="seo-keywords" placeholder="Target Google keywords (optional, e.g., برج الجوزاء, تحليل الشخصية, صفات برج الجوزاء)" />
+            <textarea id="seo-notes" rows="2" placeholder="Optional: paste ideas/notes from your Salla page (AI will regenerate a 100% fresh, unique article for Google)"></textarea>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+              <button id="seo-gen-btn" class="btn-orange" onclick="generateSeoArticle()">Generate &amp; Publish SEO Article</button>
+              <span id="seo-gen-status" style="font-size:0.86rem;color:var(--purple);"></span>
+            </div>
+            <div id="seo-articles-list" style="margin-top:16px;">Loading published articles...</div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <h3 style="margin-top:0;">System &amp; Usage Breakdown</h3>
+              <p><strong>Database:</strong> <span class="tag ${d.storage === 'supabase-cloud' ? 'profile' : ''}">${d.storage === 'supabase-cloud' ? 'Supabase Cloud (Permanent)' : 'Local File (Resets on Restart)'}</span></p>
+              <p><strong>Launch Mode:</strong> <span class="tag profile">${esc(d.launchMode)}</span></p>
+              <p><strong>Languages:</strong> Arabic: <strong>${d.byLanguage.ar || 0}</strong> · English: <strong>${d.byLanguage.en || 0}</strong></p>
+              <p><strong>Modes:</strong> Free: ${d.byMode.free || 0} · VIP: ${d.byMode.vip || 0} · Stellar QR: ${d.byMode['stellar-qr'] || 0} · x402 AI: ${d.byMode.x402 || 0}</p>
+            </div>
+            <div class="panel">
+              <h3 style="margin-top:0;">Top Zodiac Signs Analyzed</h3>
+              ${(d.topSigns || []).length
+                ? d.topSigns.slice(0, 6).map(s => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f2;"><span>${esc(s.sign)}</span><strong>${s.count}</strong></div>`).join('')
+                : '<p style="color:var(--grey-dark);">No profiles generated yet.</p>'}
+            </div>
+          </div>
+
+          <div class="panel" style="overflow-x:auto;">
+            <h3 style="margin-top:0;">Recent Activity &amp; Generation History (${d.recentLogs.length})</h3>
+            <table>
+              <thead>
                 <tr>
-                  <td style="white-space:nowrap;color:var(--grey-dark);">${new Date(l.at).toLocaleString()}</td>
-                  <td><span class="tag ${l.type}">${l.type}</span></td>
-                  <td style="font-size:0.8rem;">${l.userEmail || '<span style="color:#999;">Guest</span>'}</td>
-                  <td>${l.name ? `<strong>${l.name}</strong>` : '-'}${l.sunSign ? ` (${l.sunSign} / ${l.moonSign})` : ''}</td>
-                  <td>${l.language || '-'}</td>
-                  <td>${l.details || l.questionPreview || l.memo || l.referrer || (l.revenueUsd ? '$' + l.revenueUsd : '-')}</td>
+                  <th>Time</th><th>Type</th><th>User Email</th><th>Person / Sign</th><th>Lang</th><th>Details</th>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+              </thead>
+              <tbody>
+                ${d.recentLogs.map(l => `
+                  <tr>
+                    <td style="white-space:nowrap;color:var(--grey-dark);">${new Date(l.at).toLocaleString()}</td>
+                    <td><span class="tag ${esc(l.type)}">${esc(l.type)}</span></td>
+                    <td style="font-size:0.8rem;">${l.userEmail ? esc(l.userEmail) : '<span style="color:#999;">Guest</span>'}</td>
+                    <td>${l.name ? `<strong>${esc(l.name)}</strong>` : '-'}${l.sunSign ? ` (${esc(l.sunSign)} / ${esc(l.moonSign)})` : ''}</td>
+                    <td>${esc(l.language || '-')}</td>
+                    <td>${esc(l.details || l.questionPreview || l.memo || l.referrer || (l.revenueUsd ? '$' + l.revenueUsd : '-'))}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        loadSeoArticles();
+      } catch (err) {
+        if (errEl) errEl.textContent = 'Connection error: ' + err.message + ' — wait a few seconds and try again.';
+      } finally {
+        if (statusEl) statusEl.textContent = '';
+        if (btn) { btn.disabled = false; btn.textContent = 'Open Dashboard'; }
+      }
+    };
+
+    window.loadSeoArticles = async function() {
+      const box = document.getElementById('seo-articles-list');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/admin/seo/articles', { headers: { 'x-admin-key': savedKey } });
+        const data = await res.json();
+        const list = data.articles || [];
+        if (!list.length) {
+          box.innerHTML = '<div style="font-size:0.85rem;color:var(--grey-dark);">No custom AI articles published yet. Generate your first article above — it goes live immediately!</div>';
+          return;
+        }
+        box.innerHTML = `
+          <strong style="font-size:0.9rem;">Published SEO Articles (${list.length})</strong>
+          ${list.map(a => `
+            <div class="article-row">
+              <div>
+                <a href="/articles/${encodeURIComponent(a.slug)}" target="_blank" style="font-weight:700;color:var(--purple);text-decoration:none;">${esc(a.title)} ↗</a>
+                <div style="font-size:0.78rem;color:var(--grey-dark);">/articles/${esc(a.slug)} · ${esc(a.language)}</div>
+              </div>
+              <button class="btn-white" style="border:1px solid var(--grey-light);padding:5px 10px;font-size:0.78rem;color:var(--orange);" onclick="deleteSeoArticle('${esc(a.id || a.slug)}')">Delete</button>
+            </div>
+          `).join('')}
+        `;
+      } catch {
+        box.innerHTML = '';
+      }
+    };
+
+    window.generateSeoArticle = async function() {
+      const topic = document.getElementById('seo-topic').value.trim();
+      const language = document.getElementById('seo-lang').value;
+      const keywords = document.getElementById('seo-keywords').value.trim();
+      const sourceNotes = document.getElementById('seo-notes').value.trim();
+      const status = document.getElementById('seo-gen-status');
+      const btn = document.getElementById('seo-gen-btn');
+      if (!topic) { status.textContent = 'Enter a topic first.'; return; }
+
+      btn.disabled = true;
+      status.style.color = '#393747';
+      status.textContent = 'Writing original SEO article with Gemini (10–20s)...';
+      try {
+        const res = await fetch('/api/admin/seo/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
+          body: JSON.stringify({ topic, language, keywords, sourceNotes })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to generate article');
+        status.style.color = '#15803d';
+        status.innerHTML = `Published! <a href="${esc(data.url)}" target="_blank" style="color:#F24F26;font-weight:700;">Open Live Article ↗</a> (${esc(data.storage)})`;
+        document.getElementById('seo-topic').value = '';
+        document.getElementById('seo-keywords').value = '';
+        document.getElementById('seo-notes').value = '';
+        loadSeoArticles();
+      } catch (err) {
+        status.style.color = '#F24F26';
+        status.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.deleteSeoArticle = async function(id) {
+      await fetch('/api/admin/seo/articles/' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: { 'x-admin-key': savedKey }
+      });
+      loadSeoArticles();
     };
 
     window.downloadCsv = async function() {
@@ -142,6 +279,9 @@
       a.click();
       URL.revokeObjectURL(url);
     };
+
+    // Auto-load ONLY AFTER loadStats is defined (fixes ReferenceError on returning sessions!)
+    if (savedKey) loadStats();
   </script>
 </body>
 </html>

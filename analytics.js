@@ -221,13 +221,42 @@ export function trackCardPayment({ provider = "lemonsqueezy", orderId, userId, u
   });
 }
 
-export async function getAnalyticsSummary() {
+function resolveRangeSince(range = "all") {
+  const now = new Date();
+  const r = String(range || "all").toLowerCase();
+  if (r === "today") {
+    const d = new Date(now);
+    d.setHours(0, 0, 0, 0);
+    return d.toISOString();
+  }
+  if (r === "week") {
+    const d = new Date(now);
+    const day = d.getDay(); // 0=Sun
+    d.setDate(d.getDate() - day);
+    d.setHours(0, 0, 0, 0);
+    return d.toISOString();
+  }
+  if (r === "7d") return new Date(now.getTime() - 7 * 86400000).toISOString();
+  if (r === "month") {
+    const d = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    return d.toISOString();
+  }
+  if (r === "28d") return new Date(now.getTime() - 28 * 86400000).toISOString();
+  if (r === "90d") return new Date(now.getTime() - 90 * 86400000).toISOString();
+  return null;
+}
+
+export async function getAnalyticsSummary(range = "all") {
+  const sinceIso = resolveRangeSince(range);
   if (isSupabaseConfigured && supabaseAdmin) {
     try {
-      const [{ data: logs, error }, { count: savedCount }] = await Promise.all([
-        supabaseAdmin.from("usage_logs").select("*").order("created_at", { ascending: false }).limit(2000),
-        supabaseAdmin.from("saved_reports").select("*", { count: "exact", head: true })
-      ]);
+      let logsQ = supabaseAdmin.from("usage_logs").select("*").order("created_at", { ascending: false }).limit(5000);
+      let savedQ = supabaseAdmin.from("saved_reports").select("*", { count: "exact", head: true });
+      if (sinceIso) {
+        logsQ = logsQ.gte("created_at", sinceIso);
+        savedQ = savedQ.gte("created_at", sinceIso);
+      }
+      const [{ data: logs, error }, { count: savedCount }] = await Promise.all([logsQ, savedQ]);
 
       if (!error && Array.isArray(logs)) {
         const visitors = new Set();
@@ -261,6 +290,7 @@ export async function getAnalyticsSummary() {
 
         return {
           storage: "supabase-cloud",
+          range: String(range || "all"),
           startedAt: logs[logs.length - 1]?.created_at || store.startedAt,
           totals: {
             visits,
@@ -297,25 +327,52 @@ export async function getAnalyticsSummary() {
     }
   }
 
-  const topSigns = Object.entries(store.bySign).sort((a, b) => b[1] - a[1]).map(([sign, count]) => ({ sign, count }));
+  const filteredLocal = sinceIso
+    ? store.logs.filter((l) => l.at && l.at >= sinceIso)
+    : store.logs;
+  const visitors = new Set();
+  const byMode = { free: 0, vip: 0, "stellar-qr": 0, x402: 0 };
+  const byLanguage = { ar: 0, en: 0 };
+  const bySign = {};
+  let visits = 0, profiles = 0, chatQuestions = 0, paidOrders = 0, revenueUsd = 0;
+  for (const l of filteredLocal) {
+    if (l.visitor) visitors.add(l.visitor);
+    const rev = Number(l.revenueUsd || 0);
+    revenueUsd += rev;
+    if (l.type === "visit") visits += 1;
+    else if (l.type === "payment" && rev > 0) paidOrders += 1;
+    else if (l.type === "profile") {
+      profiles += 1;
+      if (l.mode) byMode[l.mode] = (byMode[l.mode] || 0) + 1;
+      if (l.language === "ar" || l.language === "en") byLanguage[l.language] += 1;
+      if (l.sunSign) bySign[l.sunSign] = (bySign[l.sunSign] || 0) + 1;
+      if (rev > 0) paidOrders += 1;
+    } else if (l.type === "chat") chatQuestions += 1;
+  }
+  const topSigns = Object.entries(bySign).sort((a, b) => b[1] - a[1]).map(([sign, count]) => ({ sign, count }));
   return {
     storage: "local-file",
+    range: String(range || "all"),
     startedAt: store.startedAt,
     totals: {
-      ...store.totals,
-      uniqueVisitors: store.uniqueVisitors.length,
+      visits,
+      uniqueVisitors: visitors.size,
       registeredUsers: 0,
-      savedReports: 0
+      savedReports: 0,
+      profiles,
+      chatQuestions,
+      paidOrders,
+      revenueUsd: Number(revenueUsd.toFixed(2))
     },
-    byMode: store.byMode,
-    byLanguage: store.byLanguage,
+    byMode,
+    byLanguage,
     topSigns,
-    recentLogs: store.logs.slice(0, 200)
+    recentLogs: filteredLocal.slice(0, 200)
   };
 }
 
-export async function getLogsCsv() {
-  const summary = await getAnalyticsSummary();
+export async function getLogsCsv(range = "all") {
+  const summary = await getAnalyticsSummary(range);
   const headers = ["timestamp", "type", "mode", "visitor_id", "user_email", "name", "gender", "city", "language", "sun_sign", "moon_sign", "revenue_usd", "details"];
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rows = (summary.recentLogs || []).map((l) => [

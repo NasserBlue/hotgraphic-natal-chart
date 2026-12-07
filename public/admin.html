@@ -41,6 +41,15 @@
     <div class="header">
       <h1>HotGraphic Asset #1 — Owner Dashboard &amp; SEO Agent</h1>
       <div id="top-actions" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="time-range" onchange="loadStats()" style="width:auto;margin:0;padding:8px 10px;font-size:0.84rem;background:#fff;color:#393747;font-weight:700;">
+          <option value="all">All Time</option>
+          <option value="today">Today</option>
+          <option value="week">This Week</option>
+          <option value="7d">Last 7 Days</option>
+          <option value="month">This Month</option>
+          <option value="28d">Last 28 Days</option>
+          <option value="90d">Last 90 Days</option>
+        </select>
         <button class="btn-white" onclick="loadStats()">Refresh</button>
         <button class="btn-orange" onclick="downloadCsv()">Export CSV</button>
         <button class="btn-white" style="color:#F24F26;" onclick="resetLogs()">Clear Logs</button>
@@ -100,7 +109,8 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Opening...'; }
 
       try {
-        const res = await fetch('/api/admin/stats', { headers: { 'x-admin-key': savedKey } });
+        const range = document.getElementById('time-range')?.value || 'all';
+        const res = await fetch('/api/admin/stats?range=' + encodeURIComponent(range), { headers: { 'x-admin-key': savedKey } });
         if (res.status === 401 || res.status === 403) {
           sessionStorage.removeItem('hg_admin_key');
           savedKey = '';
@@ -269,7 +279,8 @@
     };
 
     window.downloadCsv = async function() {
-      const res = await fetch('/api/admin/logs.csv', { headers: { 'x-admin-key': savedKey } });
+      const range = document.getElementById('time-range')?.value || 'all';
+      const res = await fetch('/api/admin/logs.csv?range=' + encodeURIComponent(range), { headers: { 'x-admin-key': savedKey } });
       if (!res.ok) return;
       const csv = await res.text();
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });

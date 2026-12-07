@@ -247,13 +247,13 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-app.get("/api/admin/stats", requireAdmin, async (_req, res) => {
-  const summary = await getAnalyticsSummary();
+app.get("/api/admin/stats", requireAdmin, async (req, res) => {
+  const summary = await getAnalyticsSummary(req.query.range || "all");
   res.json({ launchMode: LAUNCH_MODE, network: NETWORK, ...summary });
 });
 
-app.get("/api/admin/logs.csv", requireAdmin, async (_req, res) => {
-  const csv = await getLogsCsv();
+app.get("/api/admin/logs.csv", requireAdmin, async (req, res) => {
+  const csv = await getLogsCsv(req.query.range || "all");
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", "attachment; filename=hotgraphic_logs.csv");
   res.send(csv);

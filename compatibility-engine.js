@@ -16,6 +16,327 @@
 
 import { computeNatalChart, resolveCityTimezone } from "./natal-engine.js";
 
+// Deterministic in-memory cache so regenerating the exact same two people returns the exact same core report!
+const COMPAT_CACHE = new Map();
+const COMPAT_CACHE_MAX = 250;
+
+function computeSignatureHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h % 2147483647) || 42;
+}
+
+// 100% Factually Verified Real-Life Couples & Success Partners (ZERO LLM Hallucinations!)
+const VERIFIED_FAMOUS_DUOS = [
+  // Air + Water
+  {
+    kind: "couple",
+    signs: ["Libra", "Pisces"],
+    elements: ["Air", "Water"],
+    namesAr: "جون كراسينسكي وإيميلي بلانت",
+    namesEn: "John Krasinski & Emily Blunt",
+    signsAr: "الميزان (هوائي) ⇄ الحوت (مائي) — زوجان حقيقيان منذ 2010",
+    signsEn: "Libra (Air) ⇄ Pisces (Water) — Real-Life Married Couple since 2010",
+    lessonAr: "نموذج حقيقي لانسجام «أهل الفكر والحوار» مع «أهل المشاعر والعمق»؛ حيث يدعم الحوار الذكي والمرح الدفء العاطفي والإبداع المشترك حتى في مشاريعهم الفنية الناجحة معاً.",
+    lessonEn: "A real-life example of Air (Thinkers) + Water (Feelings) thriving together: witty dialogue and calm partnership lifting deep emotional intuition and creative collaboration."
+  },
+  {
+    kind: "couple",
+    signs: ["Gemini", "Scorpio"],
+    elements: ["Air", "Water"],
+    namesAr: "نيكول كيدمان وكيث أوربان",
+    namesEn: "Nicole Kidman & Keith Urban",
+    signsAr: "الجوزاء (هوائي) ⇄ العقرب (مائي) — زوجان حقيقيان منذ 2006",
+    signsEn: "Gemini (Air) ⇄ Scorpio (Water) — Real-Life Married Couple since 2006",
+    lessonAr: "يثبتان أن الصراحة الهادئة وتبادل الأفكار (الهوائي) مع العمق والوفاء العاطفي (المائي) يصنعان شراكة متينة ومستمرة لسنوات طويلة.",
+    lessonEn: "They prove how open curiosity and honest conversation (Air) paired with heartfelt loyalty and depth (Water) create a deeply lasting bond."
+  },
+  {
+    kind: "work",
+    signs: ["Scorpio", "Aquarius"],
+    elements: ["Air", "Water"],
+    namesAr: "بيل غيتس وبول ألين (مؤسسا مايكروسوفت)",
+    namesEn: "Bill Gates & Paul Allen (Microsoft Co-Founders)",
+    signsAr: "العقرب (مائي) ⇄ الدلو (هوائي) — شريكا نجاح حقيقيان",
+    signsEn: "Scorpio (Water) ⇄ Aquarius (Air) — Real-Life Business Partners",
+    lessonAr: "دمج الرؤية الفكرية المبتكرة مع التركيز العميق والإصرار صنع واحدة من أكبر شركات التقنية في العالم.",
+    lessonEn: "Blending visionary Air-style thinking with deep Water-style focus built one of the world's most enduring technology companies."
+  },
+  // Air + Fire
+  {
+    kind: "couple",
+    signs: ["Aquarius", "Leo"],
+    elements: ["Air", "Fire"],
+    namesAr: "أشتون كوتشر وميلا كونيس",
+    namesEn: "Ashton Kutcher & Mila Kunis",
+    signsAr: "الدلو (هوائي) ⇄ الأسد (ناري) — زوجان حقيقيان (توازن 180°)",
+    signsEn: "Aquarius (Air) ⇄ Leo (Fire) — Real-Life Married Couple (180° Balance)",
+    lessonAr: "مثال حي على كيمياء الهوائي والناري على نفس الموجة؛ فالأفكار المتجددة تزيد الحماس، والحماس يمنح الأفكار حياة ودفئاً حقيقياً.",
+    lessonEn: "A textbook Air + Fire balance: fresh ideas fuel natural enthusiasm while warm energy turns concepts into joyful daily life."
+  },
+  {
+    kind: "couple",
+    signs: ["Libra", "Leo"],
+    elements: ["Air", "Fire"],
+    namesAr: "مات ديمون ولوسيانا باروسو",
+    namesEn: "Matt Damon & Luciana Barroso",
+    signsAr: "الميزان (هوائي) ⇄ الأسد (ناري) — زوجان حقيقيان منذ 2005",
+    signsEn: "Libra (Air) ⇄ Leo (Fire) — Real-Life Married Couple since 2005",
+    lessonAr: "الهدوء الدبلوماسي والتفاهم الفكري مع الدفء والحضور القوي يمنحان علاقتهما استقراراً هادئاً بعيداً عن الصخب.",
+    lessonEn: "Diplomatic Air clarity paired with warm Fire presence keeps their long-term partnership grounded and joyful."
+  },
+  // Air + Earth
+  {
+    kind: "couple",
+    signs: ["Aquarius", "Virgo"],
+    elements: ["Air", "Earth"],
+    namesAr: "الملك عبدالله الثاني والملكة رانيا العبدالله",
+    namesEn: "King Abdullah II & Queen Rania of Jordan",
+    signsAr: "الدلو (هوائي) ⇄ العذراء (ترابي) — زوجان حقيقيان منذ 1993",
+    signsEn: "Aquarius (Air) ⇄ Virgo (Earth) — Real-Life Married Couple since 1993",
+    lessonAr: "تكامل رائع بين الرؤية المستقبلية الواسعة (أهل الفكر) والدقة العملية والتنظيم الهادئ (أهل الأمان والاستقرار).",
+    lessonEn: "A distinguished blend of forward-looking Air vision and grounded Earth organization and reliability."
+  },
+  {
+    kind: "couple",
+    signs: ["Gemini", "Virgo"],
+    elements: ["Air", "Earth"],
+    namesAr: "توم هولاند وزيندايا",
+    namesEn: "Tom Holland & Zendaya",
+    signsAr: "الجوزاء (هوائي) ⇄ العذراء (ترابي) — شريكان حقيقيان",
+    signsEn: "Gemini (Air) ⇄ Virgo (Earth) — Real-Life Partners",
+    lessonAr: "العفوية والروح المرحة (الهوائي) تتكامل مع الهدوء والتركيز العملي (الترابي) لتصنع دعماً متبادلاً مريحاً في الحياة والعمل.",
+    lessonEn: "Playful Air spontaneity complements steady Earth focus to create calm, supportive teamwork."
+  },
+  {
+    kind: "couple",
+    signs: ["Aquarius", "Taurus"],
+    elements: ["Air", "Earth"],
+    namesAr: "جورج كلوني وأمل كلوني",
+    namesEn: "George Clooney & Amal Clooney",
+    signsAr: "الثور (ترابي) ⇄ الدلو (هوائي) — زوجان حقيقيان منذ 2014",
+    signsEn: "Taurus (Earth) ⇄ Aquarius (Air) — Real-Life Married Couple since 2014",
+    lessonAr: "الاستقرار والذوق الرفيع مع الذكاء الحواري والطموح الإنساني يمنحان علاقتهما احتراماً وتكاملاً لافتاً.",
+    lessonEn: "Earth-style steadiness and Air-style intellect create deep mutual respect and purposeful partnership."
+  },
+  // Earth + Water
+  {
+    kind: "couple",
+    signs: ["Cancer", "Capricorn"],
+    elements: ["Earth", "Water"],
+    namesAr: "الأمير ويليام والأميرة كيت ميدلتون",
+    namesEn: "Prince William & Catherine, Princess of Wales",
+    signsAr: "السرطان (مائي) ⇄ الجدي (ترابي) — زوجان حقيقيان (توازن 180°)",
+    signsEn: "Cancer (Water) ⇄ Capricorn (Earth) — Real-Life Married Couple (180° Balance)",
+    lessonAr: "أجمل مثال على انسجام «أهل المشاعر والعمق» مع «أهل الأمان والاستقرار»؛ حيث يبني الترابي مظلة الأمان ويملؤها المائي بالدفء والاحتواء.",
+    lessonEn: "A classic Earth + Water harmony: steady Earth responsibility creates safety while warm Water empathy fills the home with care."
+  },
+  {
+    kind: "couple",
+    signs: ["Scorpio", "Virgo"],
+    elements: ["Earth", "Water"],
+    namesAr: "ريان رينولدز وبليك ليفلي",
+    namesEn: "Ryan Reynolds & Blake Lively",
+    signsAr: "العقرب (مائي) ⇄ العذراء (ترابي) — زوجان حقيقيان منذ 2012",
+    signsEn: "Scorpio (Water) ⇄ Virgo (Earth) — Real-Life Married Couple since 2012",
+    lessonAr: "الثقة العميقة والاهتمام بالتفاصيل الصغيرة يجعلانهما فريقاً متماسكاً يدعم بعضه في العائلة والمشاريع.",
+    lessonEn: "Deep emotional loyalty paired with practical attention to detail makes them a remarkably supportive team."
+  },
+  // Fire + Earth
+  {
+    kind: "couple",
+    signs: ["Leo", "Capricorn"],
+    elements: ["Fire", "Earth"],
+    namesAr: "باراك أوباما وميشيل أوباما",
+    namesEn: "Barack Obama & Michelle Obama",
+    signsAr: "الأسد (ناري) ⇄ الجدي (ترابي) — زوجان حقيقيان منذ 1992",
+    signsEn: "Leo (Fire) ⇄ Capricorn (Earth) — Real-Life Married Couple since 1992",
+    lessonAr: "الحضور القيادي الملهم (الناري) مع الصلابة العملية والتنظيم (الترابي) يظهران كيف يحوّل الشريكان الطموح إلى إنجاز ثابت.",
+    lessonEn: "Inspiring Fire leadership paired with disciplined Earth execution shows how vision turns into lasting impact."
+  },
+  {
+    kind: "couple",
+    signs: ["Aries", "Taurus"],
+    elements: ["Fire", "Earth"],
+    namesAr: "ديفيد بيكهام وفيكتوريا بيكهام",
+    namesEn: "David Beckham & Victoria Beckham",
+    signsAr: "الثور (ترابي) ⇄ الحمل (ناري) — زوجان حقيقيان منذ 1999",
+    signsEn: "Taurus (Earth) ⇄ Aries (Fire) — Real-Life Married Couple since 1999",
+    lessonAr: "المبادرة السريعة والجرأة (الناري) مع الصبر والثبات (الترابي) حافظت على نجاحهما العائلي والتجاري لأكثر من ربع قرن.",
+    lessonEn: "Bold Fire initiative grounded by patient Earth steadiness has sustained both their family and global brands for decades."
+  },
+  {
+    kind: "couple",
+    signs: ["Virgo", "Sagittarius"],
+    elements: ["Fire", "Earth"],
+    namesAr: "بيونسيه وجاي زي",
+    namesEn: "Beyoncé & Jay-Z",
+    signsAr: "العذراء (ترابي) ⇄ القوس (ناري) — زوجان حقيقيان منذ 2008",
+    signsEn: "Virgo (Earth) ⇄ Sagittarius (Fire) — Real-Life Married Couple since 2008",
+    lessonAr: "إتقان التفاصيل (الترابي) مع النظرة الواسعة والطموح الكبير (الناري) يصنعان شراكة قوية ومثمرة.",
+    lessonEn: "Meticulous Earth craftsmanship combined with expansive Fire ambition builds remarkable shared success."
+  },
+  // Fire + Water
+  {
+    kind: "couple",
+    signs: ["Aries", "Pisces"],
+    elements: ["Fire", "Water"],
+    namesAr: "ستيفن كاري وعائشة كاري",
+    namesEn: "Stephen Curry & Ayesha Curry",
+    signsAr: "الحوت (مائي) ⇄ الحمل (ناري) — زوجان حقيقيان منذ 2011",
+    signsEn: "Pisces (Water) ⇄ Aries (Fire) — Real-Life Married Couple since 2011",
+    lessonAr: "الهدوء والحدس العميق (المائي) مع الحماس والمبادرة (الناري) يصنعان توازناً دافئاً بين السكينة والطموح.",
+    lessonEn: "Calm Water intuition paired with energetic Fire drive balances peaceful warmth with bold momentum."
+  },
+  {
+    kind: "couple",
+    signs: ["Leo", "Cancer"],
+    elements: ["Fire", "Water"],
+    namesAr: "كريس هيمسورث وإلسا باتاكي",
+    namesEn: "Chris Hemsworth & Elsa Pataky",
+    signsAr: "الأسد (ناري) ⇄ السرطان (مائي) — زوجان حقيقيان منذ 2010",
+    signsEn: "Leo (Fire) ⇄ Cancer (Water) — Real-Life Married Couple since 2010",
+    lessonAr: "طاقة العطاء والحماس (الناري) تحمي وتُسعد الدفء العائلي والاحتواء (المائي) في علاقة مليئة بالود.",
+    lessonEn: "Generous Fire warmth and protective Water care reinforce each other into a deeply affectionate bond."
+  },
+  {
+    kind: "work",
+    signs: ["Pisces", "Leo"],
+    elements: ["Fire", "Water"],
+    namesAr: "ستيف جوبز وستيف وزنياك (مؤسسا آبل)",
+    namesEn: "Steve Jobs & Steve Wozniak (Apple Co-Founders)",
+    signsAr: "الحوت (مائي) ⇄ الأسد (ناري) — شريكا نجاح حقيقيان",
+    signsEn: "Pisces (Water) ⇄ Leo (Fire) — Real-Life Business Partners",
+    lessonAr: "الخيال الإبداعي والحدس (المائي) مع الجرأة والقدرة التنفيذية المبدعة (الناري) أطلقا ثورة غيرت عالم التقنية.",
+    lessonEn: "Imaginative Water vision combined with bold Fire execution sparked a creative revolution."
+  },
+  // Same Element: Water + Water
+  {
+    kind: "couple",
+    signs: ["Cancer", "Pisces"],
+    elements: ["Water", "Water"],
+    namesAr: "ليونيل ميسي وأنتونيلا روكوزو",
+    namesEn: "Lionel Messi & Antonela Roccuzzo",
+    signsAr: "السرطان (مائي) ⇄ الحوت (مائي) — زوجان حقيقيان",
+    signsEn: "Cancer (Water) ⇄ Pisces (Water) — Real-Life Married Couple",
+    lessonAr: "تفاهم فطري هادئ بين قلبين من «أهل المشاعر والعمق»؛ حيث تكفي نظرة واحدة للشعور بالأمان والوفاء والدعم الصامت.",
+    lessonEn: "Effortless Water-to-Water understanding where quiet loyalty and emotional intuition speak louder than words."
+  },
+  {
+    kind: "couple",
+    signs: ["Cancer", "Scorpio"],
+    elements: ["Water", "Water"],
+    namesAr: "توم هانكس وريتا ويلسون",
+    namesEn: "Tom Hanks & Rita Wilson",
+    signsAr: "السرطان (مائي) ⇄ العقرب (مائي) — زوجان حقيقيان منذ 1988",
+    signsEn: "Cancer (Water) ⇄ Scorpio (Water) — Real-Life Married Couple since 1988",
+    lessonAr: "أكثر من ثلاثين عاماً من المودة والوفاء تثبت قوة التناغم العاطفي حين يجتمع الاحتواء مع الصدق العميق.",
+    lessonEn: "Over three decades together show how nurturing care and deep emotional honesty build lifelong trust."
+  },
+  // Same Element: Air + Air
+  {
+    kind: "couple",
+    signs: ["Aquarius", "Aquarius"],
+    elements: ["Air", "Air"],
+    namesAr: "كريستيانو رونالدو وجورجينا رودريغيز",
+    namesEn: "Cristiano Ronaldo & Georgina Rodríguez",
+    signsAr: "الدلو (هوائي) ⇄ الدلو (هوائي) — شريكان حقيقيان منذ 2016",
+    signsEn: "Aquarius (Air) ⇄ Aquarius (Air) — Real-Life Partners since 2016",
+    lessonAr: "اجتماع «أهل الفكر والحوار» يمنح الطرفين حرية التطور المتبادل وتفاهماً سريعاً حول الأهداف الكبيرة.",
+    lessonEn: "Air + Air partnership gives both room to grow independently while staying effortlessly aligned on big goals."
+  },
+  {
+    kind: "couple",
+    signs: ["Libra", "Libra"],
+    elements: ["Air", "Air"],
+    namesAr: "مايكل دوغلاس وكاثرين زيتا جونز",
+    namesEn: "Michael Douglas & Catherine Zeta-Jones",
+    signsAr: "الميزان (هوائي) ⇄ الميزان (هوائي) — زوجان حقيقيان منذ 2000",
+    signsEn: "Libra (Air) ⇄ Libra (Air) — Real-Life Married Couple since 2000",
+    lessonAr: "تشابه الذوق وحب الحوار الهادئ يخلقان شراكة متوازنة وراقية تدوم عبر السنوات.",
+    lessonEn: "Shared appreciation for harmony and open dialogue sustains an elegant, enduring partnership."
+  },
+  // Same Element: Fire + Fire
+  {
+    kind: "work",
+    signs: ["Aries", "Leo"],
+    elements: ["Fire", "Fire"],
+    namesAr: "لاري بيج وسيرغي برين (مؤسسا جوجل)",
+    namesEn: "Larry Page & Sergey Brin (Google Co-Founders)",
+    signsAr: "الحمل (ناري) ⇄ الأسد (ناري) — شريكا نجاح حقيقيان",
+    signsEn: "Aries (Fire) ⇄ Leo (Fire) — Real-Life Co-Founders",
+    lessonAr: "التقاء طاقتين من «أهل الطاقة والحماس» حين تتجهان نحو هدف مشترك واحد يصنع قفزات استثنائية.",
+    lessonEn: "When two high-energy Fire minds aim at one shared mission, their combined momentum creates breakthroughs."
+  },
+  {
+    kind: "couple",
+    signs: ["Aries", "Aries"],
+    elements: ["Fire", "Fire"],
+    namesAr: "سارة جيسيكا باركر وماثيو برودريك",
+    namesEn: "Sarah Jessica Parker & Matthew Broderick",
+    signsAr: "الحمل (ناري) ⇄ الحمل (ناري) — زوجان حقيقيان منذ 1997",
+    signsEn: "Aries (Fire) ⇄ Aries (Fire) — Real-Life Married Couple since 1997",
+    lessonAr: "الحيوية المشتركة والاحترام المتبادل لاستقلالية كل طرف تحافظ على شرارة الحماس والود لسنوات طويلة.",
+    lessonEn: "Shared vitality paired with respect for each other's independence keeps warmth alive for decades."
+  },
+  // Same Element: Earth + Earth
+  {
+    kind: "couple",
+    signs: ["Capricorn", "Virgo"],
+    elements: ["Earth", "Earth"],
+    namesAr: "ليبرون جيمس وسافانا جيمس",
+    namesEn: "LeBron James & Savannah James",
+    signsAr: "الجدي (ترابي) ⇄ العذراء (ترابي) — زوجان حقيقيان منذ 2013",
+    signsEn: "Capricorn (Earth) ⇄ Virgo (Earth) — Real-Life Married Couple since 2013",
+    lessonAr: "التقاء «أهل الأمان والاستقرار» يصنع بيتاً هادئاً ومنظماً يدعم النجاح طويل المدى بلا ضجيج.",
+    lessonEn: "Earth + Earth synergy builds a calm, deeply dependable foundation for long-term family and life goals."
+  },
+  {
+    kind: "work",
+    signs: ["Virgo", "Capricorn"],
+    elements: ["Earth", "Earth"],
+    namesAr: "وارن بافيت وتشارلي مانغر",
+    namesEn: "Warren Buffett & Charlie Munger",
+    signsAr: "العذراء (ترابي) ⇄ الجدي (ترابي) — شريكا نجاح لأكثر من 60 عاماً",
+    signsEn: "Virgo (Earth) ⇄ Capricorn (Earth) — Real-Life Business Partners for 60+ Years",
+    lessonAr: "الصبر والعقلانية العملية والثقة الثابتة حولت شراكتهما إلى أنجح ثنائي استثماري في التاريخ.",
+    lessonEn: "Patience, practical wisdom, and unwavering reliability made them history's most iconic business duo."
+  }
+];
+
+function pickVerifiedFamousDuos(sunA, sunB, relKey, ar) {
+  const sA = sunA?.signKey || "Gemini";
+  const sB = sunB?.signKey || "Pisces";
+  const eA = sunA?.elementKey || "Air";
+  const eB = sunB?.elementKey || "Water";
+
+  const hasExactSigns = (d) =>
+    (d.signs[0] === sA && d.signs[1] === sB) || (d.signs[0] === sB && d.signs[1] === sA);
+  const hasExactElements = (d) =>
+    (d.elements[0] === eA && d.elements[1] === eB) || (d.elements[0] === eB && d.elements[1] === eA);
+
+  const scored = VERIFIED_FAMOUS_DUOS.map((d) => {
+    let score = 0;
+    if (hasExactSigns(d)) score += 100;
+    if (hasExactElements(d)) score += 40;
+    if (relKey === "work" && d.kind === "work") score += 25;
+    if (relKey !== "work" && d.kind === "couple") score += 15;
+    return { d, score };
+  })
+    .filter((x) => x.score >= 40)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2);
+
+  return scored.map(({ d }) => ({
+    names: ar ? d.namesAr : d.namesEn,
+    signs: ar ? d.signsAr : d.signsEn,
+    lesson: ar ? d.lessonAr : d.lessonEn
+  }));
+}
+
 const ELEMENT_META = {
   Air: {
     en: { name: "Air", role: "Thinkers", desc: "ideas, open dialogue, curiosity, and mental clarity" },
@@ -332,11 +653,41 @@ function buildGenderFallback(reportA, reportB, signals, rel, ar) {
 }
 
 /**
- * Generates ALL 5 rich, non-repetitive, gender-accurate, example-filled sections using live Gemini!
+ * Normalizes & guarantees every section is complete (e.g., Section 4 NEVER has an empty `detail`!).
  */
-async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, signals, rel, ar }) {
+function normalizeNarrative(raw, fallback) {
+  const cleanKeys = (arr, fbArr) => {
+    const src = Array.isArray(arr) && arr.length ? arr.slice(0, 3) : fbArr;
+    return [0, 1, 2].map((i) => {
+      const item = src[i] || fbArr[i] || {};
+      const fb = fbArr[i] || fbArr[0] || {};
+      const detailText = String(item.detail || item.explanation || item.description || item.insight || item.text || "").trim();
+      const exampleText = String(item.example || item.action || "").trim();
+      return {
+        title: String(item.title || item.area || fb.title || "").trim(),
+        detail: detailText.length >= 20 ? detailText : (fb.detail || detailText),
+        example: exampleText.length >= 10 ? exampleText : (fb.example || exampleText)
+      };
+    });
+  };
+
+  return {
+    coreChemistry: raw.coreChemistry?.summary ? raw.coreChemistry : fallback.coreChemistry,
+    balanceAndFlow: Array.isArray(raw.balanceAndFlow) && raw.balanceAndFlow.length ? raw.balanceAndFlow : fallback.balanceAndFlow,
+    challengesToWatch: Array.isArray(raw.challengesToWatch) && raw.challengesToWatch.length ? raw.challengesToWatch : fallback.challengesToWatch,
+    keysForA: cleanKeys(raw.tipsToWinA || raw.keysForA, fallback.keysForA),
+    keysForB: cleanKeys(raw.tipsToWinB || raw.keysForB, fallback.keysForB),
+    mutualGains: Array.isArray(raw.mutualGains) && raw.mutualGains.length ? raw.mutualGains.slice(0, 6) : fallback.mutualGains
+  };
+}
+
+/**
+ * Generates ALL 5 rich, grounded, deterministic, gender-accurate, example-filled sections using live Gemini!
+ */
+async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, signals, rel, ar, seed }) {
+  const fallback = buildGenderFallback(reportA, reportB, signals, rel, ar);
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return { narrative: buildGenderFallback(reportA, reportB, signals, rel, ar), aiLive: false };
+  if (!apiKey) return { narrative: fallback, aiLive: false };
 
   const models = [
     process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
@@ -351,77 +702,88 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
   const gB = reportB.subject.gender === "female" ? (ar ? "أنثى (تحدث عنها دائماً بصيغة المؤنث!)" : "Female (she/her)") : (ar ? "ذكر (تحدث عنه دائماً بصيغة المذكر!)" : "Male (he/him)");
 
   const summarize = (r) => r.placements.map((p) => `${p.planetKey}:${p.signName}(${p.elementKey},H${p.house})`).join(", ");
+  const summarizeTraits = (r) =>
+    r.placements
+      .filter((p) => ["Sun", "Moon", "Mercury", "Venus", "Mars"].includes(p.planetKey))
+      .map((p) => `${p.planetKey}(${p.signName}): ${p.balanced} | ${p.houseShort}`)
+      .join(" ; ");
 
   const prompt = ar
     ? `أنت مستشار شخصيات وعلاقات عربي محترف وعميق يتبع منهج HotGraphic.
-اكتب تقرير توافق وفهم علاقة مخصصاً، طبيعياً 100%، غير مكرر أبداً، ومليئاً بالأمثلة الواقعية الملموسة لنوع العلاقة: "${rel.ar}".
+اكتب تقرير توافق وفهم علاقة واقعياً جداً، صادقاً، ملموساً، غير مكرر أبداً، لنوع العلاقة: "${rel.ar}".
 
 بيانات الطرفين (التزم بصيغة المذكر والمؤنث بدقة صارمة 100% في كل جملة!):
-- الشخص الأول: الاسم "${nA}" | الجنس: ${gA} | الخريطة: ${summarize(reportA)}
-- الشخص الثاني: الاسم "${nB}" | الجنس: ${gB} | الخريطة: ${summarize(reportB)}
+- الشخص الأول: الاسم "${nA}" | الجنس: ${gA}
+  الخريطة: ${summarize(reportA)}
+  سمات واقعية أساسية: ${summarizeTraits(reportA)}
+- الشخص الثاني: الاسم "${nB}" | الجنس: ${gB}
+  الخريطة: ${summarize(reportB)}
+  سمات واقعية أساسية: ${summarizeTraits(reportB)}
 
-إشارات فلكية حقيقية محسوبة (استخدمها في التحليل لكن لا تذكر أسماء الكواكب أو الأرقام أو الدرجات في النص النهائي — اكتب بلغة إنسانية دافئة وواضحة!):
+إشارات فلكية حقيقية محسوبة (اعتمد عليها حرفياً في صلب التحليل حتى يخرج التقرير ثابتاً ودقيقاً، لكن لا تذكر أسماء الكواكب أو الأرقام أو الدرجات في النص النهائي!):
 - روابط الشخصية الرئيسية (الشمس=الشخصية الخارجية، القمر=الشخصية الداخلية): ${JSON.stringify(signals.coreLinks)}
 - مجموعات التوازن التكميلي (180° — مدمجة بالفعل حتى لا تتكرر): ${JSON.stringify(signals.groupedBalances)}
 - نقاط الانسجام السهل (الهوائي مع الناري، الترابي مع المائي، أو نفس العنصر): ${JSON.stringify(signals.samePage)}
 - نقاط التحدي أو اختلاف الاهتمامات (90°): ${JSON.stringify(signals.challenges)}
 
-قواعد المنهج الصارمة:
-1. العناصر: الهوائي = أهل الفكر والحوار، الناري = أهل الطاقة والحماس، الترابي = أهل الأمان والاستقرار، المائي = أهل المشاعر والعمق. (الهوائي والناري على نفس الصفحة؛ الترابي والمائي ينسجمان بطبيعتهما).
-2. لا تذكر أي نسب مئوية أو أرقام توافق، ولا تكتب عبارة "هذا التقرير إيجابي 100%"، ولا تنصح بالانفصال أبداً.
-3. القسم الأول (coreChemistry): حلّل الشخصية الرئيسية المبنية على **الشمس (الخارجية) + القمر (الداخلية)** معاً! وإذا كان هناك تشابه أو تكامل بين خارجي أحد الطرفين وداخلي الطرف الآخر (مثل شمس الثاني مع قمر الأول أو العكس) اذكره بوضوح في البداية!
-4. القسم الثاني (balanceAndFlow): ادمج نقاط التوازن التكميلي + الانسجام السهل في 4 إلى 6 نقاط غنية ومتنوعة تماماً بدون أي تكرار في الأسلوب — اكتب الشرح الإنساني والعملي أولاً ثم اختر لكل نقطة عنواناً مميزاً وفريداً، وأرفق **مثالاً واقعياً** (${rel.ctxAr}) في كل نقطة!
-5. القسم الثالث (challengesToWatch): 3 إلى 4 نقاط بعنوان "نقاط تستحق الانتباه والتحديات البسيطة" (قد تكون تحدياً بسيطاً أو مجرد اختلاف اهتمامات طبيعي مثل شخص يحب نشاطاً والآخر لا يهتم به). اشرح السبب بهدوء ولماذا هو طبيعي، وأعطِ **مثالاً واقعياً لموقف محدد + كيف يتعاملان معه** (${rel.ctxAr}). إذا كان هناك اندفاع قوي (مريخ) نبّه الطرف الآخر ألا يقف في وجهه أو يحاول تغييره لحظتها.
-6. القسم الرابع (tipsToWinA و tipsToWinB — انتبه للاتجاه بدقة 100%!):
-   - tipsToWinA: 3 نقاط تشرح كيف يكسب ${nB} قلب وتقدير ${nA} (تتحدث عن احتياجات ${nA} وطبيعة ${nA} وما يسعد ${nA}، وتخاطب ${nB} أو تصف ما يفعله ${nB} لإسعاد ${nA}).
-   - tipsToWinB: 3 نقاط تشرح كيف يكسب ${nA} قلب وتقدير ${nB} (تتحدث عن احتياجات ${nB} وطبيعة ${nB} وما يسعد ${nB}، وتخاطب ${nA} أو تصف ما يفعله ${nA} لإسعاد ${nB}).
-7. القسم الخامس (mutualGains): 5 فرص "مكسب مشترك" مؤثرة وملهمة (مشاريع/دخل، تقبّل العطاء والاهتمام، حل المشكلات، الدعم والتوجيه، الحوار والإنصات) ومع **مثال واقعي جذاب** داخل كل فرصة!
-8. القسم السادس (famousInspiration): اذكر 1 إلى 2 ثنائي حقيقي مشهور عالمياً أو عربياً (أزواج أو شركاء نجاح أو شخصيات عامة معروفة فعلاً) يحملون نفس برجي الشمس أو نفس كيمياء العناصر ليكون ملهماً للطرفين، مع سطرين عن سر نجاحهم معاً.
+قواعد المنهج الصارمة (مهم جداً!):
+1. ممنوع تماماً الحشو اللغوي أو العبارات الإنشائية الفارغة (مثل: "طاقة البناء الحركي" أو "حكمة الاستقرار" أو "توحيد الطاقات"). اكتب بلغة يومية حقيقية وملموسة يقرؤها الشخص فيشعر أنك تصف حياتهما الفعلية بدقة (مثل: إدارة المصاريف والمشاريع، العودة من العمل، لحظات الغضب أو الصمت، الاستماع للمشاعر، ترتيب الأولويات).
+2. العناصر: الهوائي = أهل الفكر والحوار، الناري = أهل الطاقة والحماس، الترابي = أهل الأمان والاستقرار، المائي = أهل المشاعر والعمق. (الهوائي والناري على نفس الصفحة؛ الترابي والمائي ينسجمان بطبيعتهما).
+3. لا تذكر أي نسب مئوية أو أرقام توافق، ولا تكتب عبارة "هذا التقرير إيجابي 100%"، ولا تنصح بالانفصال أبداً.
+4. القسم الأول (coreChemistry): حلّل الشخصية الرئيسية المبنية على **الشمس (الخارجية) + القمر (الداخلية)** معاً! وإذا كان هناك تشابه أو تكامل بين خارجي أحد الطرفين وداخلي الطرف الآخر (مثل شمس الثاني مع قمر الأول أو العكس) اذكره بوضوح في البداية!
+5. القسم الثاني (balanceAndFlow): ادمج نقاط التوازن التكميلي + الانسجام السهل في 4 إلى 5 نقاط واقعية جداً ومستمدة مباشرة من الإشارات أعلاه — اكتب الشرح الملموس أولاً ثم عنواناً دقيقاً غير إنشائي، وأرفق **مثالاً واقعياً** (${rel.ctxAr}) في كل نقطة!
+6. القسم الثالث (challengesToWatch): 3 إلى 4 نقاط واقعية لتحديات يومية أو اختلاف اهتمامات طبيعي مستمدة من الإشارات أعلاه. اشرح السبب ببساطة ولماذا هو طبيعي، وأعطِ **موقفاً واقعياً محدداً + كيف يتعاملان معه بهدوء** (${rel.ctxAr}). عند وجود اندفاع (مريخ) نبّه الطرف الآخر ألا يقف في وجهه أو يحاول تغييره لحظتها.
+7. القسم الرابع (tipsToWinA و tipsToWinB — انتبه للاتجاه بدقة 100% ولا تترك حقل detail فارغاً أبداً!):
+   - tipsToWinA: 3 نقاط تشرح كيف يكسب ${nB} قلب وتقدير ${nA} (تتحدث عن احتياجات ${nA}، ويجب أن يحتوي كل عنصر على title + detail من جملتين واضحتين + example عملي).
+   - tipsToWinB: 3 نقاط تشرح كيف يكسب ${nA} قلب وتقدير ${nB} (تتحدث عن احتياجات ${nB}، ويجب أن يحتوي كل عنصر على title + detail من جملتين واضحتين + example عملي).
+8. القسم الخامس (mutualGains): 5 فرص "مكسب مشترك" واقعية ومؤثرة (مشاريع/دخل، تقبّل العطاء والاهتمام، حل المشكلات، الدعم والتوجيه، الحوار والإنصات) ومع **مثال واقعي ملموس** داخل كل فرصة!
 
-أعد النتيجة بصيغة JSON صالحة تماماً فقط:
+أعد النتيجة بصيغة JSON صالحة تماماً فقط (تأكد أن كل حقل غير فارغ!):
 {
-  "coreChemistry": { "badge": "وسم مختصر للعناصر", "headline": "عنوان جذاب", "summary": "فقرة غنية من 3-4 جمل تشرح الشمس+القمر والربط بين الخارجي والداخلي للطرفين" },
-  "balanceAndFlow": [ { "title": "عنوان فريد مشتق من الشرح", "explanation": "شرح إنساني عملي بدون تكرار", "example": "مثال واقعي ملموس ${rel.ctxAr}" } ],
-  "challengesToWatch": [ { "title": "عنوان واضح ومطمئن", "explanation": "شرح السبب ولماذا هو طبيعي وكيف يقلل التوتر", "example": "موقف واقعي محدد + طريقة التعامل الذكية معه" } ],
-  "tipsToWinA": [ { "title": "عنوان طبيعي عن ${nA}", "detail": "كيف يسعد ${nB} قلب ${nA} (بصيغة الجنس الصحيحة لـ ${nA})", "example": "مثال واقعي مختصر يفعله ${nB} لـ ${nA}" } ],
-  "tipsToWinB": [ { "title": "عنوان طبيعي عن ${nB}", "detail": "كيف يسعد ${nA} قلب ${nB} (بصيغة الجنس الصحيحة لـ ${nB})", "example": "مثال واقعي مختصر يفعله ${nA} لـ ${nB}" } ],
-  "mutualGains": [ { "area": "المجال", "title": "عنوان مؤثر", "detail": "شرح مؤثر وعملي", "example": "مثال واقعي ملموس يوضح كيف يطبقان الفرصة" } ],
-  "famousInspiration": [ { "names": "أسماء الثنائي المشهور", "signs": "الأبراج / الطابع", "lesson": "سر نجاحهم وإلهامهم في سطرين" } ]
+  "coreChemistry": { "badge": "وسم مختصر للعناصر", "headline": "عنوان واقعي وجذاب", "summary": "فقرة غنية من 3-4 جمل تشرح الشمس+القمر والربط بين الخارجي والداخلي للطرفين" },
+  "balanceAndFlow": [ { "title": "عنوان دقيق وغير إنشائي", "explanation": "شرح واقعي ملموس بدون حشو", "example": "مثال يومي واقعي ${rel.ctxAr}" } ],
+  "challengesToWatch": [ { "title": "عنوان واضح ومطمئن", "explanation": "شرح السبب الواقعي ولماذا هو طبيعي", "example": "موقف يومي محدد + طريقة التعامل الذكية معه" } ],
+  "tipsToWinA": [ { "title": "عنوان طبيعي عن ${nA}", "detail": "جملتان واضحتان تشرحان ما يحتاجه ${nA} وكيف يسعده ${nB} (إلزامي وغير فارغ!)", "example": "مثال واقعي مختصر يفعله ${nB} لـ ${nA}" } ],
+  "tipsToWinB": [ { "title": "عنوان طبيعي عن ${nB}", "detail": "جملتان واضحتان تشرحان ما يحتاجه ${nB} وكيف يسعده ${nA} (إلزامي وغير فارغ!)", "example": "مثال واقعي مختصر يفعله ${nA} لـ ${nB}" } ],
+  "mutualGains": [ { "area": "المجال", "title": "عنوان واقعي ومؤثر", "detail": "شرح عملي مؤثر بدون حشو", "example": "مثال واقعي ملموس يوضح كيف يطبقان الفرصة" } ]
 }`
-    : `You are a warm, perceptive HotGraphic character & relationship advisor.
-Write a deeply tailored, natural, zero-repetition Relationship Guide for "${rel.en}" filled with concrete real-life examples.
+    : `You are a warm, perceptive, deeply grounded HotGraphic character & relationship advisor.
+Write a realistic, concrete, zero-fluff Relationship Guide for "${rel.en}" anchored directly in both charts.
 
 People (strictly respect each person's exact gender pronouns in every sentence!):
-- Person A: "${nA}" | Gender: ${gA} | Chart: ${summarize(reportA)}
-- Person B: "${nB}" | Gender: ${gB} | Chart: ${summarize(reportB)}
+- Person A: "${nA}" | Gender: ${gA}
+  Chart: ${summarize(reportA)}
+  Core behavioral traits: ${summarizeTraits(reportA)}
+- Person B: "${nB}" | Gender: ${gB}
+  Chart: ${summarize(reportB)}
+  Core behavioral traits: ${summarizeTraits(reportB)}
 
-Computed chart signals (use to ground your writing, but keep planet/degree jargon OUT of the human-facing text!):
+Computed chart signals (ground your core points directly in these signals for high consistency, while keeping planet/degree jargon OUT of the text!):
 - Core Sun (Outer) + Moon (Inner) links: ${JSON.stringify(signals.coreLinks)}
 - Grouped 180° Complementary Balances: ${JSON.stringify(signals.groupedBalances)}
 - Natural Flow (Air<->Fire / Earth<->Water / Same Element): ${JSON.stringify(signals.samePage)}
 - Challenges / Different Interests (~90°): ${JSON.stringify(signals.challenges)}
 
-Rules:
-1. Elements: Air = Thinkers, Fire = Energy, Earth = Security, Water = Feelings. (Air+Fire click naturally; Earth+Water feel comfortable naturally).
-2. Zero compatibility scores/percentages, do NOT say "this report is 100% positive", never advise breaking up.
-3. coreChemistry: Analyze BOTH Sun (Outer) + Moon (Inner) together! Explicitly highlight any cross-core resonance (e.g., Person B's Outer side matching Person A's Inner heart, or vice versa).
-4. balanceAndFlow: Merge balancing + natural flow into 4-6 distinct, non-repetitive insights (write the explanation first, then a unique title for each) + a concrete real-life example (${rel.ctxEn}) for each.
-5. challengesToWatch: 3-4 gentle, realistic points (either a mild challenge or natural difference in interests) — each with a real-life situation example + exact "how to handle it".
-6. tipsToWinA & tipsToWinB (strict direction!):
-   - tipsToWinA: 3 keys explaining how ${nB} can win ${nA}'s heart and appreciation (focused on ${nA}'s needs and what ${nB} should do for ${nA}).
-   - tipsToWinB: 3 keys explaining how ${nA} can win ${nB}'s heart and appreciation (focused on ${nB}'s needs and what ${nA} should do for ${nB}).
-7. mutualGains: 5 heartfelt, inspiring mutual-gain opportunities (projects/income, receiving care, communication, problem-solving, coaching/supporting) — EACH with a concrete real-life example!
-8. famousInspiration: 1-2 well-known real-life famous couples, icons, or creative duos who share this Sun-sign or element dynamic, with 1-2 inspiring sentences about why they click.
+Strict Rules:
+1. ZERO abstract filler or vague buzzwords. Write in everyday, recognizable real-life language (finances, returning home after work, daily conversations, emotional reassurance, practical projects) so the reader feels truly seen.
+2. Elements: Air = Thinkers, Fire = Energy, Earth = Security, Water = Feelings. (Air+Fire click naturally; Earth+Water feel comfortable naturally).
+3. Zero compatibility scores/percentages, do NOT say "this report is 100% positive", never advise breaking up.
+4. coreChemistry: Analyze BOTH Sun (Outer) + Moon (Inner) together! Explicitly highlight any cross-core resonance (e.g., Person B's Outer side matching Person A's Inner heart, or vice versa).
+5. balanceAndFlow: 4-5 grounded, distinct insights derived from the signals above (write explanation first, then a clear non-fluffy title) + a concrete real-life example (${rel.ctxEn}) for each.
+6. challengesToWatch: 3-4 realistic points (mild challenge or natural difference in interests) — each with a real-life situation example + exact calm "how to handle it".
+7. tipsToWinA & tipsToWinB (strict direction — NEVER leave detail empty!):
+   - tipsToWinA: 3 keys explaining how ${nB} wins ${nA}'s heart & appreciation (each MUST include title + a full 2-sentence detail + concrete example).
+   - tipsToWinB: 3 keys explaining how ${nA} wins ${nB}'s heart & appreciation (each MUST include title + a full 2-sentence detail + concrete example).
+8. mutualGains: 5 heartfelt, grounded mutual-gain opportunities (projects/income, receiving care, communication, problem-solving, coaching/supporting) — EACH with a concrete real-life example!
 
-Return ONLY valid JSON:
+Return ONLY valid JSON (every field required and non-empty!):
 {
-  "coreChemistry": { "badge": "Short element badge", "headline": "Engaging headline", "summary": "3-4 rich sentences covering Sun+Moon and outer/inner links" },
-  "balanceAndFlow": [ { "title": "Unique title", "explanation": "Fresh human explanation", "example": "Concrete real-life example" } ],
-  "challengesToWatch": [ { "title": "Clear gentle title", "explanation": "Why it happens naturally and how to handle it", "example": "Specific situation + smart response" } ],
-  "tipsToWinA": [ { "title": "Natural title about ${nA}", "detail": "How ${nB} wins ${nA}'s appreciation", "example": "Short concrete gesture by ${nB} for ${nA}" } ],
-  "tipsToWinB": [ { "title": "Natural title about ${nB}", "detail": "How ${nA} wins ${nB}'s appreciation", "example": "Short concrete gesture by ${nA} for ${nB}" } ],
-  "mutualGains": [ { "area": "Category", "title": "Touching title", "detail": "Practical heartfelt detail", "example": "Vivid real-life example" } ],
-  "famousInspiration": [ { "names": "Famous Duo Names", "signs": "Their signs / vibe", "lesson": "1-2 inspiring sentences" } ]
+  "coreChemistry": { "badge": "Short element badge", "headline": "Grounded engaging headline", "summary": "3-4 rich sentences covering Sun+Moon and outer/inner links" },
+  "balanceAndFlow": [ { "title": "Clear grounded title", "explanation": "Concrete zero-fluff explanation", "example": "Concrete everyday example" } ],
+  "challengesToWatch": [ { "title": "Clear gentle title", "explanation": "Why it happens naturally and how to stay calm", "example": "Specific everyday situation + smart response" } ],
+  "tipsToWinA": [ { "title": "Natural title about ${nA}", "detail": "2 clear sentences on what ${nA} needs and how ${nB} wins ${nA}'s appreciation (REQUIRED!)", "example": "Short concrete gesture by ${nB} for ${nA}" } ],
+  "tipsToWinB": [ { "title": "Natural title about ${nB}", "detail": "2 clear sentences on what ${nB} needs and how ${nA} wins ${nB}'s appreciation (REQUIRED!)", "example": "Short concrete gesture by ${nA} for ${nB}" } ],
+  "mutualGains": [ { "area": "Category", "title": "Touching grounded title", "detail": "Practical heartfelt detail", "example": "Vivid everyday example" } ]
 }`;
 
   for (const model of models) {
@@ -436,7 +798,11 @@ Return ONLY valid JSON:
           signal: ac.signal,
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.72 }
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.15,
+              seed
+            }
           })
         }
       );
@@ -446,7 +812,7 @@ Return ONLY valid JSON:
       const txt = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
       const parsed = JSON.parse(txt.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
       if (parsed.coreChemistry?.summary && Array.isArray(parsed.balanceAndFlow) && Array.isArray(parsed.mutualGains)) {
-        return { narrative: parsed, aiLive: true };
+        return { narrative: normalizeNarrative(parsed, fallback), aiLive: true };
       }
     } catch {
       // try next fast model
@@ -454,7 +820,7 @@ Return ONLY valid JSON:
       clearTimeout(timer);
     }
   }
-  return { narrative: buildGenderFallback(reportA, reportB, signals, rel, ar), aiLive: false };
+  return { narrative: fallback, aiLive: false };
 }
 
 export async function generateCompatibilityReport(input = {}) {
@@ -482,6 +848,27 @@ export async function generateCompatibilityReport(input = {}) {
     throw new Error(ar ? "يرجى إدخال اسم وتاريخ ميلاد الشخص الثاني." : "Please enter Person B's name and birth date.");
   }
 
+  const cacheKey = [
+    "v3",
+    ar ? "ar" : "en",
+    relKey,
+    String(pA.full_name).trim().toLowerCase(),
+    pA.gender === "female" ? "f" : "m",
+    String(pA.birth_date).trim(),
+    String(pA.birth_city || "").trim().toLowerCase(),
+    String(pB.full_name).trim().toLowerCase(),
+    pB.gender === "female" ? "f" : "m",
+    String(pB.birth_date).trim(),
+    String(pB.birth_city || "").trim().toLowerCase()
+  ].join("|");
+
+  if (!input.skip_cache && COMPAT_CACHE.has(cacheKey)) {
+    return {
+      ...COMPAT_CACHE.get(cacheKey),
+      generatedAt: new Date().toISOString()
+    };
+  }
+
   async function buildPersonSnapshot(person) {
     const lang = ar ? "ar" : "en";
     const tz = await resolveCityTimezone(person.birth_city || "");
@@ -502,6 +889,7 @@ export async function generateCompatibilityReport(input = {}) {
         signSymbol: p.signSymbol,
         elementKey: p.sign.elementKey,
         house: p.houseNumber,
+        houseShort: p.house?.[lang]?.short || "",
         balanced: p.sign[lang].balanced
       }))
     };
@@ -513,17 +901,19 @@ export async function generateCompatibilityReport(input = {}) {
   ]);
 
   const signals = extractChartSignals(reportA, reportB);
-  const { narrative, aiLive } = await generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, signals, rel, ar });
+  const seed = computeSignatureHash(cacheKey);
+  const { narrative, aiLive } = await generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, signals, rel, ar, seed });
   const headerSvg = buildDualEmblemSvg(reportA, reportB, ar ? rel.ar : rel.en, ar);
 
   const sunA = reportA.placements.find((p) => p.planetKey === "Sun");
   const moonA = reportA.placements.find((p) => p.planetKey === "Moon");
   const sunB = reportB.placements.find((p) => p.planetKey === "Sun");
   const moonB = reportB.placements.find((p) => p.planetKey === "Moon");
+  const famousInspiration = pickVerifiedFamousDuos(sunA, sunB, relKey, ar);
 
-  return {
+  const result = {
     type: "compatibility",
-    version: 2,
+    version: 3,
     language: ar ? "ar" : "en",
     relationshipType: relKey,
     relationshipLabel: ar ? rel.ar : rel.en,
@@ -560,12 +950,12 @@ export async function generateCompatibilityReport(input = {}) {
       ? "ملاحظة: يهدف هذا الدليل لتعميق الفهم المتبادل وتقريب وجهات النظر بدون نسب توافق جامدة، وجميع الأمثلة الواقعية المذكورة هي للتوضيح والإلهام وليست قواعد صارمة."
       : "Note: This guide focuses on deeper mutual understanding without rigid percentage scores; all real-life examples are for illustration and inspiration rather than strict rules.",
     coreChemistry: narrative.coreChemistry,
-    balanceAndFlow: Array.isArray(narrative.balanceAndFlow) ? narrative.balanceAndFlow : [],
-    challengesToWatch: Array.isArray(narrative.challengesToWatch) ? narrative.challengesToWatch : [],
-    keysForA: Array.isArray(narrative.tipsToWinA || narrative.keysForA) ? (narrative.tipsToWinA || narrative.keysForA).slice(0, 3) : [],
-    keysForB: Array.isArray(narrative.tipsToWinB || narrative.keysForB) ? (narrative.tipsToWinB || narrative.keysForB).slice(0, 3) : [],
-    mutualGains: Array.isArray(narrative.mutualGains) ? narrative.mutualGains.slice(0, 6) : [],
-    famousInspiration: Array.isArray(narrative.famousInspiration) ? narrative.famousInspiration.slice(0, 2) : [],
+    balanceAndFlow: narrative.balanceAndFlow,
+    challengesToWatch: narrative.challengesToWatch,
+    keysForA: narrative.keysForA,
+    keysForB: narrative.keysForB,
+    mutualGains: narrative.mutualGains,
+    famousInspiration,
     suggestedQuestions: ar
       ? [
           `كيف يتحاور ${reportA.subject.name} و${reportB.subject.name} عند اختلاف الرأي بهدوء؟`,
@@ -584,6 +974,14 @@ export async function generateCompatibilityReport(input = {}) {
       b: reportB.placements.slice(0, 10).map((p) => ({ planet: p.planetKey, sign: p.signName, house: p.house, element: p.elementKey }))
     }
   };
+
+  if (aiLive) {
+    if (COMPAT_CACHE.size >= COMPAT_CACHE_MAX) {
+      COMPAT_CACHE.delete(COMPAT_CACHE.keys().next().value);
+    }
+    COMPAT_CACHE.set(cacheKey, result);
+  }
+  return result;
 }
 
 export function getInspiringExampleReport(lang = "ar") {

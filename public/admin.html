@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Owner Statistics & SEO Publisher — HotGraphic Asset #1</title>
   <link rel="icon" href="/favicon.ico" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <style>
     :root { --orange: #F24F26; --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #f6f6f7; }
     * { box-sizing: border-box; font-family: "Basic Sans Heavy", "Segoe UI", Tahoma, sans-serif; }
@@ -41,7 +42,7 @@
     <div class="header">
       <h1>HotGraphic Asset #1 — Owner Dashboard &amp; SEO Agent</h1>
       <div id="top-actions" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
-        <select id="time-range" onchange="loadStats()" style="width:auto;margin:0;padding:8px 10px;font-size:0.84rem;background:#fff;color:#393747;font-weight:700;">
+        <select id="time-range" onchange="onRangeChange()" style="width:auto;margin:0;padding:8px 10px;font-size:0.84rem;background:#fff;color:#393747;font-weight:700;">
           <option value="all">All Time</option>
           <option value="today">Today</option>
           <option value="week">This Week</option>
@@ -49,7 +50,17 @@
           <option value="month">This Month</option>
           <option value="28d">Last 28 Days</option>
           <option value="90d">Last 90 Days</option>
+          <option value="this_year">This Year</option>
+          <option value="365d">Last 365 Days</option>
+          <option value="last_year">Last Year</option>
+          <option value="custom">Custom Range...</option>
         </select>
+        <div id="custom-range-box" style="display:none;gap:6px;align-items:center;">
+          <input id="date-from" type="date" style="width:auto;margin:0;padding:6px 8px;font-size:0.8rem;" />
+          <span style="color:#D1D1D1;font-size:0.8rem;">to</span>
+          <input id="date-to" type="date" style="width:auto;margin:0;padding:6px 8px;font-size:0.8rem;" />
+          <button class="btn-orange" style="padding:7px 12px;font-size:0.8rem;" onclick="loadStats()">Apply</button>
+        </div>
         <button class="btn-white" onclick="loadStats()">Refresh</button>
         <button class="btn-orange" onclick="downloadCsv()">Export CSV</button>
         <button class="btn-white" style="color:#F24F26;" onclick="resetLogs()">Clear Logs</button>
@@ -76,6 +87,26 @@
 
   <script>
     let savedKey = sessionStorage.getItem('hg_admin_key') || '';
+    let trendChartInstance = null;
+
+    function buildRangeQuery() {
+      const range = document.getElementById('time-range')?.value || 'all';
+      const qs = new URLSearchParams({ range });
+      if (range === 'custom') {
+        const from = document.getElementById('date-from')?.value || '';
+        const to = document.getElementById('date-to')?.value || '';
+        if (from) qs.set('from', from);
+        if (to) qs.set('to', to);
+      }
+      return qs.toString();
+    }
+
+    window.onRangeChange = function() {
+      const range = document.getElementById('time-range')?.value || 'all';
+      const box = document.getElementById('custom-range-box');
+      if (box) box.style.display = range === 'custom' ? 'flex' : 'none';
+      if (range !== 'custom') loadStats();
+    };
 
     function esc(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -109,8 +140,7 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Opening...'; }
 
       try {
-        const range = document.getElementById('time-range')?.value || 'all';
-        const res = await fetch('/api/admin/stats?range=' + encodeURIComponent(range), { headers: { 'x-admin-key': savedKey } });
+        const res = await fetch('/api/admin/stats?' + buildRangeQuery(), { headers: { 'x-admin-key': savedKey } });
         if (res.status === 401 || res.status === 403) {
           sessionStorage.removeItem('hg_admin_key');
           savedKey = '';
@@ -136,6 +166,16 @@
             <div class="kpi"><small>Profiles Generated</small><strong>${d.totals.profiles}</strong></div>
             <div class="kpi"><small>Paid Orders</small><strong>${d.totals.paidOrders || 0}</strong></div>
             <div class="kpi"><small>Total Revenue (USD)</small><strong>$${Number(d.totals.revenueUsd || 0).toFixed(2)}</strong></div>
+          </div>
+
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h3 style="margin:0;">📈 Performance Over Time — Visits, Reports &amp; Revenue (USD)</h3>
+              <span style="font-size:0.8rem;color:var(--grey-dark);">Grouped by: <strong>${esc(d.timeline?.granularity || 'day')}</strong> · Click legend items to toggle series</span>
+            </div>
+            ${(d.timeline?.points || []).length
+              ? '<div style="position:relative;height:300px;width:100%;"><canvas id="trend-chart"></canvas></div>'
+              : '<p style="color:var(--grey-dark);font-size:0.88rem;">No activity in this selected time range yet.</p>'}
           </div>
 
           <div class="panel" style="border-top:4px solid var(--orange);">
@@ -199,6 +239,7 @@
             </table>
           </div>
         `;
+        renderTrendChart(d.timeline);
         loadSeoArticles();
       } catch (err) {
         if (errEl) errEl.textContent = 'Connection error: ' + err.message + ' — wait a few seconds and try again.';
@@ -278,9 +319,72 @@
       loadSeoArticles();
     };
 
+    function renderTrendChart(timeline) {
+      const pts = timeline?.points || [];
+      const canvas = document.getElementById('trend-chart');
+      if (!canvas || !pts.length || typeof Chart === 'undefined') return;
+      if (trendChartInstance) { trendChartInstance.destroy(); trendChartInstance = null; }
+      trendChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: pts.map(p => p.date),
+          datasets: [
+            {
+              label: 'Visits',
+              data: pts.map(p => p.visits),
+              borderColor: '#393747',
+              backgroundColor: 'rgba(57, 55, 71, 0.12)',
+              fill: true,
+              tension: 0.3,
+              yAxisID: 'yCount'
+            },
+            {
+              label: 'Reports Generated',
+              data: pts.map(p => p.profiles),
+              borderColor: '#F24F26',
+              backgroundColor: 'rgba(242, 79, 38, 0.15)',
+              fill: true,
+              tension: 0.3,
+              yAxisID: 'yCount'
+            },
+            {
+              label: 'Revenue ($ USD)',
+              data: pts.map(p => p.revenueUsd),
+              borderColor: '#16a34a',
+              backgroundColor: 'rgba(22, 163, 74, 0.12)',
+              borderDash: [5, 4],
+              tension: 0.25,
+              yAxisID: 'yRev'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            yCount: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              ticks: { precision: 0 },
+              title: { display: true, text: 'Visits & Reports' }
+            },
+            yRev: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'Revenue ($ USD)' },
+              ticks: { callback: (v) => '$' + Number(v).toFixed(2) }
+            }
+          }
+        }
+      });
+    }
+
     window.downloadCsv = async function() {
-      const range = document.getElementById('time-range')?.value || 'all';
-      const res = await fetch('/api/admin/logs.csv?range=' + encodeURIComponent(range), { headers: { 'x-admin-key': savedKey } });
+      const res = await fetch('/api/admin/logs.csv?' + buildRangeQuery(), { headers: { 'x-admin-key': savedKey } });
       if (!res.ok) return;
       const csv = await res.text();
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });

@@ -248,12 +248,20 @@ function requireAdmin(req, res, next) {
 }
 
 app.get("/api/admin/stats", requireAdmin, async (req, res) => {
-  const summary = await getAnalyticsSummary(req.query.range || "all");
+  const summary = await getAnalyticsSummary({
+    range: req.query.range || "all",
+    from: req.query.from || "",
+    to: req.query.to || ""
+  });
   res.json({ launchMode: LAUNCH_MODE, network: NETWORK, ...summary });
 });
 
 app.get("/api/admin/logs.csv", requireAdmin, async (req, res) => {
-  const csv = await getLogsCsv(req.query.range || "all");
+  const csv = await getLogsCsv({
+    range: req.query.range || "all",
+    from: req.query.from || "",
+    to: req.query.to || ""
+  });
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", "attachment; filename=hotgraphic_logs.csv");
   res.send(csv);

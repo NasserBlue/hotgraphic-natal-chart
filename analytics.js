@@ -221,40 +221,84 @@ export function trackCardPayment({ provider = "lemonsqueezy", orderId, userId, u
   });
 }
 
-function resolveRangeSince(range = "all") {
+function resolveRangeBounds({ range = "all", from = "", to = "" } = {}) {
   const now = new Date();
   const r = String(range || "all").toLowerCase();
+
+  if (r === "custom" && (from || to)) {
+    const start = from ? new Date(`${from}T00:00:00.000Z`) : null;
+    const end = to ? new Date(`${to}T23:59:59.999Z`) : null;
+    return {
+      sinceIso: start && !Number.isNaN(start.getTime()) ? start.toISOString() : null,
+      untilIso: end && !Number.isNaN(end.getTime()) ? end.toISOString() : null
+    };
+  }
   if (r === "today") {
     const d = new Date(now);
     d.setHours(0, 0, 0, 0);
-    return d.toISOString();
+    return { sinceIso: d.toISOString(), untilIso: null };
   }
   if (r === "week") {
     const d = new Date(now);
-    const day = d.getDay(); // 0=Sun
-    d.setDate(d.getDate() - day);
+    d.setDate(d.getDate() - d.getDay());
     d.setHours(0, 0, 0, 0);
-    return d.toISOString();
+    return { sinceIso: d.toISOString(), untilIso: null };
   }
-  if (r === "7d") return new Date(now.getTime() - 7 * 86400000).toISOString();
-  if (r === "month") {
-    const d = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-    return d.toISOString();
+  if (r === "7d") return { sinceIso: new Date(now.getTime() - 7 * 86400000).toISOString(), untilIso: null };
+  if (r === "month") return { sinceIso: new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).toISOString(), untilIso: null };
+  if (r === "28d") return { sinceIso: new Date(now.getTime() - 28 * 86400000).toISOString(), untilIso: null };
+  if (r === "90d") return { sinceIso: new Date(now.getTime() - 90 * 86400000).toISOString(), untilIso: null };
+  if (r === "this_year") return { sinceIso: new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0).toISOString(), untilIso: null };
+  if (r === "365d") return { sinceIso: new Date(now.getTime() - 365 * 86400000).toISOString(), untilIso: null };
+  if (r === "last_year") {
+    const y = now.getFullYear() - 1;
+    return {
+      sinceIso: new Date(y, 0, 1, 0, 0, 0, 0).toISOString(),
+      untilIso: new Date(y, 11, 31, 23, 59, 59, 999).toISOString()
+    };
   }
-  if (r === "28d") return new Date(now.getTime() - 28 * 86400000).toISOString();
-  if (r === "90d") return new Date(now.getTime() - 90 * 86400000).toISOString();
-  return null;
+  return { sinceIso: null, untilIso: null };
 }
 
-export async function getAnalyticsSummary(range = "all") {
-  const sinceIso = resolveRangeSince(range);
+function buildTimeline(rows, getAt, getType, getRev) {
+  if (!rows.length) return { granularity: "day", points: [] };
+  const times = rows.map((r) => new Date(getAt(r)).getTime()).filter((t) => Number.isFinite(t));
+  if (!times.length) return { granularity: "day", points: [] };
+  const spanDays = (Math.max(...times) - Math.min(...times)) / 86400000;
+  const granularity = spanDays > 120 ? "month" : "day";
+  const buckets = new Map();
+
+  for (const r of rows) {
+    const iso = String(getAt(r) || "");
+    if (!iso) continue;
+    const key = granularity === "month" ? iso.slice(0, 7) : iso.slice(0, 10);
+    if (!buckets.has(key)) buckets.set(key, { date: key, visits: 0, profiles: 0, revenueUsd: 0 });
+    const b = buckets.get(key);
+    const t = getType(r);
+    const rev = Number(getRev(r) || 0);
+    if (t === "visit") b.visits += 1;
+    if (t === "profile") b.profiles += 1;
+    if (rev > 0) b.revenueUsd = Number((b.revenueUsd + rev).toFixed(2));
+  }
+
+  const points = Array.from(buckets.values()).sort((a, b) => a.date.localeCompare(b.date));
+  return { granularity, points };
+}
+
+export async function getAnalyticsSummary(opts = {}) {
+  const params = typeof opts === "string" ? { range: opts } : (opts || {});
+  const { sinceIso, untilIso } = resolveRangeBounds(params);
   if (isSupabaseConfigured && supabaseAdmin) {
     try {
-      let logsQ = supabaseAdmin.from("usage_logs").select("*").order("created_at", { ascending: false }).limit(5000);
+      let logsQ = supabaseAdmin.from("usage_logs").select("*").order("created_at", { ascending: false }).limit(10000);
       let savedQ = supabaseAdmin.from("saved_reports").select("*", { count: "exact", head: true });
       if (sinceIso) {
         logsQ = logsQ.gte("created_at", sinceIso);
         savedQ = savedQ.gte("created_at", sinceIso);
+      }
+      if (untilIso) {
+        logsQ = logsQ.lte("created_at", untilIso);
+        savedQ = savedQ.lte("created_at", untilIso);
       }
       const [{ data: logs, error }, { count: savedCount }] = await Promise.all([logsQ, savedQ]);
 
@@ -287,10 +331,11 @@ export async function getAnalyticsSummary(range = "all") {
         }
 
         const topSigns = Object.entries(bySign).sort((a, b) => b[1] - a[1]).map(([sign, count]) => ({ sign, count }));
+        const timeline = buildTimeline(logs, (r) => r.created_at, (r) => r.event_type, (r) => r.revenue_usd);
 
         return {
           storage: "supabase-cloud",
-          range: String(range || "all"),
+          range: String(params.range || "all"),
           startedAt: logs[logs.length - 1]?.created_at || store.startedAt,
           totals: {
             visits,
@@ -305,6 +350,7 @@ export async function getAnalyticsSummary(range = "all") {
           byMode,
           byLanguage,
           topSigns,
+          timeline,
           recentLogs: logs.slice(0, 200).map((r) => ({
             at: r.created_at,
             type: r.event_type,
@@ -327,9 +373,12 @@ export async function getAnalyticsSummary(range = "all") {
     }
   }
 
-  const filteredLocal = sinceIso
-    ? store.logs.filter((l) => l.at && l.at >= sinceIso)
-    : store.logs;
+  const filteredLocal = store.logs.filter((l) => {
+    if (!l.at) return false;
+    if (sinceIso && l.at < sinceIso) return false;
+    if (untilIso && l.at > untilIso) return false;
+    return true;
+  });
   const visitors = new Set();
   const byMode = { free: 0, vip: 0, "stellar-qr": 0, x402: 0 };
   const byLanguage = { ar: 0, en: 0 };
@@ -350,9 +399,10 @@ export async function getAnalyticsSummary(range = "all") {
     } else if (l.type === "chat") chatQuestions += 1;
   }
   const topSigns = Object.entries(bySign).sort((a, b) => b[1] - a[1]).map(([sign, count]) => ({ sign, count }));
+  const timeline = buildTimeline(filteredLocal, (l) => l.at, (l) => l.type, (l) => l.revenueUsd);
   return {
     storage: "local-file",
-    range: String(range || "all"),
+    range: String(params.range || "all"),
     startedAt: store.startedAt,
     totals: {
       visits,
@@ -367,12 +417,13 @@ export async function getAnalyticsSummary(range = "all") {
     byMode,
     byLanguage,
     topSigns,
+    timeline,
     recentLogs: filteredLocal.slice(0, 200)
   };
 }
 
-export async function getLogsCsv(range = "all") {
-  const summary = await getAnalyticsSummary(range);
+export async function getLogsCsv(opts = {}) {
+  const summary = await getAnalyticsSummary(opts);
   const headers = ["timestamp", "type", "mode", "visitor_id", "user_email", "name", "gender", "city", "language", "sun_sign", "moon_sign", "revenue_usd", "details"];
   const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const rows = (summary.recentLogs || []).map((l) => [

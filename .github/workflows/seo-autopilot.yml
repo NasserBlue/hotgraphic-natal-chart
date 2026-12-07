@@ -1,0 +1,33 @@
+name: Daily SEO Marketing Autopilot (1 Article / Day)
+
+on:
+  schedule:
+    # Runs once daily at 06:00 UTC (09:00 AM Saudi Arabia time)
+    - cron: "0 6 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  publish-daily-article:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake Render server & run 1 SEO Autopilot step
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+        run: |
+          if [ -z "$ADMIN_KEY" ]; then
+            echo "ERROR: Add ADMIN_KEY in GitHub Repo -> Settings -> Secrets and variables -> Actions"
+            exit 1
+          fi
+          echo "Waking https://chart.hotgraphicksa.com ..."
+          for i in 1 2 3 4 5 6; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" https://chart.hotgraphicksa.com/health || true)
+            echo "Attempt $i -> HTTP $CODE"
+            if [ "$CODE" = "200" ]; then break; fi
+            sleep 10
+          done
+          echo "Triggering 1 SEO Autopilot step..."
+          curl -fsS --max-time 90 -X POST \
+            -H "x-admin-key: $ADMIN_KEY" \
+            -H "Content-Type: application/json" \
+            https://chart.hotgraphicksa.com/api/admin/seo/autopilot-step
+          echo ""

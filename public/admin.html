@@ -178,6 +178,28 @@
               : '<p style="color:var(--grey-dark);font-size:0.88rem;">No activity in this selected time range yet.</p>'}
           </div>
 
+          <div class="panel" style="border-top:4px solid var(--purple);">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h3 style="margin:0;">🤖 Autonomous SEO Agent (Phase 1: Salla Blogs → Phase 2: Customer Profile &amp; Search Console)</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btn-scan-salla" class="btn-dark" onclick="scanSallaNow()">1. Scan HotGraphicKSA.com</button>
+                <button id="btn-run-agent" class="btn-orange" onclick="runAutopilotNow()">▶ Publish Next Article Now (+1)</button>
+              </div>
+            </div>
+            <div id="agent-status-bar" style="margin-top:10px;font-size:0.86rem;color:var(--purple);">Loading agent status...</div>
+            <div id="agent-action-msg" style="margin-top:8px;font-size:0.86rem;font-weight:700;"></div>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid #ececef;">
+              <h4 style="margin:0 0 6px;color:var(--purple);">🎯 Gemini Customer Profile &amp; Google Search Console Lab</h4>
+              <div class="seo-form-grid">
+                <input id="cp-title" placeholder="Target title (e.g., تحليل الشخصية الشامل من تاريخ الميلاد والأبراج)" />
+                <button id="btn-gen-cp" class="btn-dark" style="margin:8px 0;" onclick="buildCustomerProfileNow()">Generate Customer Profile &amp; Hooks</button>
+              </div>
+              <textarea id="cp-gsc" rows="2" placeholder="Optional: Paste top keywords/queries from Google Search Console here (one per line or comma-separated)"></textarea>
+              <div id="cp-result" style="margin-top:10px;"></div>
+            </div>
+          </div>
+
           <div class="panel" style="border-top:4px solid var(--orange);">
             <h3 style="margin-top:0;">🚀 AI SEO Marketing Agent — Generate &amp; Publish Articles on chart.hotgraphicksa.com</h3>
             <p style="font-size:0.86rem;color:var(--grey-dark);margin-top:0;">
@@ -240,12 +262,130 @@
           </div>
         `;
         renderTrendChart(d.timeline);
+        loadAgentState();
         loadSeoArticles();
       } catch (err) {
         if (errEl) errEl.textContent = 'Connection error: ' + err.message + ' — wait a few seconds and try again.';
       } finally {
         if (statusEl) statusEl.textContent = '';
         if (btn) { btn.disabled = false; btn.textContent = 'Open Dashboard'; }
+      }
+    };
+
+    window.loadAgentState = async function() {
+      const bar = document.getElementById('agent-status-bar');
+      const cpBox = document.getElementById('cp-result');
+      if (!bar) return;
+      try {
+        const res = await fetch('/api/admin/seo/agent-state', { headers: { 'x-admin-key': savedKey } });
+        const data = await res.json();
+        const st = data.state || {};
+        const totalSalla = (st.sallaQueue || []).length;
+        const doneSalla = (st.processedUrls || []).length;
+        const queuedP2 = (st.topicQueue || []).length;
+        const phaseLabel = st.phase === 'phase2-customer-profile'
+          ? 'Phase 2 — Customer Profile & Search Console Autopilot'
+          : 'Phase 1 — Rewriting HotGraphicKSA.com Zodiac Blogs (100% Original)';
+        bar.innerHTML = `
+          <span class="tag profile">${esc(phaseLabel)}</span>
+          <span class="tag">Salla Zodiac Blogs: <strong>${doneSalla} / ${totalSalla || '?'}</strong></span>
+          <span class="tag">Phase 2 Topics Queued: <strong>${queuedP2}</strong></span>
+          <span class="tag">Storage: <strong>${esc(data.storage || 'local')}</strong></span>
+          ${st.lastRunAt ? `<span style="color:var(--grey-dark);margin-left:6px;">Last run: ${new Date(st.lastRunAt).toLocaleString()}</span>` : ''}
+        `;
+        const gscInput = document.getElementById('cp-gsc');
+        if (gscInput && st.gscKeywords && !gscInput.value) gscInput.value = st.gscKeywords;
+        if (st.customerProfile && cpBox) renderCustomerProfileCard(st.customerProfile, cpBox);
+      } catch {
+        bar.textContent = 'Could not load agent status.';
+      }
+    };
+
+    function renderCustomerProfileCard(cp, container) {
+      const list = (arr) => (Array.isArray(arr) && arr.length) ? `<ul style="margin:4px 0 10px;padding-inline-start:18px;">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '-';
+      container.innerHTML = `
+        <div dir="rtl" style="background:#f6f6f7;border:1px solid #D1D1D1;border-radius:12px;padding:16px;font-size:0.86rem;line-height:1.7;">
+          <div style="font-weight:700;color:#F24F26;margin-bottom:8px;">ملف العميل المثالي — ${esc(cp.targetTitle || '')}</div>
+          <div><strong>الديموغرافيا:</strong> ${esc(cp.demographics || '')} · <strong>الأعمار:</strong> ${esc(cp.ageRanges || '')}</div>
+          <div class="two-col" style="margin-top:10px;">
+            <div><strong>المشاعر المحفّزة:</strong>${list(cp.triggerEmotions)}</div>
+            <div><strong>المخاوف والتحديات:</strong>${list(cp.fears)}</div>
+            <div><strong>أين نجدهم:</strong>${list(cp.whereToFindThem)}</div>
+            <div><strong>ماذا يبحثون عنه:</strong>${list(cp.whatTheyLookFor)}</div>
+          </div>
+          <div><strong>المحتوى القيّم لهم:</strong>${list(cp.valuableContent)}</div>
+          <div><strong>خطافات جذابة (Attractive Hooks):</strong>${list(cp.attractiveHooks)}</div>
+        </div>
+      `;
+    }
+
+    window.scanSallaNow = async function() {
+      const btn = document.getElementById('btn-scan-salla');
+      const msg = document.getElementById('agent-action-msg');
+      btn.disabled = true;
+      msg.style.color = '#393747';
+      msg.textContent = 'Scanning https://hotgraphicksa.com/ar/blog-1.xml ...';
+      try {
+        const res = await fetch('/api/admin/seo/scan-salla', { method: 'POST', headers: { 'x-admin-key': savedKey } });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Scan failed');
+        msg.style.color = '#15803d';
+        msg.textContent = `Found ${d.zodiacFound} zodiac blogs on HotGraphicKSA.com (${d.pendingCount} remaining to rewrite & publish).`;
+        loadAgentState();
+      } catch (err) {
+        msg.style.color = '#F24F26';
+        msg.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.runAutopilotNow = async function() {
+      const btn = document.getElementById('btn-run-agent');
+      const msg = document.getElementById('agent-action-msg');
+      btn.disabled = true;
+      msg.style.color = '#393747';
+      msg.textContent = 'Agent is reading source, writing 100% original SEO article with Gemini, and publishing (15–30s)...';
+      try {
+        const res = await fetch('/api/admin/seo/autopilot-step', { method: 'POST', headers: { 'x-admin-key': savedKey } });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Autopilot step failed');
+        msg.style.color = '#15803d';
+        msg.innerHTML = `Published via ${esc(d.phase)}! <a href="${esc(d.url)}" target="_blank" style="color:#F24F26;">${esc(d.article?.title || 'View Article')} ↗</a>`;
+        loadAgentState();
+        loadSeoArticles();
+      } catch (err) {
+        msg.style.color = '#F24F26';
+        msg.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.buildCustomerProfileNow = async function() {
+      const btn = document.getElementById('btn-gen-cp');
+      const msg = document.getElementById('agent-action-msg');
+      const title = document.getElementById('cp-title').value.trim();
+      const gscKeywords = document.getElementById('cp-gsc').value.trim();
+      btn.disabled = true;
+      msg.style.color = '#393747';
+      msg.textContent = 'Generating Customer Profile, emotional triggers, hooks & 10 fresh SEO ideas with Gemini (15–25s)...';
+      try {
+        const res = await fetch('/api/admin/seo/customer-profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
+          body: JSON.stringify({ title, gscKeywords })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Customer profile failed');
+        msg.style.color = '#15803d';
+        msg.textContent = `Customer Profile ready & ${d.queuedTopics} fresh Phase-2 SEO topics queued!`;
+        loadAgentState();
+      } catch (err) {
+        msg.style.color = '#F24F26';
+        msg.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
       }
     };
 

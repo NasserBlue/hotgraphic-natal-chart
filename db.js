@@ -308,3 +308,61 @@ export async function deleteSeoArticle(idOrSlug) {
   }
   return false;
 }
+
+// --- Autonomous SEO Marketing Agent State (Cloud Supabase + Local Fallback) ---
+const LOCAL_AGENT_STATE_FILE = path.join(__dbDir, "data", "seo_agent_state.json");
+
+function defaultAgentState() {
+  return {
+    phase: "phase1-salla",
+    sallaQueue: [],
+    processedUrls: [],
+    customerProfile: null,
+    gscKeywords: "",
+    topicQueue: [],
+    runHistory: [],
+    lastRunAt: null
+  };
+}
+
+export async function getSeoAgentState() {
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin
+      .from("seo_agent_state")
+      .select("state_json")
+      .eq("id", "default")
+      .maybeSingle();
+    if (!error && data?.state_json) {
+      return { storage: "supabase-cloud", state: { ...defaultAgentState(), ...data.state_json } };
+    }
+    if (error) console.warn("getSeoAgentState supabase fallback:", error.message);
+  }
+  try {
+    if (fs.existsSync(LOCAL_AGENT_STATE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(LOCAL_AGENT_STATE_FILE, "utf8"));
+      return { storage: "local-file", state: { ...defaultAgentState(), ...parsed } };
+    }
+  } catch {}
+  return { storage: "local-file", state: defaultAgentState() };
+}
+
+export async function saveSeoAgentState(state) {
+  const clean = { ...defaultAgentState(), ...state };
+  if (supabaseAdmin) {
+    const { error } = await supabaseAdmin
+      .from("seo_agent_state")
+      .upsert({
+        id: "default",
+        state_json: clean,
+        updated_at: new Date().toISOString()
+      });
+    if (!error) return { storage: "supabase-cloud", state: clean };
+    console.warn("saveSeoAgentState supabase fallback:", error.message);
+  }
+  try {
+    const dir = path.dirname(LOCAL_AGENT_STATE_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(LOCAL_AGENT_STATE_FILE, JSON.stringify(clean, null, 2), "utf8");
+  } catch {}
+  return { storage: "local-file", state: clean };
+}

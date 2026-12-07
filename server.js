@@ -53,6 +53,12 @@ import {
   renderZodiacGuidePage
 } from "./seo.js";
 import {
+  refreshCustomerProfile,
+  runSeoAutopilotStep,
+  scanSallaZodiacBlogs
+} from "./seo-agent.js";
+import { getSeoAgentState } from "./db.js";
+import {
   createLemonSqueezyCheckout,
   getCardPriceLabel,
   getCreditsPerOrder,
@@ -306,6 +312,45 @@ app.post("/api/admin/seo/generate", requireAdmin, async (req, res) => {
 app.delete("/api/admin/seo/articles/:id", requireAdmin, async (req, res) => {
   const deleted = await deleteSeoArticle(req.params.id);
   res.json({ deleted });
+});
+
+// Autonomous SEO Marketing Agent APIs (Phase 1 Salla Blogs -> Phase 2 Customer Profile & GSC)
+app.get("/api/admin/seo/agent-state", requireAdmin, async (_req, res) => {
+  try {
+    const data = await getSeoAgentState();
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/admin/seo/scan-salla", requireAdmin, async (_req, res) => {
+  try {
+    const result = await scanSallaZodiacBlogs();
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/admin/seo/customer-profile", requireAdmin, async (req, res) => {
+  try {
+    const title = String(req.body?.title || "").trim();
+    const gscKeywords = typeof req.body?.gscKeywords === "string" ? req.body.gscKeywords : undefined;
+    const result = await refreshCustomerProfile({ title, gscKeywords });
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/admin/seo/autopilot-step", requireAdmin, async (_req, res) => {
+  try {
+    const result = await runSeoAutopilotStep();
+    res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // Public SEO Pages, Zodiac Guides, Articles Hub, Sitemap & Robots.txt

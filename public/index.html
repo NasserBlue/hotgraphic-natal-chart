@@ -1045,7 +1045,7 @@
             <div class="section-title"><span class="section-num">4</span>${ar ? `خلاصة مفاتيح التعامل مع ${esc(d.personA?.name)} و${esc(d.personB?.name)}` : `3 Essential Keys for ${esc(d.personA?.name)} & ${esc(d.personB?.name)}`}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="sum-card">
-                <h3 style="color:#F24F26;">${ar ? `كيف تكسب قلب وتقدير ${esc(d.personA?.name)}` : `How to Connect Best With ${esc(d.personA?.name)}`}</h3>
+                <h3 style="color:#F24F26;">${ar ? `كيف ${d.personB?.gender === 'female' ? 'تكسبين' : 'تكسب'} قلب وتقدير ${esc(d.personA?.name)}` : `How to Connect Best With ${esc(d.personA?.name)}`}</h3>
                 ${keysA.map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f0f0f2;">
                     <strong>${esc(x.title || x.area)}</strong>
@@ -1055,7 +1055,7 @@
                 `).join('')}
               </div>
               <div class="sum-card">
-                <h3 style="color:#F24F26;">${ar ? `كيف تكسب قلب وتقدير ${esc(d.personB?.name)}` : `How to Connect Best With ${esc(d.personB?.name)}`}</h3>
+                <h3 style="color:#F24F26;">${ar ? `كيف ${d.personA?.gender === 'female' ? 'تكسبين' : 'تكسب'} قلب وتقدير ${esc(d.personB?.name)}` : `How to Connect Best With ${esc(d.personB?.name)}`}</h3>
                 ${keysB.map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f0f0f2;">
                     <strong>${esc(x.title || x.area)}</strong>
@@ -1081,17 +1081,30 @@
             </div>
           </section>
 
-          ${(d.famousInspiration || []).length ? `
+          ${((d.giftsFromAToB || []).length || (d.giftsFromBToA || []).length) ? `
           <section class="section">
-            <div class="section-title"><span class="section-num">6</span>${ar ? '🌟 شخصيات وثنائيات معروفة تلهمكما بنفس الطابع' : '🌟 Well-Known Real-Life Duos Sharing Your Vibe'}</div>
-            <div class="summary-grid">
-              ${d.famousInspiration.map(f => `
-                <div class="sum-card" style="background:#f6f6f7;border-inline-start:4px solid #393747;">
-                  <h3 style="color:#393747;margin:0 0 4px;">${esc(f.names)}</h3>
-                  <div style="font-size:0.8rem;color:#F24F26;font-weight:700;margin-bottom:6px;">${esc(f.signs)}</div>
-                  <p style="margin:0;font-size:0.9rem;color:#393747;line-height:1.75;">${esc(f.lesson)}</p>
-                </div>
-              `).join('')}
+            <div class="section-title"><span class="section-num">6</span>${ar ? `💎 نقاط قوة نادرة في كل طرف يستفيد منها الآخر (ميزات فريدة لا تُعثر عليها بسهولة في غيره)` : `💎 Rare Strengths in Each Person That Directly Serve the Other`}</div>
+            <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+              <div class="sum-card" style="border-top:3px solid #393747;background:#fafafc;">
+                <h3 style="color:#393747;">${ar ? `3 نقاط قوة نادرة في ${esc(d.personA?.name)} ${d.personB?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personB?.name)}` : `3 Rare Strengths in ${esc(d.personA?.name)} for ${esc(d.personB?.name)}`}</h3>
+                ${(d.giftsFromAToB || []).map(x => `
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #ececef;">
+                    <strong style="color:#F24F26;">✦ ${esc(x.title)}</strong>
+                    <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
+                    ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="sum-card" style="border-top:3px solid #F24F26;background:#fffaf8;">
+                <h3 style="color:#393747;">${ar ? `3 نقاط قوة نادرة في ${esc(d.personB?.name)} ${d.personA?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personA?.name)}` : `3 Rare Strengths in ${esc(d.personB?.name)} for ${esc(d.personA?.name)}`}</h3>
+                ${(d.giftsFromBToA || []).map(x => `
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5e2dc;">
+                    <strong style="color:#F24F26;">✦ ${esc(x.title)}</strong>
+                    <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
+                    ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
             </div>
           </section>` : ''}
         </article>

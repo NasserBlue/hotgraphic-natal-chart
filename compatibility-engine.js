@@ -385,21 +385,29 @@ function buildDeterministicCoreBlueprint(reportA, reportB, signals, rel, ar) {
     crossResonance: exactCross.map((l) => `${l.pair} (${l.relation})`)
   };
 
+  // Build 5 varied, deeply human Balance & Flow pillars — ALWAYS reserving Pillar #2 for the Inner-Heart / Emotional Containment Bridge!
   const flowAnchors = [];
-  for (const b of signals.groupedBalances.slice(0, 3)) {
-    flowAnchors.push(`180° Complementary Balance: ${nA}[${b.aPlanets.join("+")}] balances ${nB}[${b.bPlanets.join("+")}]`);
+  // Pillar 1: Dialogue, Mental Spark & Lively Chemistry (Sun/Mercury or top same-page link)
+  flowAnchors.push(`Pillar 1 [Lively Dialogue & Mental Spark]: How ${nA}'s ${sunA?.signName}/${mercA?.signName} curiosity sparks immediate warmth & excitement with ${nB}'s ${sunB?.signName}/${moonB?.signName}`);
+  // Pillar 2 (ALWAYS LOCKED!): Deep Inner-Heart Containment & Unspoken Emotional Support (Moon A <-> Moon B & Outer/Inner bridge!)
+  const crossNote = exactCross.length ? ` (cross-match: ${exactCross[0].pair})` : "";
+  flowAnchors.push(`Pillar 2 [Deep Quiet Emotional Containment — MUST feel intimate & real!]: How ${nA}'s inner heart (${moonA?.signName}/${moonA?.elementKey}) creates a safe harbor for ${nB}'s inner emotional intensity (${moonB?.signName}/${moonB?.elementKey})${crossNote}, and how ${nB}'s warmth brings living heart to daily life — describe a tender unspoken micro-moment like returning home exhausted!`);
+  // Pillar 3: Top 180° Complementary Balance (or practical/vision complement)
+  if (signals.groupedBalances.length) {
+    const b0 = signals.groupedBalances[0];
+    flowAnchors.push(`Pillar 3 [Complementary 180° Life Balance]: ${nA}[${b0.aPlanets.join("+")}] naturally balances ${nB}[${b0.bPlanets.join("+")}] in real decisions and daily rhythm`);
+  } else {
+    flowAnchors.push(`Pillar 3 [Practical Planning Meets Inspired Vision]: How ${nA}'s practical clarity and ${nB}'s deep intuition turn plans into something both grounded and soulful`);
   }
-  for (const sp of signals.samePage.slice(0, 2)) {
-    flowAnchors.push(`Natural Flow: ${sp}`);
-  }
-  if (flowAnchors.length < 4 && exactCross.length) {
-    flowAnchors.push(`Outer-Inner Heart Bridge: ${exactCross[0].pair}`);
-  }
-  if (flowAnchors.length < 5) {
-    flowAnchors.push(`Dialogue & Mental Chemistry: ${nA} Mercury(${mercA?.signName}) + ${nB} Mercury(${mercB?.signName})`);
-  }
-  if (flowAnchors.length < 5) {
-    flowAnchors.push(`Warmth & Affection Flow: ${nA} Venus(${venA?.signName}) + ${nB} Venus(${venB?.signName})`);
+  // Pillar 4: Spontaneous Joy, Ease & Authentic Self-Expression (Venus/same-page)
+  const sp0 = signals.samePage[0] || `${nA} Venus(${venA?.signName}) + ${nB} Venus(${venB?.signName})`;
+  flowAnchors.push(`Pillar 4 [Spontaneous Joy & Natural Ease]: ${sp0} — the effortless humor, lightness, and emotional honesty that fills the room when they relax together`);
+  // Pillar 5: Stability vs Renewal Rhythm (2nd 180° balance or Mars/Jupiter/Saturn)
+  if (signals.groupedBalances.length > 1) {
+    const b1 = signals.groupedBalances[1];
+    flowAnchors.push(`Pillar 5 [Balancing Order & Freshness]: ${nA}[${b1.aPlanets.join("+")}] complements ${nB}[${b1.bPlanets.join("+")}] so life stays neither rigid/boring nor chaotic`);
+  } else {
+    flowAnchors.push(`Pillar 5 [Balancing Stability & Renewal]: Combining ${nA}'s ${marsA?.signName}/${satA?.signName} grounding with ${nB}'s ${marsB?.signName}/${jupB?.signName} freshness so life never feels dull or chaotic`);
   }
 
   const challengeAnchors = [];
@@ -486,10 +494,11 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
   if (!apiKey) return { narrative: fallback, aiLive: false, aiError: "GEMINI_API_KEY missing" };
 
   // Fast, proven models ONLY (zero 48s-240s thinking models!)
+  const primaryModel = process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const attempts = [
-    { model: "gemini-flash-lite-latest", temp: 0.55, useSeed: true },
-    { model: process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite", temp: 0.55, useSeed: true },
-    { model: "gemini-flash-lite-latest", temp: 0.5, useSeed: false }
+    { model: primaryModel, temp: 0.62, useSeed: true },
+    { model: "gemini-flash-lite-latest", temp: 0.62, useSeed: true },
+    { model: primaryModel, temp: 0.58, useSeed: false }
   ];
 
   const nA = reportA.subject.name;
@@ -521,7 +530,8 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
 
 أسلوب الكتابة المطلوب (مهم جداً لجمال التقرير!):
 - اجعل العناوين إنسانية جذابة وسلسة (مثل: "جسر الحوار المتبادل والحيوية المستمرة"، "الاحتواء الهادئ والدعم الوجداني"، "بناء مستقبل مالي مستقر ومبدع") — ممنوع العناوين الجافة أو الفلكية!
-- اكتب فقرات مكثفة، أنيقة، حقيقية، وقريبة من القلب مع أمثلة يومية حيّة ومباشرة (العودة من العمل، نقاش الميزانية، لحظة صمت دافئ، جملة قريبة يقولها أحدهما للآخر، مشروع منزلي أو قرار مهم).
+- **قاعدة ذهبية للقسم الثاني (balanceAndFlow — مهم جداً!):** ممنوع تماماً تكرار القالب الرتيب ("تفكير ${nA} يقابل نظرة ${nB}" أو "أسلوب ${nA} بينما طريقة ${nB}") في كل البطاقات! نوّع أسلوب السرد في كل بطاقة وتحدث عن **التفاعل الحي الذي يحدث بينهما فعلاً** والمشاعر الصامتة واللحظات اليومية الحقيقية (خاصة في البطاقة الثانية: الاحتواء الهادئ والدعم الوجداني العميق عندما يعود أحد الطرفين متعباً فيمنحه الآخر صمتاً دافئاً وأجواء مريحة دون إفراط في الأسئلة!).
+- اكتب فقرات مكثفة، أنيقة، حقيقية، وقريبة من القلب مع أمثلة يومية حيّة ومباشرة (العودة من العمل، نقاش الميزانية، لحظة صمت دافئ، مزحة عفوية تنعش البيت، جملة قريبة يقولها أحدهما للآخر، مشروع منزلي أو قرار مهم).
 - في القسم الأول (coreChemistry): أبرز فوراً أي تقاطع مدهش بين الشخصية الخارجية لأحدهما والداخلية للآخر.
 - في القسم الرابع (tipsToWinA و tipsToWinB): انتبه 100% للاتجاه الصحيح! tipsToWinA تتحدث عن احتياجات ${nA} وكيف يكسب ${nB} قلبه؛ و tipsToWinB تتحدث عن احتياجات ${nB} وكيف يكسب ${nA} قلبه. واكتب detail من جملتين واضحتين + example حيّ.
 - في القسم السادس (giftsFromAToB و giftsFromBToA): أبرز في كل نقطة لماذا تُعد هذه الميزة نادرة فعلاً في الشخص الأول وكيف تُشبع حاجة حقيقية ومحددة لدى الطرف الآخر!
@@ -558,7 +568,8 @@ Locked Core Anchors (keep the exact core takeaways consistent across regeneratio
    - 3 rare strengths in ${nB} that directly serve ${nA}'s needs (giftsFromBToA): ${JSON.stringify(bp.rareStrengthsBToA)}
 
 Style Rules:
-- Keep titles warm, poetic, and purely human; keep explanations concise, crisp, and deeply relatable with vivid daily examples (returning tired from work, budgeting, quiet pauses, exact reassuring words, building a small joint project).
+- Keep titles warm, poetic, and purely human; keep explanations concise, crisp, and deeply relatable with vivid daily examples (returning tired from work, budgeting, quiet pauses, spontaneous humor, exact reassuring words, building a small joint project).
+- **CRITICAL FOR SECTION 2 (balanceAndFlow):** NEVER repeat the mechanical template "${nA}'s thinking vs ${nB}'s view / ${nA}'s method while ${nB}'s way" across cards! Vary the storytelling structure in every card and focus on the **living emotional chemistry happening BETWEEN them** (especially Card 2: deep quiet emotional containment when one returns home exhausted and the other creates warm calm without over-questioning!).
 - Highlight Outer-to-Inner cross-resonance right away in coreChemistry.
 - Zero compatibility percentages/scores, do NOT say "this report is 100% positive", never advise breaking up.
 - Every field required and non-empty!
@@ -652,7 +663,7 @@ export async function generateCompatibilityReport(input = {}) {
   }
 
   const cacheKey = [
-    "v5",
+    "v6",
     ar ? "ar" : "en",
     relKey,
     String(pA.full_name).trim().toLowerCase(),
@@ -715,7 +726,7 @@ export async function generateCompatibilityReport(input = {}) {
 
   const result = {
     type: "compatibility",
-    version: 5,
+    version: 6,
     language: ar ? "ar" : "en",
     relationshipType: relKey,
     relationshipLabel: ar ? rel.ar : rel.en,

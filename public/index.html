@@ -1042,7 +1042,7 @@
           </section>
 
           <section class="section">
-            <div class="section-title"><span class="section-num">4</span>${ar ? `خلاصة مفاتيح التعامل مع ${esc(d.personA?.name)} و${esc(d.personB?.name)}` : `3 Essential Keys for ${esc(d.personA?.name)} & ${esc(d.personB?.name)}`}</div>
+            <div class="section-title"><span class="section-num">4</span>${ar ? `خلاصة مفاتيح التعامل مع ${esc(d.personA?.name)} و${esc(d.personB?.name)}` : `Essential Keys for ${esc(d.personA?.name)} & ${esc(d.personB?.name)}`}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="sum-card">
                 <h3 style="color:#F24F26;">${ar ? `كيف ${d.personB?.gender === 'female' ? 'تكسبين' : 'تكسب'} قلب وتقدير ${esc(d.personA?.name)}` : `How to Connect Best With ${esc(d.personA?.name)}`}</h3>
@@ -1086,7 +1086,7 @@
             <div class="section-title"><span class="section-num">6</span>${ar ? `💎 نقاط قوة نادرة في كل طرف يستفيد منها الآخر (ميزات فريدة لا تُعثر عليها بسهولة في غيره)` : `💎 Rare Strengths in Each Person That Directly Serve the Other`}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="sum-card" style="border-top:3px solid #393747;background:#fafafc;">
-                <h3 style="color:#393747;">${ar ? `3 نقاط قوة نادرة في ${esc(d.personA?.name)} ${d.personB?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personB?.name)}` : `3 Rare Strengths in ${esc(d.personA?.name)} for ${esc(d.personB?.name)}`}</h3>
+                <h3 style="color:#393747;">${ar ? `نقاط قوة نادرة في ${esc(d.personA?.name)} ${d.personB?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personB?.name)}` : `Rare Strengths in ${esc(d.personA?.name)} for ${esc(d.personB?.name)}`}</h3>
                 ${(d.giftsFromAToB || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #ececef;">
                     <strong style="color:#F24F26;">✦ ${esc(x.title)}</strong>
@@ -1096,12 +1096,39 @@
                 `).join('')}
               </div>
               <div class="sum-card" style="border-top:3px solid #F24F26;background:#fffaf8;">
-                <h3 style="color:#393747;">${ar ? `3 نقاط قوة نادرة في ${esc(d.personB?.name)} ${d.personA?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personA?.name)}` : `3 Rare Strengths in ${esc(d.personB?.name)} for ${esc(d.personA?.name)}`}</h3>
+                <h3 style="color:#393747;">${ar ? `نقاط قوة نادرة في ${esc(d.personB?.name)} ${d.personA?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personA?.name)}` : `Rare Strengths in ${esc(d.personB?.name)} for ${esc(d.personA?.name)}`}</h3>
                 ${(d.giftsFromBToA || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5e2dc;">
                     <strong style="color:#F24F26;">✦ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
                     ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>` : ''}
+
+          ${((d.avoidByAForB || []).length || (d.avoidByBForA || []).length) ? `
+          <section class="section">
+            <div class="section-title"><span class="section-num">7</span>${ar ? '⚠️ تصرفات يجب تجنّبها حتى لا تخسر أو تؤذي الطرف الآخر' : '⚠️ Habits to Avoid So You Don’t Hurt or Lose Each Other'}</div>
+            <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+              <div class="donts-card">
+                <h3>${ar ? `ما يجب على ${esc(d.personA?.name)} تجنّبه حتى لا ${d.personA?.gender === 'female' ? 'تخسر' : 'يخسر'} ${esc(d.personB?.name)}` : `What ${esc(d.personA?.name)} Should Avoid With ${esc(d.personB?.name)}`}</h3>
+                ${(d.avoidByAForB || []).map(x => `
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5d2c8;">
+                    <strong style="color:#393747;">✕ ${esc(x.title)}</strong>
+                    <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
+                    ${(x.instead || x.example) ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:7px 10px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#15803d;">${ar ? 'البديل الأذكى:' : 'Do this instead:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="donts-card">
+                <h3>${ar ? `ما يجب على ${esc(d.personB?.name)} تجنّبه حتى لا ${d.personB?.gender === 'female' ? 'تخسر' : 'يخسر'} ${esc(d.personA?.name)}` : `What ${esc(d.personB?.name)} Should Avoid With ${esc(d.personA?.name)}`}</h3>
+                ${(d.avoidByBForA || []).map(x => `
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5d2c8;">
+                    <strong style="color:#393747;">✕ ${esc(x.title)}</strong>
+                    <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
+                    ${(x.instead || x.example) ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:7px 10px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#15803d;">${ar ? 'البديل الأذكى:' : 'Do this instead:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
                   </div>
                 `).join('')}
               </div>

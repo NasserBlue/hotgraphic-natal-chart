@@ -48,6 +48,7 @@ import {
 import {
   generateSeoArticleWithGemini,
   renderArticlesHubPage,
+  renderLlmsTxt,
   renderSingleArticlePage,
   renderSitemapXml,
   renderZodiacGuidePage
@@ -648,9 +649,9 @@ function buildOpenApiSpec(baseUrl) {
   return {
     openapi: "3.1.0",
     info: {
-      title: "HotGraphic Official Character Profile & Natal Chart API",
+      title: "HotGraphic Zodiac, Astrology & Natal Chart Character Profile API",
       version: "1.0.0",
-      description: "Pay-per-use multi-chain x402 API (Solana & Stellar Mainnet USDC) for generating Astrotheme-accurate Zodiac & Natal Chart Character Profiles (Arabic & English, Male/Female, SVG chart, strengths, Do's/Don'ts, How-to-Deal guide) and querying a live AI Character Advisor.",
+      description: "Pay-per-use x402 Zodiac, Horoscope, Astrology & Natal Chart API (Solana Mainnet USDC) for generating Astrotheme-accurate birth-chart personality analysis (Arabic & English, Male/Female, 10 planets, SVG chart, strengths, Do's/Don'ts, How-to-Deal guide) and querying a live AI Character Advisor.",
       contact: {
         name: "HotGraphic",
         email: "nasserj.6@gmail.com",
@@ -662,8 +663,8 @@ function buildOpenApiSpec(baseUrl) {
       "/paid/natal-chart": {
         post: {
           operationId: "generateNatalCharacterProfile",
-          summary: "Generate Official Character & Natal Chart Profile ($0.50 USDC)",
-          description: "Computes exact planetary placements using local city noon astronomy and returns a structured, positive third-person character profile in Arabic or English with SVG visuals and an interactive Q&A guide.",
+          summary: "Generate Zodiac, Astrology & Natal Chart Character Profile ($0.50 USDC)",
+          description: "Computes exact zodiac sign and 10-planet birth chart placements using local city noon astronomy and returns a structured, positive third-person personality profile in Arabic or English with SVG visuals and an interactive Q&A guide.",
           requestBody: {
             required: true,
             content: {
@@ -780,6 +781,42 @@ function buildOpenApiSpec(baseUrl) {
 // OpenAPI 3.1 Spec for x402scan & AI-Agent Discovery
 app.get("/openapi.json", (req, res) => {
   res.json(buildOpenApiSpec(getPublicBaseUrl(req)));
+});
+
+// AI Engine Optimization (GEO / AEO): /llms.txt for ChatGPT, Gemini, Claude, Perplexity & AI crawlers
+app.get(["/llms.txt", "/llms-full.txt"], async (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  const articles = await listSeoArticles(100);
+  res.type("text/plain; charset=utf-8").send(renderLlmsTxt(articles, baseUrl));
+});
+
+// Google A2A (Agent-to-Agent) Discovery Card
+app.get("/.well-known/agent.json", (req, res) => {
+  const baseUrl = getPublicBaseUrl(req);
+  res.json({
+    name: "HotGraphic Zodiac & Natal Chart Character Agent",
+    description: "Generates Astrotheme-accurate Zodiac & Natal Chart personality profiles (Arabic & English, Male/Female) and answers personalized communication, career, and relationship questions via live AI Advisor.",
+    url: baseUrl,
+    provider: { organization: "HotGraphic", url: "https://www.hotgraphicksa.com" },
+    version: "1.0.0",
+    documentationUrl: `${baseUrl}/openapi.json`,
+    capabilities: { streaming: false, pushNotifications: false },
+    authentication: { schemes: ["x402"], network: SOLANA_NETWORK, asset: "USDC", payTo: SOLANA_PAY_TO },
+    skills: [
+      {
+        id: "natal-chart",
+        name: "Zodiac & Natal Chart Character Profile",
+        description: "Compute 10-planet birth chart & full third-person character profile in Arabic or English ($0.50 USDC via POST /paid/natal-chart).",
+        tags: ["zodiac", "astrology", "horoscope", "natal-chart", "personality", "arabic", "character-profile"]
+      },
+      {
+        id: "natal-chat",
+        name: "AI Character & Communication Advisor",
+        description: "Ask specific relationship, communication, or career questions grounded in a character profile ($0.10 USDC via POST /paid/natal-chat).",
+        tags: ["zodiac", "advisor", "relationships", "communication", "arabic", "ai-agent"]
+      }
+    ]
+  });
 });
 
 // Standard x402 Discovery Document (x402scan / Bazaar)

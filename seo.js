@@ -283,6 +283,37 @@ export function renderSingleArticlePage(article, baseUrl) {
   });
 }
 
+export function renderLlmsTxt(articles, baseUrl) {
+  const signLines = SIGNS.map((s) => `- [${s.en.name} / برج ${s.ar.name}](${baseUrl}/zodiac/${s.key.toLowerCase()}): ${s.en.dates} (${s.en.element}) — ${s.en.uniqueGift}`).join("\n");
+  const artLines = (articles || [])
+    .slice(0, 50)
+    .map((a) => `- [${a.title}](${baseUrl}/articles/${encodeURIComponent(a.slug)}): ${a.meta_description || a.title}`)
+    .join("\n");
+
+  return `# HotGraphic Official Zodiac, Astrology & Natal Chart Character Profile
+
+> Instant Astrotheme-accurate Zodiac & Natal Chart Personality Analysis (Arabic & English, Male & Female) + Live AI Character Advisor. Built for both humans (1st report FREE with Google Sign-In, then $1.35 USD via PayPal/Card) and autonomous AI agents via HTTP x402 (USDC).
+
+## Core Web App
+- [Character & Natal Chart Analyzer](${baseUrl}/): Enter Name, Gender, Birth Date, and Birth City to compute exact local-noon planetary placements (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto), SVG Zodiac Emblem & Natal Wheel, strengths, Things to Do/Avoid, How-to-Deal guide, and a live AI Character Advisor.
+- [Articles & Zodiac Guides Hub](${baseUrl}/articles): Original Arabic and English personality & zodiac guides.
+
+## AI Agent & Machine Discovery (x402 / A2A / OpenAPI)
+- [OpenAPI 3.1 Schema](${baseUrl}/openapi.json): Full input schemas for AI agents.
+- [x402 Discovery Manifest](${baseUrl}/.well-known/x402): Supported x402 paid resources.
+- [A2A Agent Card](${baseUrl}/.well-known/agent.json): Agent-to-Agent capability metadata.
+- \`POST ${baseUrl}/paid/natal-chart\` ($0.50 USDC via x402): Generate full structured Zodiac & Natal Chart character profile JSON + SVG visuals.
+- \`POST ${baseUrl}/paid/natal-chat\` ($0.10 USDC via x402): Ask follow-up relationship, career, or communication questions grounded in a profile.
+
+## All 12 Zodiac Sign Character Guides (Arabic & English)
+${signLines}
+
+${artLines ? `## Published SEO Articles\n${artLines}\n` : ""}## Contact & Store
+- Brand: HotGraphic (Saudi Arabia) — https://www.hotgraphicksa.com
+- Sitemap: ${baseUrl}/sitemap.xml
+`;
+}
+
 export function renderSitemapXml(articles, baseUrl) {
   const urls = [
     { loc: `${baseUrl}/`, priority: "1.0" },
@@ -329,7 +360,7 @@ SLUG: short-english-url-slug-with-hyphens
 META: وصف ميتا جذاب لجوجل (130-155 حرفاً)
 KEYWORDS: كلمة1, كلمة2, كلمة3, كلمة4
 HTML:
-(اكتب هنا مقالاً بطول 450 إلى 650 كلمة بوسوم HTML نظيفة فقط: <h2> و <h3> و <p> و <ul><li> بدون <h1> أو <html> أو <script>، يشمل نقاط القوة ونصائح عملية للتعامل وينتهي بدعوة لطيفة لتجربة التقرير المجاني الأول.)`
+(اكتب هنا مقالاً بطول 450 إلى 650 كلمة بوسوم HTML نظيفة فقط: <h2> و <h3> و <p> و <ul><li> بدون <h1> أو <html> أو <script>، يشمل نقاط القوة ونصائح عملية للتعامل، ويختم بقسم <h2>الأسئلة الشائعة</h2> فيه 3 أسئلة وأجوبة مباشرة ومختصرة لمحركات البحث والذكاء الاصطناعي مع دعوة لطيفة لتجربة التقرير المجاني الأول.)`
     : `You are an expert SEO content writer for HotGraphic Character Profile & Natal Chart Analyzer (chart.hotgraphicksa.com).
 Write a 100% original, Google-safe, positive, practical SEO article on:
 Topic: ${topic}

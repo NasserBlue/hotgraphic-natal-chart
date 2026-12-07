@@ -43,6 +43,7 @@
       <div id="top-actions" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
         <button class="btn-white" onclick="loadStats()">Refresh</button>
         <button class="btn-orange" onclick="downloadCsv()">Export CSV</button>
+        <button class="btn-white" style="color:#F24F26;" onclick="resetLogs()">Clear Logs</button>
         <a href="/articles" target="_blank" style="color:#fff;font-size:0.85rem;text-decoration:none;margin-left:6px;">SEO Articles ↗</a>
         <a href="/sitemap.xml" target="_blank" style="color:#D1D1D1;font-size:0.85rem;text-decoration:none;">Sitemap ↗</a>
         <a href="/" style="color:#D1D1D1;font-size:0.85rem;text-decoration:none;">← App</a>
@@ -278,6 +279,16 @@
       a.download = `hotgraphic_asset1_logs_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+    };
+
+    window.resetLogs = async function() {
+      if (!confirm('Clear all test visitor & activity logs and start fresh at 0?')) return;
+      const res = await fetch('/api/admin/reset-logs', {
+        method: 'POST',
+        headers: { 'x-admin-key': savedKey }
+      });
+      if (res.ok) loadStats();
+      else alert('Could not reset logs — check Supabase permissions.');
     };
 
     // Auto-load ONLY AFTER loadStats is defined (fixes ReferenceError on returning sessions!)

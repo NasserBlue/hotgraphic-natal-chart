@@ -69,8 +69,16 @@ function pushLocalLog(entry) {
 }
 
 export function trackVisit(req, referrer = "", user = null) {
+  const host = String(req?.headers?.host || "").toLowerCase();
+  // In production, ignore Render preview subdomain pings — only count chart.hotgraphicksa.com (allow localhost for local dev)
+  if (host && host.includes("onrender.com")) return;
+
   const visitor = hashVisitor(req);
-  const cleanRef = String(referrer || "").slice(0, 120);
+  const rawRef = String(referrer || "").trim();
+  const cleanRef =
+    !rawRef || rawRef.includes("chart.hotgraphicksa.com")
+      ? "Direct (chart.hotgraphicksa.com)"
+      : `From: ${rawRef.slice(0, 110)}`;
   store.totals.visits += 1;
   if (!store.uniqueVisitors.includes(visitor)) {
     store.uniqueVisitors.push(visitor);
@@ -84,6 +92,19 @@ export function trackVisit(req, referrer = "", user = null) {
     user_email: user?.email || "",
     details: cleanRef
   });
+}
+
+export async function resetAnalyticsLogs() {
+  store = defaultStore();
+  persistLocal();
+  if (isSupabaseConfigured && supabaseAdmin) {
+    const { error } = await supabaseAdmin
+      .from("usage_logs")
+      .delete()
+      .gte("created_at", "1970-01-01T00:00:00Z");
+    if (error) throw new Error(error.message);
+  }
+  return { ok: true };
 }
 
 export function trackProfile(req, { mode, report, revenueUsd = 0, user = null }) {

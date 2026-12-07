@@ -21,6 +21,7 @@ import {
 import {
   getAnalyticsSummary,
   getLogsCsv,
+  resetAnalyticsLogs,
   trackCardPayment,
   trackChat,
   trackCheckoutCreated,
@@ -256,6 +257,15 @@ app.get("/api/admin/logs.csv", requireAdmin, async (_req, res) => {
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", "attachment; filename=hotgraphic_logs.csv");
   res.send(csv);
+});
+
+app.post("/api/admin/reset-logs", requireAdmin, async (_req, res) => {
+  try {
+    await resetAnalyticsLogs();
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // Admin SEO Article Marketing Agent APIs

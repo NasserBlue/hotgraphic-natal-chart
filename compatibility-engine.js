@@ -372,17 +372,21 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
 3. القسم الأول (coreChemistry): حلّل الشخصية الرئيسية المبنية على **الشمس (الخارجية) + القمر (الداخلية)** معاً! وإذا كان هناك تشابه أو تكامل بين خارجي أحد الطرفين وداخلي الطرف الآخر (مثل شمس الثاني مع قمر الأول أو العكس) اذكره بوضوح في البداية!
 4. القسم الثاني (balanceAndFlow): ادمج نقاط التوازن التكميلي + الانسجام السهل في 4 إلى 6 نقاط غنية ومتنوعة تماماً بدون أي تكرار في الأسلوب — اكتب الشرح الإنساني والعملي أولاً ثم اختر لكل نقطة عنواناً مميزاً وفريداً، وأرفق **مثالاً واقعياً** (${rel.ctxAr}) في كل نقطة!
 5. القسم الثالث (challengesToWatch): 3 إلى 4 نقاط بعنوان "نقاط تستحق الانتباه والتحديات البسيطة" (قد تكون تحدياً بسيطاً أو مجرد اختلاف اهتمامات طبيعي مثل شخص يحب نشاطاً والآخر لا يهتم به). اشرح السبب بهدوء ولماذا هو طبيعي، وأعطِ **مثالاً واقعياً لموقف محدد + كيف يتعاملان معه** (${rel.ctxAr}). إذا كان هناك اندفاع قوي (مريخ) نبّه الطرف الآخر ألا يقف في وجهه أو يحاول تغييره لحظتها.
-6. القسم الرابع (keysForA و keysForB): **3 نقاط طبيعية وملخصة فقط** لكسب قلب والتعامل مع ${nA}، و**3 نقاط طبيعية وملخصة فقط** لـ ${nB} (تجمع خلاصة شخصيتهما وتواصلهما وعاطفتهما بدون تكرار قوالب) مع **مثال واقعي** لكل نقطة!
+6. القسم الرابع (tipsToWinA و tipsToWinB — انتبه للاتجاه بدقة 100%!):
+   - tipsToWinA: 3 نقاط تشرح كيف يكسب ${nB} قلب وتقدير ${nA} (تتحدث عن احتياجات ${nA} وطبيعة ${nA} وما يسعد ${nA}، وتخاطب ${nB} أو تصف ما يفعله ${nB} لإسعاد ${nA}).
+   - tipsToWinB: 3 نقاط تشرح كيف يكسب ${nA} قلب وتقدير ${nB} (تتحدث عن احتياجات ${nB} وطبيعة ${nB} وما يسعد ${nB}، وتخاطب ${nA} أو تصف ما يفعله ${nA} لإسعاد ${nB}).
 7. القسم الخامس (mutualGains): 5 فرص "مكسب مشترك" مؤثرة وملهمة (مشاريع/دخل، تقبّل العطاء والاهتمام، حل المشكلات، الدعم والتوجيه، الحوار والإنصات) ومع **مثال واقعي جذاب** داخل كل فرصة!
+8. القسم السادس (famousInspiration): اذكر 1 إلى 2 ثنائي حقيقي مشهور عالمياً أو عربياً (أزواج أو شركاء نجاح أو شخصيات عامة معروفة فعلاً) يحملون نفس برجي الشمس أو نفس كيمياء العناصر ليكون ملهماً للطرفين، مع سطرين عن سر نجاحهم معاً.
 
 أعد النتيجة بصيغة JSON صالحة تماماً فقط:
 {
   "coreChemistry": { "badge": "وسم مختصر للعناصر", "headline": "عنوان جذاب", "summary": "فقرة غنية من 3-4 جمل تشرح الشمس+القمر والربط بين الخارجي والداخلي للطرفين" },
   "balanceAndFlow": [ { "title": "عنوان فريد مشتق من الشرح", "explanation": "شرح إنساني عملي بدون تكرار", "example": "مثال واقعي ملموس ${rel.ctxAr}" } ],
   "challengesToWatch": [ { "title": "عنوان واضح ومطمئن", "explanation": "شرح السبب ولماذا هو طبيعي وكيف يقلل التوتر", "example": "موقف واقعي محدد + طريقة التعامل الذكية معه" } ],
-  "keysForA": [ { "title": "عنوان طبيعي", "detail": "نصيحة عملية تراعي جنس ${nA}", "example": "مثال واقعي مختصر" } ],
-  "keysForB": [ { "title": "عنوان طبيعي", "detail": "نصيحة عملية تراعي جنس ${nB}", "example": "مثال واقعي مختصر" } ],
-  "mutualGains": [ { "area": "المجال", "title": "عنوان مؤثر", "detail": "شرح مؤثر وعملي", "example": "مثال واقعي ملموس يوضح كيف يطبقان الفرصة" } ]
+  "tipsToWinA": [ { "title": "عنوان طبيعي عن ${nA}", "detail": "كيف يسعد ${nB} قلب ${nA} (بصيغة الجنس الصحيحة لـ ${nA})", "example": "مثال واقعي مختصر يفعله ${nB} لـ ${nA}" } ],
+  "tipsToWinB": [ { "title": "عنوان طبيعي عن ${nB}", "detail": "كيف يسعد ${nA} قلب ${nB} (بصيغة الجنس الصحيحة لـ ${nB})", "example": "مثال واقعي مختصر يفعله ${nA} لـ ${nB}" } ],
+  "mutualGains": [ { "area": "المجال", "title": "عنوان مؤثر", "detail": "شرح مؤثر وعملي", "example": "مثال واقعي ملموس يوضح كيف يطبقان الفرصة" } ],
+  "famousInspiration": [ { "names": "أسماء الثنائي المشهور", "signs": "الأبراج / الطابع", "lesson": "سر نجاحهم وإلهامهم في سطرين" } ]
 }`
     : `You are a warm, perceptive HotGraphic character & relationship advisor.
 Write a deeply tailored, natural, zero-repetition Relationship Guide for "${rel.en}" filled with concrete real-life examples.
@@ -403,17 +407,21 @@ Rules:
 3. coreChemistry: Analyze BOTH Sun (Outer) + Moon (Inner) together! Explicitly highlight any cross-core resonance (e.g., Person B's Outer side matching Person A's Inner heart, or vice versa).
 4. balanceAndFlow: Merge balancing + natural flow into 4-6 distinct, non-repetitive insights (write the explanation first, then a unique title for each) + a concrete real-life example (${rel.ctxEn}) for each.
 5. challengesToWatch: 3-4 gentle, realistic points (either a mild challenge or natural difference in interests) — each with a real-life situation example + exact "how to handle it".
-6. keysForA & keysForB: Exactly 3 natural, non-repetitive practical keys for ${nA} and 3 for ${nB}, each with a short real-life example.
+6. tipsToWinA & tipsToWinB (strict direction!):
+   - tipsToWinA: 3 keys explaining how ${nB} can win ${nA}'s heart and appreciation (focused on ${nA}'s needs and what ${nB} should do for ${nA}).
+   - tipsToWinB: 3 keys explaining how ${nA} can win ${nB}'s heart and appreciation (focused on ${nB}'s needs and what ${nA} should do for ${nB}).
 7. mutualGains: 5 heartfelt, inspiring mutual-gain opportunities (projects/income, receiving care, communication, problem-solving, coaching/supporting) — EACH with a concrete real-life example!
+8. famousInspiration: 1-2 well-known real-life famous couples, icons, or creative duos who share this Sun-sign or element dynamic, with 1-2 inspiring sentences about why they click.
 
 Return ONLY valid JSON:
 {
   "coreChemistry": { "badge": "Short element badge", "headline": "Engaging headline", "summary": "3-4 rich sentences covering Sun+Moon and outer/inner links" },
   "balanceAndFlow": [ { "title": "Unique title", "explanation": "Fresh human explanation", "example": "Concrete real-life example" } ],
   "challengesToWatch": [ { "title": "Clear gentle title", "explanation": "Why it happens naturally and how to handle it", "example": "Specific situation + smart response" } ],
-  "keysForA": [ { "title": "Natural title", "detail": "Practical advice", "example": "Short real-life example" } ],
-  "keysForB": [ { "title": "Natural title", "detail": "Practical advice", "example": "Short real-life example" } ],
-  "mutualGains": [ { "area": "Category", "title": "Touching title", "detail": "Practical heartfelt detail", "example": "Vivid real-life example" } ]
+  "tipsToWinA": [ { "title": "Natural title about ${nA}", "detail": "How ${nB} wins ${nA}'s appreciation", "example": "Short concrete gesture by ${nB} for ${nA}" } ],
+  "tipsToWinB": [ { "title": "Natural title about ${nB}", "detail": "How ${nA} wins ${nB}'s appreciation", "example": "Short concrete gesture by ${nA} for ${nB}" } ],
+  "mutualGains": [ { "area": "Category", "title": "Touching title", "detail": "Practical heartfelt detail", "example": "Vivid real-life example" } ],
+  "famousInspiration": [ { "names": "Famous Duo Names", "signs": "Their signs / vibe", "lesson": "1-2 inspiring sentences" } ]
 }`;
 
   for (const model of models) {
@@ -554,9 +562,10 @@ export async function generateCompatibilityReport(input = {}) {
     coreChemistry: narrative.coreChemistry,
     balanceAndFlow: Array.isArray(narrative.balanceAndFlow) ? narrative.balanceAndFlow : [],
     challengesToWatch: Array.isArray(narrative.challengesToWatch) ? narrative.challengesToWatch : [],
-    keysForA: Array.isArray(narrative.keysForA) ? narrative.keysForA.slice(0, 3) : [],
-    keysForB: Array.isArray(narrative.keysForB) ? narrative.keysForB.slice(0, 3) : [],
+    keysForA: Array.isArray(narrative.tipsToWinA || narrative.keysForA) ? (narrative.tipsToWinA || narrative.keysForA).slice(0, 3) : [],
+    keysForB: Array.isArray(narrative.tipsToWinB || narrative.keysForB) ? (narrative.tipsToWinB || narrative.keysForB).slice(0, 3) : [],
     mutualGains: Array.isArray(narrative.mutualGains) ? narrative.mutualGains.slice(0, 6) : [],
+    famousInspiration: Array.isArray(narrative.famousInspiration) ? narrative.famousInspiration.slice(0, 2) : [],
     suggestedQuestions: ar
       ? [
           `كيف يتحاور ${reportA.subject.name} و${reportB.subject.name} عند اختلاف الرأي بهدوء؟`,

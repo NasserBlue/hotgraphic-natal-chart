@@ -427,7 +427,6 @@
         <button class="btn-orange" id="btn-use-credit" style="display:none;" onclick="generateWithCredit()">استخدم رصيد (1) — أنشئ التقرير الآن</button>
         <button class="btn-orange" id="btn-use-match" style="display:none;" onclick="generateMatchWithCredit()">أنشئ دليل التوافق الآن</button>
         <button class="btn-orange" id="btn-buy-card" style="display:none;" onclick="startCardCheckout()">شراء التقرير بالبطاقة / Apple Pay</button>
-        <button class="btn-outline" id="btn-match-example" style="display:none;" onclick="loadInspiringExample()">✨ شاهد مثالاً واقعياً ملهماً (الجوزاء + الحوت)</button>
         <button class="btn-outline" id="btn-checkout" style="display:none;" onclick="startCheckout()">أو ادفع بـ Stellar USDC ($0.50)</button>
         <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">تحميل / طباعة التقرير PDF</button>
         <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">حفظ ملف الذكاء الاصطناعي (.md)</button>
@@ -652,12 +651,8 @@
       const btnUseCredit = document.getElementById('btn-use-credit');
       const btnUseMatch = document.getElementById('btn-use-match');
       const btnBuyCard = document.getElementById('btn-buy-card');
-      const btnMatchEx = document.getElementById('btn-match-example');
       const btnStellar = document.getElementById('btn-checkout');
       const meta = document.getElementById('meta');
-
-      btnMatchEx.style.display = appMode === 'match' ? 'inline-block' : 'none';
-      btnMatchEx.textContent = ar ? '✨ شاهد مثالاً واقعياً ملهماً (الجوزاء + الحوت)' : '✨ View Real-Life Example (Gemini + Pisces)';
 
       if (appMode === 'match') {
         btnFree.style.display = 'none';
@@ -1074,6 +1069,20 @@
               `).join('')}
             </div>
           </section>
+
+          ${(d.famousInspiration || []).length ? `
+          <section class="section">
+            <div class="section-title"><span class="section-num">6</span>${ar ? '🌟 شخصيات وثنائيات معروفة تلهمكما بنفس الطابع' : '🌟 Well-Known Real-Life Duos Sharing Your Vibe'}</div>
+            <div class="summary-grid">
+              ${d.famousInspiration.map(f => `
+                <div class="sum-card" style="background:#f6f6f7;border-inline-start:4px solid #393747;">
+                  <h3 style="color:#393747;margin:0 0 4px;">${esc(f.names)}</h3>
+                  <div style="font-size:0.8rem;color:#F24F26;font-weight:700;margin-bottom:6px;">${esc(f.signs)}</div>
+                  <p style="margin:0;font-size:0.9rem;color:#393747;line-height:1.75;">${esc(f.lesson)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>` : ''}
         </article>
       `;
 

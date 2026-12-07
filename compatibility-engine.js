@@ -1,16 +1,17 @@
 /**
- * HotGraphic Asset #2 — Two-Person Personality & Zodiac Compatibility Engine
- * Grounded 100% in Nasser's Positive Philosophy:
- *   - ZERO scores or percentages; never tell two people they are "incompatible".
- *   - Elements: Air = Thinkers, Fire = Energy, Earth = Security, Water = Feelings.
- *   - 180° Opposite = True Complementary Balance (lead with these!).
- *   - Air <-> Fire & Earth <-> Water (& Same Element) = On the same page / naturally comfortable.
- *   - 90° Square = Different interests/worlds (NOT conflict! Explain why it's normal & not personal).
- *   - 150° / 30° = Unique appreciation from different styles.
- *   - Mars coaching: don't stand in their way or try to force/change them.
- *   - Mercury coaching: how to enrich conversation & spark curiosity.
- *   - ~20 rich insights (cross-chart catches + 5 core Sun/Moon/Mercury/Venus/Mars insights per person).
- *   - 4 to 6 heartfelt "Mutual Gain & Untapped Opportunities" synergies (live Gemini + rich fallback).
+ * HotGraphic Asset #2 — Two-Person Positive Zodiac & Character Compatibility Engine (v2 Full Generative)
+ *
+ * Key upgrades:
+ * - Strict Arabic & English gender grammar (Male / Female separately for Person A & Person B).
+ * - Part 1 (Core Chemistry): Analyzes BOTH Sun (Outer) + Moon (Inner) for both people, explicitly catching
+ *   Cross-Core resonance (e.g., Person B's Outer Sun matching/complementing Person A's Inner Moon).
+ * - Merged Part 2 (Balance & Natural Flow): Combines ~180° balancing (grouping multi-planet clusters into 1 point!)
+ *   + Air<->Fire / Earth<->Water natural flow — 100% generative explanation FIRST, custom title SECOND, zero repetition!
+ * - Part 3 (Challenges & Points to Watch): Explains differences/challenges gently with a concrete real-life
+ *   situation + practical "How to Handle It" for every single point.
+ * - Part 4 (3+3 Natural Keys): 3 flowing, natural insights with real-life examples for Person A + 3 for Person B.
+ * - Part 5 (5–6 Mutual-Gain Opportunities): Deeply touching, generative synergies WITH a concrete real-life example each!
+ * - Zero scores/percentages; no "100% positive" self-label boilerplate.
  */
 
 import { computeNatalChart, resolveCityTimezone } from "./natal-engine.js";
@@ -54,389 +55,370 @@ function classifyElementPair(e1, e2) {
   return "different-worlds";
 }
 
-function planetRoleLabel(key, ar) {
-  const map = {
-    Sun: ar ? "الهوية والحضور الخارجي" : "outer identity & confidence",
-    Moon: ar ? "الأمان الداخلي والمشاعر" : "emotional comfort & inner heart",
-    Mercury: ar ? "التفكير والفضول والحوار" : "curiosity, thinking & communication",
-    Venus: ar ? "الاستمتاع والمودة وما يُسعد القلب" : "affection, appreciation & what brings joy",
-    Mars: ar ? "الدافع القوي والحركة والاندفاع" : "drive, momentum & bold action",
-    Jupiter: ar ? "التوسع والطموح والوفرة" : "growth, ambition & generosity",
-    Saturn: ar ? "الالتزام والمسؤولية والبناء الطويل" : "commitment, structure & long-term building",
-    Uranus: ar ? "التجديد والحرية والأفكار المبتكرة" : "fresh ideas, independence & originality",
-    Neptune: ar ? "الخيال والإلهام والروحانية" : "imagination, empathy & inspiration",
-    Pluto: ar ? "العمق والصدق والتحول الجذري" : "deep honesty, loyalty & transformation"
-  };
-  return map[key] || key;
-}
-
 function buildDualEmblemSvg(reportA, reportB, relLabel, ar) {
-  const signA = reportA.placements.find((p) => p.planetKey === "Sun");
-  const signB = reportB.placements.find((p) => p.planetKey === "Sun");
-  const elA = ELEMENT_META[signA?.elementKey || "Air"][ar ? "ar" : "en"];
-  const elB = ELEMENT_META[signB?.elementKey || "Water"][ar ? "ar" : "en"];
+  const sunA = reportA.placements.find((p) => p.planetKey === "Sun");
+  const moonA = reportA.placements.find((p) => p.planetKey === "Moon");
+  const sunB = reportB.placements.find((p) => p.planetKey === "Sun");
+  const moonB = reportB.placements.find((p) => p.planetKey === "Moon");
   const nameA = String(reportA.subject.name || "Person A").slice(0, 18);
   const nameB = String(reportB.subject.name || "Person B").slice(0, 18);
   const titleText = ar ? `دليل التوافق وفهم العلاقة — ${relLabel}` : `Relationship & Understanding Guide — ${relLabel}`;
+  const subA = ar ? `خارجي: ${sunA?.signName} · داخلي: ${moonA?.signName}` : `Outer: ${sunA?.signName} · Inner: ${moonA?.signName}`;
+  const subB = ar ? `خارجي: ${sunB?.signName} · داخلي: ${moonB?.signName}` : `Outer: ${sunB?.signName} · Inner: ${moonB?.signName}`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 190" style="width:100%;max-width:760px;height:auto;border-radius:16px;display:block;margin:0 auto;direction:ltr;">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 205" style="width:100%;max-width:760px;height:auto;border-radius:16px;display:block;margin:0 auto;direction:ltr;">
   <defs>
     <linearGradient id="hgMatchBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#393747"/>
       <stop offset="100%" stop-color="#2c2a38"/>
     </linearGradient>
   </defs>
-  <rect width="760" height="190" rx="16" fill="url(#hgMatchBg)"/>
-  <rect x="0" y="182" width="760" height="8" rx="4" fill="#F24F26"/>
+  <rect width="760" height="205" rx="16" fill="url(#hgMatchBg)"/>
+  <rect x="0" y="197" width="760" height="8" rx="4" fill="#F24F26"/>
 
-  <text x="380" y="34" text-anchor="middle" fill="#D1D1D1" font-size="14" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${titleText}</text>
+  <text x="380" y="32" text-anchor="middle" fill="#D1D1D1" font-size="14" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${titleText}</text>
 
-  <!-- Person A Circle -->
-  <circle cx="155" cy="108" r="46" fill="#2c2a38" stroke="#F24F26" stroke-width="3"/>
-  <text x="155" y="106" text-anchor="middle" fill="#FFFFFF" font-size="30">${signA?.signSymbol || "✦"}</text>
-  <text x="155" y="132" text-anchor="middle" fill="#F24F26" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${signA?.signName || ""}</text>
-  <text x="155" y="172" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${nameA} · ${elA.role}</text>
+  <!-- Person A -->
+  <circle cx="155" cy="102" r="44" fill="#2c2a38" stroke="#F24F26" stroke-width="3"/>
+  <text x="155" y="100" text-anchor="middle" fill="#FFFFFF" font-size="28">${sunA?.signSymbol || "✦"}</text>
+  <text x="155" y="124" text-anchor="middle" fill="#F24F26" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${sunA?.signName || ""}</text>
+  <text x="155" y="166" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${nameA}</text>
+  <text x="155" y="185" text-anchor="middle" fill="#D1D1D1" font-size="11" font-family="Tajawal, Segoe UI, sans-serif">${subA}</text>
 
-  <!-- Center Harmony Bridge -->
-  <line x1="220" y1="108" x2="540" y2="108" stroke="#F24F26" stroke-width="2" stroke-dasharray="6,6" opacity="0.8"/>
-  <circle cx="380" cy="108" r="28" fill="#F24F26"/>
-  <text x="380" y="116" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">⇄</text>
-  <text x="380" y="156" text-anchor="middle" fill="#D1D1D1" font-size="12" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "تفهّم · توازن · مكاسب مشتركة" : "Understanding · Balance · Mutual Gain"}</text>
+  <!-- Center Bridge -->
+  <line x1="215" y1="102" x2="545" y2="102" stroke="#F24F26" stroke-width="2" stroke-dasharray="6,6" opacity="0.8"/>
+  <circle cx="380" cy="102" r="28" fill="#F24F26"/>
+  <text x="380" y="110" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">⇄</text>
+  <text x="380" y="152" text-anchor="middle" fill="#D1D1D1" font-size="12" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "تفهّم · توازن · مكاسب مشتركة" : "Understanding · Balance · Mutual Gain"}</text>
 
-  <!-- Person B Circle -->
-  <circle cx="605" cy="108" r="46" fill="#2c2a38" stroke="#F24F26" stroke-width="3"/>
-  <text x="605" y="106" text-anchor="middle" fill="#FFFFFF" font-size="30">${signB?.signSymbol || "✦"}</text>
-  <text x="605" y="132" text-anchor="middle" fill="#F24F26" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${signB?.signName || ""}</text>
-  <text x="605" y="172" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${nameB} · ${elB.role}</text>
+  <!-- Person B -->
+  <circle cx="605" cy="102" r="44" fill="#2c2a38" stroke="#F24F26" stroke-width="3"/>
+  <text x="605" y="100" text-anchor="middle" fill="#FFFFFF" font-size="28">${sunB?.signSymbol || "✦"}</text>
+  <text x="605" y="124" text-anchor="middle" fill="#F24F26" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${sunB?.signName || ""}</text>
+  <text x="605" y="166" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${nameB}</text>
+  <text x="605" y="185" text-anchor="middle" fill="#D1D1D1" font-size="11" font-family="Tajawal, Segoe UI, sans-serif">${subB}</text>
 </svg>`;
 }
 
-function buildElementSummary(reportA, reportB, rel, ar) {
-  const sunA = reportA.placements.find((p) => p.planetKey === "Sun");
-  const sunB = reportB.placements.find((p) => p.planetKey === "Sun");
-  const elKeyA = sunA?.elementKey || "Air";
-  const elKeyB = sunB?.elementKey || "Water";
-  const mA = ELEMENT_META[elKeyA][ar ? "ar" : "en"];
-  const mB = ELEMENT_META[elKeyB][ar ? "ar" : "en"];
-  const pairType = classifyElementPair(elKeyA, elKeyB);
-  const nameA = reportA.subject.name;
-  const nameB = reportB.subject.name;
-
-  const isExactOpposite = Math.abs(((sunA?.signIndex ?? 0) - (sunB?.signIndex ?? 0) + 12) % 12) === 6;
-
-  if (isExactOpposite) {
-    return {
-      pairType: "balancing-opposite",
-      badge: ar ? "توازن تكميلي (180°)" : "Complementary Balance (180°)",
-      headline: ar
-        ? `${nameA} (${mA.role}) و${nameB} (${mB.role}) — توازن طبيعي يكمّل كل طرف الآخر`
-        : `${nameA} (${mA.role}) & ${nameB} (${mB.role}) — Natural Complementary Balance`,
-      summary: ar
-        ? `${nameA} ينتمي إلى ${mA.role} (${mA.desc})، بينما ${nameB} ينتمي إلى ${mB.role} (${mB.desc}). هذا التقابل التكميلي يعني أن ما يتميز به أحدهما يوازن الآخر ويمنحه زاوية جديدة ومفيدة ${rel.ctxAr}.`
-        : `${nameA} brings ${mA.role} (${mA.desc}) while ${nameB} brings ${mB.role} (${mB.desc}). This natural 180° balance means each person's strengths genuinely steady and complete the other ${rel.ctxEn}.`
-    };
-  }
-  if (pairType === "air-fire") {
-    return {
-      pairType,
-      badge: ar ? "على نفس الموجة (فكر + طاقة)" : "On the Same Page (Thinkers + Energy)",
-      headline: ar
-        ? `${nameA} (${mA.role}) و${nameB} (${mB.role}) — انسجام طبيعي وحماس متبادل`
-        : `${nameA} (${mA.role}) & ${nameB} (${mB.role}) — Naturally On the Same Page`,
-      summary: ar
-        ? `العنصر الهوائي (${ELEMENT_META.Air.ar.role}) والناري (${ELEMENT_META.Fire.ar.role}) على نفس الصفحة بطبيعتهما؛ الأفكار الذكية تشعل الحماس والطاقة تحول الأفكار إلى واقع حيوي ${rel.ctxAr}. هذا التناغم يجعل التواصل سهلاً ومريحاً دون تكلف.`
-        : `Air (${ELEMENT_META.Air.en.role}) and Fire (${ELEMENT_META.Fire.en.role}) naturally click on the same wavelength: fresh ideas fuel energy, and bold energy brings ideas to life ${rel.ctxEn}.`
-    };
-  }
-  if (pairType === "earth-water") {
-    return {
-      pairType,
-      badge: ar ? "ارتياح طبيعي (أمان + مشاعر)" : "Naturally Comfortable (Security + Feelings)",
-      headline: ar
-        ? `${nameA} (${mA.role}) و${nameB} (${mB.role}) — دفء واستقرار متبادل`
-        : `${nameA} (${mA.role}) & ${nameB} (${mB.role}) — Warmth & Practical Security`,
-      summary: ar
-        ? `العنصر الترابي (${ELEMENT_META.Earth.ar.role}) والمائي (${ELEMENT_META.Water.ar.role}) ينسجمان بشكل طبيعي؛ الأمان والاستقرار يحتضن المشاعر بصدق، والمشاعر الدافئة تضيف حياة وعمقاً لهذا الاستقرار ${rel.ctxAr}.`
-        : `Earth (${ELEMENT_META.Earth.en.role}) and Water (${ELEMENT_META.Water.en.role}) feel naturally at home together: steady security protects heartfelt feelings, and genuine warmth enriches stability ${rel.ctxEn}.`
-    };
-  }
-  if (pairType === "same") {
-    return {
-      pairType,
-      badge: ar ? `نفس الطبيعة (${mA.role})` : `Shared Element (${mA.role})`,
-      headline: ar
-        ? `${nameA} و${nameB} كلاهما من ${mA.role} — تفاهم سريع ولغة واحدة`
-        : `${nameA} & ${nameB} Are Both ${mA.role} — Instant Shared Language`,
-      summary: ar
-        ? `كلاهما يتشارك نفس البوصلة الأساسية (${mA.desc})، مما يجعل التفاهم سريعاً وسلساً ${rel.ctxAr}. يكفي فقط منح كل طرف مساحته الخاصة للتعبير بحرية.`
-        : `Both share the same core language (${mA.desc}), making mutual understanding natural ${rel.ctxEn}. Simply leave room for each person's individual expression.`
-    };
-  }
-  return {
-    pairType: "different-worlds",
-    badge: ar ? `عالمَان مختلفان يكملان بعضهما (${mA.role} + ${mB.role})` : `Two Distinct Worlds (${mA.role} + ${mB.role})`,
-    headline: ar
-      ? `${nameA} (${mA.role}) و${nameB} (${mB.role}) — اهتمامات مختلفة لكن علاقة رائعة بالتفهم`
-      : `${nameA} (${mA.role}) & ${nameB} (${mB.role}) — Different Interests, Rich Connection`,
-    summary: ar
-      ? `${nameA} ينطلق من عالم ${mA.role} (${mA.desc}) بينما ${nameB} ينطلق من عالم ${mB.role} (${mB.desc}). اختلاف العالمين لا يعني أبداً وجود خلاف أو عدم توافق — بل يعني فقط أن لكل منهما اهتماماته الخاصة، وعندما يحترم كل طرف طبيعة الآخر دون محاولة تغييره تنشأ علاقة دافئة ومثرية للغاية ${rel.ctxAr}.`
-      : `${nameA} leads with ${mA.role} (${mA.desc}) while ${nameB} leads with ${mB.role} (${mB.desc}). Different worlds never mean conflict or incompatibility — they simply mean different hobbies and rhythms. When each respects the other's nature without forcing it, the bond becomes deeply rewarding ${rel.ctxEn}.`
-  };
-}
-
-function analyzeCrossAspects(reportA, reportB, rel, ar) {
+/**
+ * Extracts exact geometric cross-chart facts (Sun+Moon cross-resonance, grouped 180° balancing clusters,
+ * Air-Fire/Earth-Water same-page aspects, and ~90° challenge/different-interest catches)
+ * to feed into Gemini so EVERY section is grounded in real math yet written in vivid, non-repetitive prose.
+ */
+function extractChartSignals(reportA, reportB) {
   const pA = reportA.placements || [];
   const pB = reportB.placements || [];
-  const nameA = reportA.subject.name;
-  const nameB = reportB.subject.name;
+  const get = (arr, k) => arr.find((p) => p.planetKey === k);
 
-  const balances = [];
-  const samePage = [];
-  const differentWorlds = [];
-  const seenPairs = new Set();
+  const sunA = get(pA, "Sun"), moonA = get(pA, "Moon");
+  const sunB = get(pB, "Sun"), moonB = get(pB, "Moon");
 
-  const priorityOrder = { Sun: 1, Moon: 2, Mercury: 3, Venus: 4, Mars: 5, Jupiter: 6, Saturn: 7, Uranus: 8, Neptune: 9, Pluto: 10 };
+  // 1) Sun + Moon 4-way Core Resonance (including Outer B <-> Inner A and Outer A <-> Inner B!)
+  const coreLinks = [];
+  const corePairs = [
+    ["A_Outer(Sun)", sunA, "B_Outer(Sun)", sunB],
+    ["A_Inner(Moon)", moonA, "B_Inner(Moon)", moonB],
+    ["A_Inner(Moon)", moonA, "B_Outer(Sun)", sunB],
+    ["A_Outer(Sun)", sunA, "B_Inner(Moon)", moonB]
+  ];
+  for (const [labelA, plA, labelB, plB] of corePairs) {
+    if (!plA || !plB) continue;
+    const diff = angleDiff(plA.longitude, plB.longitude);
+    const elRel = classifyElementPair(plA.elementKey, plB.elementKey);
+    const sameSign = plA.signIndex === plB.signIndex;
+    const oppositeSign = Math.abs((plA.signIndex - plB.signIndex + 12) % 12) === 6;
+    coreLinks.push({
+      pair: `${labelA} [${plA.signName}/${plA.elementKey}] <-> ${labelB} [${plB.signName}/${plB.elementKey}]`,
+      angle: Math.round(diff),
+      relation: sameSign
+        ? "EXACT_SAME_SIGN"
+        : oppositeSign
+          ? "COMPLEMENTARY_180_BALANCE"
+          : elRel === "air-fire" || elRel === "earth-water" || elRel === "same"
+            ? `NATURAL_FLOW(${elRel})`
+            : "DIFFERENT_WORLDS"
+    });
+  }
+
+  // 2) Group ~180° Balancing Catches (so 2+ planets balancing 1 planet become ONE merged cluster!)
+  const rawBalances = [];
+  const rawSamePage = [];
+  const rawChallenges = [];
+  const prio = { Sun: 1, Moon: 2, Mercury: 3, Venus: 4, Mars: 5, Jupiter: 6, Saturn: 7, Uranus: 8, Neptune: 9, Pluto: 10 };
 
   for (const a of pA) {
     for (const b of pB) {
-      const pairId = `${a.planetKey}-${b.planetKey}`;
-      if (seenPairs.has(pairId)) continue;
       const diff = angleDiff(a.longitude, b.longitude);
       const signDist = Math.min((a.signIndex - b.signIndex + 12) % 12, (b.signIndex - a.signIndex + 12) % 12);
-      const weight = (priorityOrder[a.planetKey] || 10) + (priorityOrder[b.planetKey] || 10);
+      const weight = (prio[a.planetKey] || 10) + (prio[b.planetKey] || 10);
 
-      // 1) Balancing (~180° opposite or exact opposite signs within 18°)
       if (Math.abs(diff - 180) <= 12 || (signDist === 6 && Math.abs(diff - 180) <= 22)) {
-        seenPairs.add(pairId);
-        const roleA = planetRoleLabel(a.planetKey, ar);
-        const roleB = planetRoleLabel(b.planetKey, ar);
-        let tip;
-        if (a.planetKey === "Mars" || b.planetKey === "Mars") {
-          const marsOwner = a.planetKey === "Mars" ? nameA : nameB;
-          const otherOwner = a.planetKey === "Mars" ? nameB : nameA;
-          const otherRole = a.planetKey === "Mars" ? roleB : roleA;
-          tip = ar
-            ? `عندما يتحرك ${marsOwner} باندفاع أو حماس قوي ${rel.ctxAr}، فإن ${otherOwner} يملك توازناً ذكياً عبر ${otherRole}. لا تقف في وجه اندفاع ${marsOwner} لتحاول تغييره، بل قدّم له رؤيتك بهدوء فسيجد فيها قيمة عالية جداً توازنه وتساعده على اتخاذ قرار أفضل.`
-            : `When ${marsOwner} moves with strong drive or urgency ${rel.ctxEn}, ${otherOwner} naturally balances that momentum through ${otherRole}. Instead of blocking or trying to change ${marsOwner}, offer your calm perspective — they will genuinely value it.`;
-        } else if (a.planetKey === "Mercury" || b.planetKey === "Mercury") {
-          const mercOwner = a.planetKey === "Mercury" ? nameA : nameB;
-          const otherOwner = a.planetKey === "Mercury" ? nameB : nameA;
-          const otherRole = a.planetKey === "Mercury" ? roleB : roleA;
-          tip = ar
-            ? `فضول ${mercOwner} وطريقة تفكيره توازن بشكل رائع جانب ${otherRole} لدى ${otherOwner}. الحوار الهادئ وتبادل الآراء ${rel.ctxAr} يمنح الطرفين وضوحاً وراحة أكبر.`
-            : `${mercOwner}'s curiosity and insights directly balance ${otherOwner}'s ${otherRole}. Sharing open thoughts ${rel.ctxEn} gives both of you fresh clarity.`;
-        } else {
-          tip = ar
-            ? `يمتلك ${nameA} قوة واضحة في جانب ${roleA} توازن بشكل تكميلي جانب ${roleB} لدى ${nameB}. الاستفادة من زاوية كل طرف ${rel.ctxAr} تجعل قراراتكما أكثر اتزاناً ونجاحاً.`
-            : `${nameA}'s strength in ${roleA} naturally balances ${nameB}'s ${roleB}. Leaning on each other's perspective ${rel.ctxEn} creates steadier, wiser outcomes.`;
-        }
-        balances.push({
-          weight,
-          angle: Math.round(diff),
-          planetA: a.planetKey,
-          planetB: b.planetKey,
-          title: ar
-            ? `توازن تكميلي: ${roleA} (${nameA}) ⇄ ${roleB} (${nameB})`
-            : `Complementary Balance: ${nameA}'s ${roleA} ⇄ ${nameB}'s ${roleB}`,
-          advice: tip
-        });
-      }
-      // 2) Different Worlds (~90° Square — NOT conflict, just different interests!)
-      else if (Math.abs(diff - 90) <= 8 && weight <= 11) {
-        seenPairs.add(pairId);
-        const roleA = planetRoleLabel(a.planetKey, ar);
-        const roleB = planetRoleLabel(b.planetKey, ar);
-        const isMars = a.planetKey === "Mars" || b.planetKey === "Mars";
-        const marsNoteAr = isMars
-          ? ` (خصوصاً عند الحماس أو التوتر: اترك له مساحته ولا تحاول الوقوف في طريقه أو تغييره لحظتها، فهذا أمر طبيعي تماماً).`
-          : ` (هذا أمر طبيعي جداً وليس شخصياً على الإطلاق).`;
-        const marsNoteEn = isMars
-          ? ` (Especially when their drive kicks in: avoid blocking or trying to change them in the moment — giving space keeps everything calm).`
-          : ` (This is completely normal and never personal).`;
-
-        differentWorlds.push({
-          weight,
-          angle: Math.round(diff),
-          planetA: a.planetKey,
-          planetB: b.planetKey,
-          title: ar
-            ? `اختلاف اهتمامات طبيعي: ${roleA} (${nameA}) و${roleB} (${nameB})`
-            : `Different Interests (Normal): ${nameA}'s ${roleA} & ${nameB}'s ${roleB}`,
-          advice: ar
-            ? `في هذا الجانب تحديداً، قد لا يشارك الطرف الآخر نفس الاهتمام أو الحماس بنفس الطريقة ${rel.ctxAr} — مثل شخص يحب رياضة معينة والآخر يفضل هواية مختلفة. لا تغضب إن لم يتفاعل بحماس هنا، وتقبّل هذا الاختلاف بهدوء لتقليل أي سوء فهم${marsNoteAr}`
-            : `In this specific area, the other person simply isn't wired for the exact same interest ${rel.ctxEn} — like one person loving football and the other loving art. Don't take it personally if they seem uninterested here; relaxing your expectation immediately removes tension${marsNoteEn}`
-        });
-      }
-      // 3) Same Page (Air-Fire, Earth-Water, or Same Element on core planets within 10° of 0/60/120)
-      else if (weight <= 10 && (diff <= 10 || Math.abs(diff - 60) <= 8 || Math.abs(diff - 120) <= 8)) {
-        const pairEl = classifyElementPair(a.elementKey, b.elementKey);
-        if (pairEl === "air-fire" || pairEl === "earth-water" || pairEl === "same") {
-          seenPairs.add(pairId);
-          const roleA = planetRoleLabel(a.planetKey, ar);
-          const roleB = planetRoleLabel(b.planetKey, ar);
-          const eA = ELEMENT_META[a.elementKey][ar ? "ar" : "en"].role;
-          const eB = ELEMENT_META[b.elementKey][ar ? "ar" : "en"].role;
-          samePage.push({
-            weight,
-            angle: Math.round(diff),
-            planetA: a.planetKey,
-            planetB: b.planetKey,
-            title: ar
-              ? `على نفس الصفحة: ${roleA} (${nameA}) مع ${roleB} (${nameB})`
-              : `On the Same Page: ${nameA}'s ${roleA} & ${nameB}'s ${roleB}`,
-            advice: ar
-              ? `هنا يلتقي طابع (${eA}) مع (${eB}) بسلاسة مريحة جداً ${rel.ctxAr}، فيسهل التفاهم والانسجام وتبادل الدعم دون مجهود كبير.`
-              : `Here ${eA} meets ${eB} effortlessly ${rel.ctxEn}, making warmth, agreement, and shared enjoyment come naturally.`
-          });
+        rawBalances.push({ a, b, angle: Math.round(diff), weight });
+      } else if (Math.abs(diff - 90) <= 9 && weight <= 12) {
+        rawChallenges.push({ a, b, angle: Math.round(diff), weight });
+      } else if (weight <= 10 && (diff <= 10 || Math.abs(diff - 60) <= 8 || Math.abs(diff - 120) <= 8)) {
+        const elRel = classifyElementPair(a.elementKey, b.elementKey);
+        if (elRel !== "different-worlds") {
+          rawSamePage.push({ a, b, angle: Math.round(diff), elRel, weight });
         }
       }
     }
   }
 
-  balances.sort((x, y) => x.weight - y.weight);
-  samePage.sort((x, y) => x.weight - y.weight);
-  differentWorlds.sort((x, y) => x.weight - y.weight);
+  // Merge balances that share the same target planet (e.g. A's Sun+Mercury both balancing B's Moon -> 1 cluster)
+  const groupedBalances = [];
+  const usedB = new Map();
+  const usedA = new Map();
+  rawBalances.sort((x, y) => x.weight - y.weight);
+  for (const item of rawBalances) {
+    if (usedB.has(item.b.planetKey)) {
+      const idx = usedB.get(item.b.planetKey);
+      groupedBalances[idx].aPlanets.push(`${item.a.planetKey}(${item.a.signName})`);
+    } else if (usedA.has(item.a.planetKey)) {
+      const idx = usedA.get(item.a.planetKey);
+      groupedBalances[idx].bPlanets.push(`${item.b.planetKey}(${item.b.signName})`);
+    } else {
+      const idx = groupedBalances.length;
+      usedA.set(item.a.planetKey, idx);
+      usedB.set(item.b.planetKey, idx);
+      groupedBalances.push({
+        aPlanets: [`${item.a.planetKey}(${item.a.signName})`],
+        bPlanets: [`${item.b.planetKey}(${item.b.signName})`],
+        angle: item.angle
+      });
+    }
+  }
+
+  rawSamePage.sort((x, y) => x.weight - y.weight);
+  rawChallenges.sort((x, y) => x.weight - y.weight);
 
   return {
-    balancingCatches: balances.slice(0, 6),
-    samePageCatches: samePage.slice(0, 4),
-    differentWorldCatches: differentWorlds.slice(0, 4)
+    coreLinks,
+    groupedBalances: groupedBalances.slice(0, 5),
+    samePage: rawSamePage.slice(0, 4).map((x) => `${x.a.planetKey}(${x.a.signName}/${x.a.elementKey}) + ${x.b.planetKey}(${x.b.signName}/${x.b.elementKey}) [${x.elRel}]`),
+    challenges: rawChallenges.slice(0, 4).map((x) => `${x.a.planetKey}(${x.a.signName}/${x.a.elementKey}) vs ${x.b.planetKey}(${x.b.signName}/${x.b.elementKey}) [${x.angle}°]`)
   };
 }
 
-function buildCoreFiveForPerson(personReport, partnerName, rel, ar) {
-  const keys = ["Sun", "Moon", "Mercury", "Venus", "Mars"];
-  const pName = personReport.subject.name;
-  return keys.map((k) => {
-    const pl = personReport.placements.find((p) => p.planetKey === k);
-    const el = ELEMENT_META[pl?.elementKey || "Air"][ar ? "ar" : "en"];
-    const role = planetRoleLabel(k, ar);
-    let guide = "";
-    if (k === "Sun") {
-      guide = ar
-        ? `يزدهر ${pName} عندما يجد تقديراً لطبيعته (${el.role}) ${rel.ctxAr}؛ امنحه مساحة ليبرز نقاط قوته (${pl?.balanced || ""}) فسيعطيك أفضل ما عنده.`
-        : `${pName} shines brightest when appreciated for their ${el.role} nature ${rel.ctxEn}; celebrate their core strengths (${pl?.balanced || ""}) and they'll give you their best.`;
-    } else if (k === "Moon") {
-      guide = ar
-        ? `في داخله يبحث ${pName} عن الراحة والأمان عبر (${el.desc}). عندما يوفر له ${partnerName} هذا الهدوء العاطفي، يشعر بالانتماء والاطمئنان العميق.`
-        : `Deep down, ${pName} feels safe through ${el.desc}. When ${partnerName} offers that calm emotional space, trust deepens effortlessly.`;
-    } else if (k === "Mercury") {
-      guide = ar
-        ? `لتحسين التواصل مع ${pName}، شاركه الحوار الذي يحرك فضوله بأسلوب (${el.role}) واستمع لأفكاره باهتمام حقيقي — فهذا مفتاح كسب انتباهه ${rel.ctxAr}.`
-        : `To enrich conversations with ${pName}, engage their ${el.role} curiosity and listen with genuine interest — it's the fastest way to connect ${rel.ctxEn}.`;
-    } else if (k === "Venus") {
-      guide = ar
-        ? `يسعد قلب ${pName} بالأمور التي تعكس (${pl?.balanced || el.desc}). المبادرات البسيطة في هذا الاتجاه تجعل ${partnerName} أقرب وأكثر تأثيراً في قلبه.`
-        : `${pName}'s heart lights up through ${pl?.balanced || el.desc}. Simple gestures in this style quickly win their warmth and appreciation.`;
-    } else {
-      guide = ar
-        ? `عندما يتحمس ${pName} أو يندفع لحل أمر ما، تذكّر ألا تقف في وجهه أو تحاول تغييره لحظتها — بل امنحه ثقتك ومساحته، ثم ناقشه بهدوء بعد أن يهدأ.`
-        : `When ${pName}'s drive kicks into high gear, avoid blocking or trying to change them in the moment — give them breathing room and share ideas calmly afterward.`;
-    }
-    return {
-      planetKey: k,
-      area: role,
-      elementRole: el.role,
-      insight: guide
-    };
-  });
-}
-
-function buildFallbackMutualGains(reportA, reportB, rel, ar) {
-  const nameA = reportA.subject.name;
-  const nameB = reportB.subject.name;
+function buildGenderFallback(reportA, reportB, signals, rel, ar) {
+  const nA = reportA.subject.name;
+  const nB = reportB.subject.name;
+  const fA = reportA.subject.gender === "female";
+  const fB = reportB.subject.gender === "female";
   const sunA = reportA.placements.find((p) => p.planetKey === "Sun");
+  const moonA = reportA.placements.find((p) => p.planetKey === "Moon");
   const sunB = reportB.placements.find((p) => p.planetKey === "Sun");
+  const moonB = reportB.placements.find((p) => p.planetKey === "Moon");
   const elA = ELEMENT_META[sunA?.elementKey || "Air"][ar ? "ar" : "en"];
   const elB = ELEMENT_META[sunB?.elementKey || "Water"][ar ? "ar" : "en"];
+  const elMA = ELEMENT_META[moonA?.elementKey || "Air"][ar ? "ar" : "en"];
+  const elMB = ELEMENT_META[moonB?.elementKey || "Water"][ar ? "ar" : "en"];
 
-  if (ar) {
-    return [
-      {
-        area: "التعاون والمشاريع المشتركة",
-        title: `فرصة تكامل رائعة بين ${nameA} و${nameB}`,
-        detail: `${nameA} يجلب طابع (${elA.role}) و${nameB} يجلب طابع (${elB.role}). إذا اجتمعتما على هدف أو مشروع مشترك ${rel.ctxAr} ووزعتما الأدوار بحيث يتولى كل شخص ما يتقنه بطبيعته، ستحققان نتائج أقوى بكثير من العمل الفردي.`
+  if (!ar) {
+    return {
+      coreChemistry: {
+        badge: `${elA.role} / ${elMA.role} ⇄ ${elB.role} / ${elMB.role}`,
+        headline: `Outer & Inner Chemistry Between ${nA} and ${nB}`,
+        summary: `${nA} blends an outer ${elA.role} nature with an inner ${elMA.role} heart, while ${nB} blends an outer ${elB.role} presence with an inner ${elMB.role} world. Looking at both outer and inner sides reveals subtle layers where they understand each other far deeper than first impressions suggest.`
       },
-      {
-        area: "الاهتمام وتقبّل العطاء",
-        title: "اسمح للطرف الآخر أن يسعدك بطريقته",
-        detail: `أحياناً يبذل أحد الطرفين جهداً صادقاً لدعم الآخر أو الاهتمام بتفاصيله لأن ذلك يُسعده فعلاً. قبول هذا الدعم بامتنان وابتسامة يجعل المعطي أكثر سعادة ويزيد التقارب بينكما.`
-      },
-      {
-        area: "الحوار وحل المشكلات",
-        title: "تحويل اختلاف الزوايا إلى حلول أذكى",
-        detail: `بدلاً من توقّع أن يفكر الطرف الآخر بنفس طريقتك تماماً، اسأله عن رأيه الهادئ عند أي قرار مهم؛ زاويته المختلفة تكشف تفاصيل قد لا تنتبه لها وحدك.`
-      },
-      {
-        area: "التشجيع والدعم المتبادل",
-        title: "مفتاح إخراج أفضل نسخة من كل طرف",
-        detail: `تشجيع ${nameA} على التألق في نقاط قوته ومنح ${nameB} التقدير والإنصات الحقيقي يخلق بيئة مريحة تجعل كليكما أكثر نجاحاً وهدوءاً.`
-      }
-    ];
+      balanceAndFlow: [
+        {
+          title: `How ${nA} and ${nB} Naturally Balance Each Other`,
+          explanation: `${nA}'s ${elA.role} style brings fresh momentum while ${nB}'s ${elB.role} nature steadies the atmosphere ${rel.ctxEn}.`,
+          example: `When a big decision comes up ${rel.ctxEn}, let ${nA} brainstorm options first and invite ${nB} to weigh in on what feels right.`
+        },
+        {
+          title: "Bridging Outer Style & Inner Comfort",
+          explanation: `Because each person's private inner side softens the other's outward pace, quiet one-on-one time unlocks their warmest bond.`,
+          example: `Set aside 20 distraction-free minutes together each week to talk openly without rushing.`
+        },
+        {
+          title: "Turning Ideas Into Warm Action",
+          explanation: `Combining ${nA}'s strengths with ${nB}'s intuition helps both feel heard and appreciated.`,
+          example: `Before starting a weekend plan or joint task, ask each other: "What's the one part that would make this enjoyable for you?"`
+        }
+      ],
+      challengesToWatch: [
+        {
+          title: "Different Natural Interests & Pace",
+          explanation: `In certain daily topics, one person may be excited while the other simply isn't drawn to the same hobby — this is completely normal.`,
+          example: `If ${nA} gets enthusiastic about a topic ${nB} isn't into, enjoy the curiosity without expecting identical excitement — and share the activities you both love instead.`
+        },
+        {
+          title: "Handling High-Energy Moments Calmly",
+          explanation: `When either person feels strongly driven or rushed, stepping in front of them to change their mind right away creates unnecessary friction.`,
+          example: `During a tense moment ${rel.ctxEn}, pause, let the initial wave settle, and revisit the conversation calmly an hour later.`
+        }
+      ],
+      keysForA: [
+        { title: `Respect ${nA}'s Natural Rhythm`, detail: `${nA} thrives with ${elA.desc}. Give space to express ideas freely.`, example: `Ask ${nA}'s perspective before finalizing plans.` },
+        { title: `Support ${nA}'s Inner Comfort`, detail: `Privately, ${nA} recharges through ${elMA.desc}.`, example: `Offer calm reassurance after long, busy days.` },
+        { title: `Give Space During Strong Drive`, detail: `Avoid blocking ${nA} when motivated; share suggestions calmly once momentum settles.`, example: `Say "I trust your call—want to compare two quick ideas?"` }
+      ],
+      keysForB: [
+        { title: `Appreciate ${nB}'s Presence`, detail: `${nB} shines through ${elB.desc}. Genuine recognition goes a long way.`, example: `Notice and thank ${nB} specifically for small thoughtful efforts.` },
+        { title: `Honor ${nB}'s Inner World`, detail: `Deep down, ${nB} feels safest with ${elMB.desc}.`, example: `Listen fully without rushing to fix everything immediately.` },
+        { title: `Keep Communication Warm & Clear`, detail: `Gentle honesty invites ${nB} to open up and share more freely.`, example: `Share your feelings calmly using "I appreciate..." before raising any request.` }
+      ],
+      mutualGains: [
+        { area: "Shared Projects", title: "Complementing Strengths on a Joint Goal", detail: `Combining ${nA}'s ${elA.role} approach with ${nB}'s ${elB.role} perspective builds stronger outcomes together.`, example: `Split roles clearly on a joint project so each handles what feels effortless.` },
+        { area: "Caring & Receiving", title: "Letting Each Other Give Freely", detail: `Accepting each other's natural way of caring makes both people noticeably happier.`, example: `When one offers support or a kind gesture, receive it warmly instead of waving it off.` },
+        { area: "Problem-Solving", title: "Two Angles, Smarter Choices", detail: `Checking in with each other reveals blind spots neither person sees alone.`, example: `Before any major purchase or commitment, spend 10 minutes hearing each other's gut take.` },
+        { area: "Growth & Support", title: "Cheering Each Other On", detail: `Mutual encouragement helps both step into their best version ${rel.ctxEn}.`, example: `Celebrate each other's weekly wins—even small ones.` }
+      ]
+    };
   }
-  return [
-    {
-      area: "Projects & Shared Goals",
-      title: `Untapped Synergy Between ${nameA} & ${nameB}`,
-      detail: `${nameA} brings ${elA.role} while ${nameB} brings ${elB.role}. Teaming up on a shared goal ${rel.ctxEn} — letting each own what comes naturally — produces far better results than working solo.`
+
+  // Arabic gender-aware fallback helpers
+  const gA = fA
+    ? { is: "تجمع", brings: "تجلب", has: "تمتلك", feels: "تشعر", likes: "تحب", her: "ها", toHer: "لها", withHer: "معها" }
+    : { is: "يجمع", brings: "يجلب", has: "يمتلك", feels: "يشعر", likes: "يحب", her: "ه", toHer: "له", withHer: "معه" };
+  const gB = fB
+    ? { is: "تجمع", brings: "تجلب", has: "تمتلك", feels: "تشعر", likes: "تحب", her: "ها", toHer: "لها", withHer: "معها" }
+    : { is: "يجمع", brings: "يجلب", has: "يمتلك", feels: "يشعر", likes: "يحب", her: "ه", toHer: "له", withHer: "معه" };
+
+  return {
+    coreChemistry: {
+      badge: `${elA.role} / ${elMA.role} ⇄ ${elB.role} / ${elMB.role}`,
+      headline: `كيمياء الشخصية الخارجية والداخلية بين ${nA} و${nB}`,
+      summary: `${nA} ${gA.is} بين طابع خارجي من ${elA.role} وعالم داخلي من ${elMA.role}، بينما ${nB} ${gB.is} بين حضور خارجي من ${elB.role} وعالم داخلي من ${elMB.role}. قراءة الجانب الخارجي مع الداخلي معاً تكشف نقاط التقاء عميقة تجعل التواصل بينهما أكثر دفئاً وتفهماً ${rel.ctxAr}.`
     },
-    {
-      area: "Caring & Receiving",
-      title: "Let Each Other Give in Their Natural Way",
-      detail: `When one partner naturally enjoys supporting or caring for the other, gladly accepting that care and letting yourself shine actually makes the giver happier and strengthens the bond.`
-    },
-    {
-      area: "Problem-Solving & Perspective",
-      title: "Turn Different Angles Into Smarter Decisions",
-      detail: `Instead of expecting identical reactions, ask for the other person's calm perspective on big decisions — their different lens catches valuable details you might miss.`
-    },
-    {
-      area: "Coaching, Listening & Support",
-      title: "Bring Out Each Other's Best",
-      detail: `Celebrating ${nameA}'s core strengths while giving ${nameB} genuine listening and appreciation builds a warm, uplifting space where both thrive.`
-    }
-  ];
+    balanceAndFlow: [
+      {
+        title: `تكامل يجمع ${elA.role} مع ${elB.role}`,
+        explanation: `${nA} ${gA.brings} نظرة مميزة في ${elA.desc} بينما ${nB} ${gB.brings} توازناً جميلاً عبر ${elB.desc}، ما يجعل كلاً منهما يضيف للآخر ما ينقصه بهدوء ${rel.ctxAr}.`,
+        example: `عند التخطيط لأمر مهم ${rel.ctxAr}، ابدآ بسماع أفكار ${nA} أولاً ثم استمعا لإحساس ونظرة ${nB} قبل القرار النهائي.`
+      },
+      {
+        title: "التقاء العالم الداخلي بالحضور الخارجي",
+        explanation: `حتى لو بدا أسلوبهما الخارجي مختلفاً أمام الناس، فإن الأوقات الهادئة والخاصة تكشف تفاهماً أعمق وراحة مشتركة حقيقية.`,
+        example: `تخصيص جلسة هادئة أسبوعياً للحديث بعيداً عن ضغوط اليوم يقرّب بينهما بشكل ملموس.`
+      },
+      {
+        title: "تقدير أسلوب كل طرف يعزز الانسجام",
+        explanation: `عندما يشعر كل شخص أن طبيعته مقبولة بدون محاولة تغييره، تتحول العلاقة إلى مساحة مريحة ومشجعة للطرفين.`,
+        example: `قبل أي نشاط مشترك، اسألا بعضكما: "ما الجزء الذي يسعدك أكثر في هذا اليوم؟" لتحقيق توازن يرضي الاثنين.`
+      }
+    ],
+    challengesToWatch: [
+      {
+        title: "اختلاف طبيعي في بعض الاهتمامات",
+        explanation: `في بعض المواضيع اليومية قد يتحمس أحد الطرفين لأمر لا يثير نفس الاهتمام لدى الآخر؛ هذا أمر طبيعي ولا يعني أبداً فتور العلاقة.`,
+        example: `إذا تحدّث ${nA} بحماس عن هواية أو فكرة لا تستهوي ${nB}، يكفي التفاعل بلطف دون توقع نفس الحماس، ومشاركة الأنشطة التي تجمع الاثنين معاً.`
+      },
+      {
+        title: "التعامل الهادئ لحظة الحماس أو التوتر",
+        explanation: `عندما يندفع أحد الطرفين بقوة لحل مشكلة أو الدفاع عن رأي، فإن الوقوف في وجهه مباشرة يزيد التوتر دون فائدة.`,
+        example: `عند اختلاف الرأي ${rel.ctxAr}، اتركا مساحة قصيرة لهدوء الموقف ثم عودا للنقاش بنبرة هادئة تركز على الحل لا على اللوم.`
+      }
+    ],
+    keysForA: [
+      { title: `تقدير طبيعة ${nA} ومنح${gA.her} المساحة`, detail: `${nA} ${gA.feels} بالتقدير عند احترام أسلوب${gA.her} في ${elA.desc}.`, example: `استشر ${nA} في القرارات اليومية وأظهر اهتماماً حقيقياً برأي${gA.her}.` },
+      { title: `احتواء الجانب الداخلي لدى ${nA}`, detail: `في داخل${gA.her}، يرتاح ${nA} عندما يجد ${elMA.desc}.`, example: `بعد يوم متعب، وفّر ${gA.toHer} جواً هادئاً واستماعاً بدون مقاطعة.` },
+      { title: `دعم طموح ${nA} دون ضغط`, detail: `عندما يتحمس ${nA} لخطوة ما، التشجيع الهادئ يعطي نتائج أفضل بكثير من الانتقاد المباشر.`, example: `قل ${gA.toHer}: "أثق بقدرتك، ما رأيك أن ننظر لخيارين سريعين معاً؟"` }
+    ],
+    keysForB: [
+      { title: `إظهار التقدير لـ ${nB} بوضوح`, detail: `${nB} ${gB.feels} بسعادة كبيرة عندما يلمس اهتماماً حقيقياً بـ ${elB.desc}.`, example: `اشكر ${nB} بوضوح على التفاصيل البسيطة التي يبذل${gB.her} من أجلك.` },
+      { title: `مراعاة الأمان الداخلي لـ ${nB}`, detail: `في أعماق${gB.her}، يحتاج ${nB} للشعور بـ ${elMB.desc}.`, example: `استمع ${gB.toHer} باهتمام كامل قبل تقديم الحلول السريعة.` },
+      { title: `الحوار الدافئ والواضح مع ${nB}`, detail: `الصراحة اللطيفة والهادئة تفتح قلب ${nB} وتجعله أكثر ارتياحاً وقرباً.`, example: `ابدأ أي ملاحظة بكلمة تقدير ثم اطرح طلبك بلطف ووضوح.` }
+    ],
+    mutualGains: [
+      { area: "المشاريع والتعاون", title: `تعاون مثمر بين ${nA} و${nB}`, detail: `دمج أسلوب ${nA} (${elA.role}) مع أسلوب ${nB} (${elB.role}) يفتح باباً لنتائج أقوى في أي هدف مشترك.`, example: `في أي مشروع أو هدف عائلي، قسّما المهام بحيث يتولى كل شخص الجزء الأقرب لطبيعته.` },
+      { area: "الاهتمام وتقبّل العطاء", title: "تقبّل دعم الطرف الآخر بامتنان", detail: `عندما يحب أحد الطرفين الاهتمام بالآخر، فإن قبول هذا العطاء بفرح يُسعد المعطي ويقوّي الترابط بينهما.`, example: `حين يبادر أحدهما بخدمة أو هدية بسيطة، عبّر عن سعادتك بها بوضوح بدلاً من الخجل أو الرفض.` },
+      { area: "حل المشكلات", title: "زاويتان مختلفتان لقرارات أذكى", detail: `الاستماع لرؤية الطرف الآخر يكشف تفاصيل مهمة لم ينتبه لها الأول بمفرده.`, example: `قبل أي قرار مالي أو مهني كبير، خصصا 10 دقائق لسماع وجهة نظر كل طرف بهدوء.` },
+      { area: "الدعم والتوجيه", title: "التشجيع المتبادل لإخراج أفضل نسخة", detail: `تقدير نجاحات بعضكما يرفع الثقة ويجعل العلاقة مصدر طاقة إيجابية يومية.`, example: `احتفلا بالإنجازات الصغيرة خلال الأسبوع برسالة شكر أو جلسة قهوة جميلة.` }
+    ]
+  };
 }
 
-async function generateTouchingMutualGainsWithGemini({ reportA, reportB, cross, rel, ar }) {
+/**
+ * Generates ALL 5 rich, non-repetitive, gender-accurate, example-filled sections using live Gemini!
+ */
+async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, signals, rel, ar }) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return { gains: buildFallbackMutualGains(reportA, reportB, rel, ar), aiLive: false };
+  if (!apiKey) return { narrative: buildGenderFallback(reportA, reportB, signals, rel, ar), aiLive: false };
 
   const models = [
     process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
-    "gemini-flash-lite-latest"
+    "gemini-flash-lite-latest",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash"
   ].filter((v, i, a) => v && a.indexOf(v) === i);
 
-  const brief = (r) => r.placements.slice(0, 7).map((p) => `${p.planetKey}:${p.signName}(House ${p.house},${p.elementKey})`).join(", ");
+  const nA = reportA.subject.name;
+  const nB = reportB.subject.name;
+  const gA = reportA.subject.gender === "female" ? (ar ? "أنثى (تحدث عنها دائماً بصيغة المؤنث!)" : "Female (she/her)") : (ar ? "ذكر (تحدث عنه دائماً بصيغة المذكر!)" : "Male (he/him)");
+  const gB = reportB.subject.gender === "female" ? (ar ? "أنثى (تحدث عنها دائماً بصيغة المؤنث!)" : "Female (she/her)") : (ar ? "ذكر (تحدث عنه دائماً بصيغة المذكر!)" : "Male (he/him)");
+
+  const summarize = (r) => r.placements.map((p) => `${p.planetKey}:${p.signName}(${p.elementKey},H${p.house})`).join(", ");
+
   const prompt = ar
-    ? `أنت مستشار علاقات وشخصيات إيجابي ودافئ يتبع منهج HotGraphic.
-الشخص الأول: ${reportA.subject.name} (${reportA.subject.gender}) — ${brief(reportA)}
-الشخص الثاني: ${reportB.subject.name} (${reportB.subject.gender}) — ${brief(reportB)}
-نوع العلاقة: ${rel.ar}
-أبرز نقاط التوازن (180°): ${cross.balancingCatches.map((c) => c.title).join(" | ") || "تنوع غني في الطاقات"}
+    ? `أنت مستشار شخصيات وعلاقات عربي محترف وعميق يتبع منهج HotGraphic.
+اكتب تقرير توافق وفهم علاقة مخصصاً، طبيعياً 100%، غير مكرر أبداً، ومليئاً بالأمثلة الواقعية الملموسة لنوع العلاقة: "${rel.ar}".
 
-المطلوب: اكتب 5 فرص "مكسب مشترك" مؤثرة وواقعية جداً قد يفوّتها الطرفان إن لم ينتبها إليها (مثل: تعاون مالي/مشروع، تقبّل اهتمام الطرف الآخر والتألق لإسعاده، الحوار الصادق، حل المشكلات، الدعم والتوجيه، الإنصات).
-القواعد الصارمة:
-- إيجابي 100%، بدون أي أرقام توافق أو نسب مئوية، وبدون ذكر أسماء الكواكب أو الأرقام الفلكية داخل النص (تحدث بلغة إنسانية دافئة ومباشرة عن ${reportA.subject.name} و${reportB.subject.name}).
-- اجعل الأمثلة واقعية ومناسبة لـ ${rel.ar} مع روح دافئة ومؤثرة.
-أعد النتيجة بصيغة JSON فقط:
-{"gains":[{"area":"المجال","title":"عنوان دافئ ومؤثر","detail":"شرح عملي مؤثر من 2-3 جمل"}]}`
-    : `You are a warm, positive HotGraphic relationship & character advisor.
-Person A: ${reportA.subject.name} (${reportA.subject.gender}) — ${brief(reportA)}
-Person B: ${reportB.subject.name} (${reportB.subject.gender}) — ${brief(reportB)}
-Relationship Type: ${rel.en}
-Key 180° Balancing Catches: ${cross.balancingCatches.map((c) => c.title).join(" | ") || "Rich complementary mix"}
+بيانات الطرفين (التزم بصيغة المذكر والمؤنث بدقة صارمة 100% في كل جملة!):
+- الشخص الأول: الاسم "${nA}" | الجنس: ${gA} | الخريطة: ${summarize(reportA)}
+- الشخص الثاني: الاسم "${nB}" | الجنس: ${gB} | الخريطة: ${summarize(reportB)}
 
-Write 5 deeply touching, realistic "Mutual Gain & Untapped Opportunity" insights they could otherwise miss (covering areas like: projects/income synergy, gladly accepting the other's care so both feel happier, honest communication, problem-solving, coaching/supporting/listening).
-Strict rules:
-- 100% positive, ZERO scores/percentages, ZERO planet/house jargon in the text (speak warmly and humanly about ${reportA.subject.name} and ${reportB.subject.name}).
-- Tailor examples realistically to ${rel.en}.
+إشارات فلكية حقيقية محسوبة (استخدمها في التحليل لكن لا تذكر أسماء الكواكب أو الأرقام أو الدرجات في النص النهائي — اكتب بلغة إنسانية دافئة وواضحة!):
+- روابط الشخصية الرئيسية (الشمس=الشخصية الخارجية، القمر=الشخصية الداخلية): ${JSON.stringify(signals.coreLinks)}
+- مجموعات التوازن التكميلي (180° — مدمجة بالفعل حتى لا تتكرر): ${JSON.stringify(signals.groupedBalances)}
+- نقاط الانسجام السهل (الهوائي مع الناري، الترابي مع المائي، أو نفس العنصر): ${JSON.stringify(signals.samePage)}
+- نقاط التحدي أو اختلاف الاهتمامات (90°): ${JSON.stringify(signals.challenges)}
+
+قواعد المنهج الصارمة:
+1. العناصر: الهوائي = أهل الفكر والحوار، الناري = أهل الطاقة والحماس، الترابي = أهل الأمان والاستقرار، المائي = أهل المشاعر والعمق. (الهوائي والناري على نفس الصفحة؛ الترابي والمائي ينسجمان بطبيعتهما).
+2. لا تذكر أي نسب مئوية أو أرقام توافق، ولا تكتب عبارة "هذا التقرير إيجابي 100%"، ولا تنصح بالانفصال أبداً.
+3. القسم الأول (coreChemistry): حلّل الشخصية الرئيسية المبنية على **الشمس (الخارجية) + القمر (الداخلية)** معاً! وإذا كان هناك تشابه أو تكامل بين خارجي أحد الطرفين وداخلي الطرف الآخر (مثل شمس الثاني مع قمر الأول أو العكس) اذكره بوضوح في البداية!
+4. القسم الثاني (balanceAndFlow): ادمج نقاط التوازن التكميلي + الانسجام السهل في 4 إلى 6 نقاط غنية ومتنوعة تماماً بدون أي تكرار في الأسلوب — اكتب الشرح الإنساني والعملي أولاً ثم اختر لكل نقطة عنواناً مميزاً وفريداً، وأرفق **مثالاً واقعياً** (${rel.ctxAr}) في كل نقطة!
+5. القسم الثالث (challengesToWatch): 3 إلى 4 نقاط بعنوان "نقاط تستحق الانتباه والتحديات البسيطة" (قد تكون تحدياً بسيطاً أو مجرد اختلاف اهتمامات طبيعي مثل شخص يحب نشاطاً والآخر لا يهتم به). اشرح السبب بهدوء ولماذا هو طبيعي، وأعطِ **مثالاً واقعياً لموقف محدد + كيف يتعاملان معه** (${rel.ctxAr}). إذا كان هناك اندفاع قوي (مريخ) نبّه الطرف الآخر ألا يقف في وجهه أو يحاول تغييره لحظتها.
+6. القسم الرابع (keysForA و keysForB): **3 نقاط طبيعية وملخصة فقط** لكسب قلب والتعامل مع ${nA}، و**3 نقاط طبيعية وملخصة فقط** لـ ${nB} (تجمع خلاصة شخصيتهما وتواصلهما وعاطفتهما بدون تكرار قوالب) مع **مثال واقعي** لكل نقطة!
+7. القسم الخامس (mutualGains): 5 فرص "مكسب مشترك" مؤثرة وملهمة (مشاريع/دخل، تقبّل العطاء والاهتمام، حل المشكلات، الدعم والتوجيه، الحوار والإنصات) ومع **مثال واقعي جذاب** داخل كل فرصة!
+
+أعد النتيجة بصيغة JSON صالحة تماماً فقط:
+{
+  "coreChemistry": { "badge": "وسم مختصر للعناصر", "headline": "عنوان جذاب", "summary": "فقرة غنية من 3-4 جمل تشرح الشمس+القمر والربط بين الخارجي والداخلي للطرفين" },
+  "balanceAndFlow": [ { "title": "عنوان فريد مشتق من الشرح", "explanation": "شرح إنساني عملي بدون تكرار", "example": "مثال واقعي ملموس ${rel.ctxAr}" } ],
+  "challengesToWatch": [ { "title": "عنوان واضح ومطمئن", "explanation": "شرح السبب ولماذا هو طبيعي وكيف يقلل التوتر", "example": "موقف واقعي محدد + طريقة التعامل الذكية معه" } ],
+  "keysForA": [ { "title": "عنوان طبيعي", "detail": "نصيحة عملية تراعي جنس ${nA}", "example": "مثال واقعي مختصر" } ],
+  "keysForB": [ { "title": "عنوان طبيعي", "detail": "نصيحة عملية تراعي جنس ${nB}", "example": "مثال واقعي مختصر" } ],
+  "mutualGains": [ { "area": "المجال", "title": "عنوان مؤثر", "detail": "شرح مؤثر وعملي", "example": "مثال واقعي ملموس يوضح كيف يطبقان الفرصة" } ]
+}`
+    : `You are a warm, perceptive HotGraphic character & relationship advisor.
+Write a deeply tailored, natural, zero-repetition Relationship Guide for "${rel.en}" filled with concrete real-life examples.
+
+People (strictly respect each person's exact gender pronouns in every sentence!):
+- Person A: "${nA}" | Gender: ${gA} | Chart: ${summarize(reportA)}
+- Person B: "${nB}" | Gender: ${gB} | Chart: ${summarize(reportB)}
+
+Computed chart signals (use to ground your writing, but keep planet/degree jargon OUT of the human-facing text!):
+- Core Sun (Outer) + Moon (Inner) links: ${JSON.stringify(signals.coreLinks)}
+- Grouped 180° Complementary Balances: ${JSON.stringify(signals.groupedBalances)}
+- Natural Flow (Air<->Fire / Earth<->Water / Same Element): ${JSON.stringify(signals.samePage)}
+- Challenges / Different Interests (~90°): ${JSON.stringify(signals.challenges)}
+
+Rules:
+1. Elements: Air = Thinkers, Fire = Energy, Earth = Security, Water = Feelings. (Air+Fire click naturally; Earth+Water feel comfortable naturally).
+2. Zero compatibility scores/percentages, do NOT say "this report is 100% positive", never advise breaking up.
+3. coreChemistry: Analyze BOTH Sun (Outer) + Moon (Inner) together! Explicitly highlight any cross-core resonance (e.g., Person B's Outer side matching Person A's Inner heart, or vice versa).
+4. balanceAndFlow: Merge balancing + natural flow into 4-6 distinct, non-repetitive insights (write the explanation first, then a unique title for each) + a concrete real-life example (${rel.ctxEn}) for each.
+5. challengesToWatch: 3-4 gentle, realistic points (either a mild challenge or natural difference in interests) — each with a real-life situation example + exact "how to handle it".
+6. keysForA & keysForB: Exactly 3 natural, non-repetitive practical keys for ${nA} and 3 for ${nB}, each with a short real-life example.
+7. mutualGains: 5 heartfelt, inspiring mutual-gain opportunities (projects/income, receiving care, communication, problem-solving, coaching/supporting) — EACH with a concrete real-life example!
+
 Return ONLY valid JSON:
-{"gains":[{"area":"Category","title":"Heartfelt Title","detail":"2-3 practical, touching sentences"}]}`;
+{
+  "coreChemistry": { "badge": "Short element badge", "headline": "Engaging headline", "summary": "3-4 rich sentences covering Sun+Moon and outer/inner links" },
+  "balanceAndFlow": [ { "title": "Unique title", "explanation": "Fresh human explanation", "example": "Concrete real-life example" } ],
+  "challengesToWatch": [ { "title": "Clear gentle title", "explanation": "Why it happens naturally and how to handle it", "example": "Specific situation + smart response" } ],
+  "keysForA": [ { "title": "Natural title", "detail": "Practical advice", "example": "Short real-life example" } ],
+  "keysForB": [ { "title": "Natural title", "detail": "Practical advice", "example": "Short real-life example" } ],
+  "mutualGains": [ { "area": "Category", "title": "Touching title", "detail": "Practical heartfelt detail", "example": "Vivid real-life example" } ]
+}`;
 
   for (const model of models) {
     const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 16000);
+    const timer = setTimeout(() => ac.abort(), 32000);
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -446,7 +428,7 @@ Return ONLY valid JSON:
           signal: ac.signal,
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
+            generationConfig: { responseMimeType: "application/json", temperature: 0.72 }
           })
         }
       );
@@ -455,16 +437,16 @@ Return ONLY valid JSON:
       const parts = data.candidates?.[0]?.content?.parts || [];
       const txt = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
       const parsed = JSON.parse(txt.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
-      if (Array.isArray(parsed.gains) && parsed.gains.length >= 3) {
-        return { gains: parsed.gains.slice(0, 6), aiLive: true };
+      if (parsed.coreChemistry?.summary && Array.isArray(parsed.balanceAndFlow) && Array.isArray(parsed.mutualGains)) {
+        return { narrative: parsed, aiLive: true };
       }
     } catch {
-      // try next model
+      // try next fast model
     } finally {
-      clearTimeout(t);
+      clearTimeout(timer);
     }
   }
-  return { gains: buildFallbackMutualGains(reportA, reportB, rel, ar), aiLive: false };
+  return { narrative: buildGenderFallback(reportA, reportB, signals, rel, ar), aiLive: false };
 }
 
 export async function generateCompatibilityReport(input = {}) {
@@ -522,24 +504,23 @@ export async function generateCompatibilityReport(input = {}) {
     buildPersonSnapshot(pB)
   ]);
 
-  const elementChemistry = buildElementSummary(reportA, reportB, rel, ar);
-  const cross = analyzeCrossAspects(reportA, reportB, rel, ar);
-  const coreA = buildCoreFiveForPerson(reportA, reportB.subject.name, rel, ar);
-  const coreB = buildCoreFiveForPerson(reportB, reportA.subject.name, rel, ar);
-  const { gains: mutualGains, aiLive } = await generateTouchingMutualGainsWithGemini({ reportA, reportB, cross, rel, ar });
+  const signals = extractChartSignals(reportA, reportB);
+  const { narrative, aiLive } = await generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, signals, rel, ar });
   const headerSvg = buildDualEmblemSvg(reportA, reportB, ar ? rel.ar : rel.en, ar);
 
   const sunA = reportA.placements.find((p) => p.planetKey === "Sun");
+  const moonA = reportA.placements.find((p) => p.planetKey === "Moon");
   const sunB = reportB.placements.find((p) => p.planetKey === "Sun");
+  const moonB = reportB.placements.find((p) => p.planetKey === "Moon");
 
   return {
     type: "compatibility",
+    version: 2,
     language: ar ? "ar" : "en",
     relationshipType: relKey,
     relationshipLabel: ar ? rel.ar : rel.en,
     aiLive,
     generatedAt: new Date().toISOString(),
-    // Compatible summary fields so saved_reports displays cleanly alongside Asset #1 reports
     subject: {
       name: `${reportA.subject.name} ⇄ ${reportB.subject.name}`,
       birthDate: `${reportA.subject.birthDate} / ${reportB.subject.birthDate}`,
@@ -552,6 +533,7 @@ export async function generateCompatibilityReport(input = {}) {
       birthDate: reportA.subject.birthDate,
       birthCity: reportA.subject.birthCity,
       sunSign: sunA?.signName || "",
+      moonSign: moonA?.signName || "",
       sunSymbol: sunA?.signSymbol || "",
       element: ELEMENT_META[sunA?.elementKey || "Air"][ar ? "ar" : "en"]
     },
@@ -561,34 +543,33 @@ export async function generateCompatibilityReport(input = {}) {
       birthDate: reportB.subject.birthDate,
       birthCity: reportB.subject.birthCity,
       sunSign: sunB?.signName || "",
+      moonSign: moonB?.signName || "",
       sunSymbol: sunB?.signSymbol || "",
       element: ELEMENT_META[sunB?.elementKey || "Water"][ar ? "ar" : "en"]
     },
     headerSvg,
     disclaimer: ar
-      ? "ملاحظة هامة: هذا الدليل إيجابي 100% يهدف لتعميق الفهم والانسجام دون أحكام أو نسب توافق — فكل علاقة تنجح بالتفهم المتبادل. جميع الأمثلة الواقعية المذكورة هي للتوضيح والإلهام وليست قواعد صارمة."
-      : "Important Note: This 100% positive guide focuses on deeper understanding and mutual appreciation — zero scores, because any two people can build a thriving bond. Real-life examples are for illustration and inspiration, not strict rules.",
-    elementChemistry,
-    balancingCatches: cross.balancingCatches,
-    samePageCatches: cross.samePageCatches,
-    differentWorldCatches: cross.differentWorldCatches,
-    corePersonA: coreA,
-    corePersonB: coreB,
-    mutualGains,
+      ? "ملاحظة: يهدف هذا الدليل لتعميق الفهم المتبادل وتقريب وجهات النظر بدون نسب توافق جامدة، وجميع الأمثلة الواقعية المذكورة هي للتوضيح والإلهام وليست قواعد صارمة."
+      : "Note: This guide focuses on deeper mutual understanding without rigid percentage scores; all real-life examples are for illustration and inspiration rather than strict rules.",
+    coreChemistry: narrative.coreChemistry,
+    balanceAndFlow: Array.isArray(narrative.balanceAndFlow) ? narrative.balanceAndFlow : [],
+    challengesToWatch: Array.isArray(narrative.challengesToWatch) ? narrative.challengesToWatch : [],
+    keysForA: Array.isArray(narrative.keysForA) ? narrative.keysForA.slice(0, 3) : [],
+    keysForB: Array.isArray(narrative.keysForB) ? narrative.keysForB.slice(0, 3) : [],
+    mutualGains: Array.isArray(narrative.mutualGains) ? narrative.mutualGains.slice(0, 6) : [],
     suggestedQuestions: ar
       ? [
-          `كيف يتحاور ${reportA.subject.name} مع ${reportB.subject.name} عند اختلاف الرأي بهدوء؟`,
-          `ما أفضل طريقة ليسعد ${reportA.subject.name} قلب ${reportB.subject.name}؟`,
+          `كيف يتحاور ${reportA.subject.name} و${reportB.subject.name} عند اختلاف الرأي بهدوء؟`,
+          `ما أفضل طريقة لتقريب القلوب بين ${reportA.subject.name} و${reportB.subject.name}؟`,
           `ما المشروع أو الهدف المشترك الأنسب لهما معاً؟`,
-          `كيف يتجنبان سوء الفهم عندما تختلف اهتماماتهما؟`
+          `كيف يتعاملان بذكاء عندما تختلف اهتماماتهما اليومية؟`
         ]
       : [
           `How can ${reportA.subject.name} and ${reportB.subject.name} handle disagreements calmly?`,
-          `What's the warmest way for ${reportA.subject.name} to win ${reportB.subject.name}'s appreciation?`,
+          `What brings out the warmest appreciation between ${reportA.subject.name} and ${reportB.subject.name}?`,
           `What shared goal or project fits them best together?`,
-          `How can they stay relaxed when their hobbies or interests differ?`
+          `How can they stay relaxed when their daily interests differ?`
         ],
-    // Compact chart snapshot for the live AI Relationship Advisor
     _charts: {
       a: reportA.placements.slice(0, 10).map((p) => ({ planet: p.planetKey, sign: p.signName, house: p.house, element: p.elementKey })),
       b: reportB.placements.slice(0, 10).map((p) => ({ planet: p.planetKey, sign: p.signName, house: p.house, element: p.elementKey }))
@@ -596,10 +577,6 @@ export async function generateCompatibilityReport(input = {}) {
   };
 }
 
-/**
- * Inspiring Built-In Real-Life Example (Air Thinker / Gemini + Water Feelings / Pisces)
- * Lets guests preview the warm, non-judgmental HotGraphic style before signing in.
- */
 export function getInspiringExampleReport(lang = "ar") {
   const ar = lang !== "en";
   return generateCompatibilityReport({

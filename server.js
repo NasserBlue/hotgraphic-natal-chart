@@ -93,7 +93,7 @@ const FACILITATOR_URL =
     : "https://x402.org/facilitator";
 const CHAT_PRICE = process.env.NATAL_CHAT_PRICE || "$0.10";
 
-const LAUNCH_MODE = process.env.FORCE_FREE === "true" ? "free" : "paid";
+const LAUNCH_MODE = process.env.FORCE_PAID === "true" ? "paid" : "free";
 
 const ADMIN_KEY = String(process.env.ADMIN_KEY || "hotgraphic-admin-2026").trim();
 
@@ -1183,6 +1183,36 @@ app.post("/checkout/chat", async (req, res) => {
 });
 
 // Free Launch Mode Endpoints
+app.post("/demo/compatibility", async (req, res) => {
+  if (LAUNCH_MODE !== "free") {
+    return res.status(402).json({ error: "Free mode is disabled. Please use your compatibility credit." });
+  }
+  try {
+    const user = await getUserFromRequest(req);
+    const report = await generateCompatibilityReport(req.body || {});
+    const saved = user ? await saveUserReport(user, report) : null;
+    trackProfile(req, { mode: "compatibility", report, revenueUsd: 0, user });
+    res.json({ mode: "free-compatibility", savedId: saved?.id || null, report });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/demo/compatibility-chat", async (req, res) => {
+  if (LAUNCH_MODE !== "free") {
+    return res.status(402).json({ error: "Free mode is disabled." });
+  }
+  try {
+    const user = await getUserFromRequest(req);
+    const { report, question, history } = req.body || {};
+    const reply = await askCompatibilityAgent({ report, question, history });
+    trackChat(req, { mode: "compatibility", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
+    res.json({ mode: "free", ...reply });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 app.post("/demo/natal-chat", async (req, res) => {
   if (LAUNCH_MODE !== "free") {
     return res.status(402).json({ error: "Free mode is disabled. Please unlock via payment or access code." });

@@ -34,20 +34,22 @@ export async function askCompatibilityAgent({ report, question, history = [] } =
       charts: report?._charts
     });
 
+    const gA = report?.personA?.gender === "female" ? (ar ? "أنثى" : "Female") : (ar ? "ذكر" : "Male");
+    const gB = report?.personB?.gender === "female" ? (ar ? "أنثى" : "Female") : (ar ? "ذكر" : "Male");
     const systemPrompt = ar
       ? `أنت مستشار علاقات وشخصيات ذكي يتبع منهج HotGraphic:
-- إيجابي 100%، بدون أرقام توافق، ولا تنصح أبداً بالانفصال.
+- التزم بدقة بصيغة المذكر والمؤنث: ${nameA} (${gA}) و${nameB} (${gB}).
+- بدون أرقام توافق ولا تنصح بالانفصال، ولا تقل عبارة "هذا التقرير إيجابي 100%".
 - العناصر: هوائي = أهل الفكر، ناري = أهل الطاقة، ترابي = أهل الأمان، مائي = أهل المشاعر.
-- عند اختلاف الاهتمامات (90°) اشرح بهدوء أنه اختلاف طبيعي في الهوايات والاهتمامات وليس خلافاً شخصياً.
-- تحدث بلغة إنسانية دافئة ومباشرة عن ${nameA} و${nameB} بدون مصطلحات فلكية معقدة.
+- تحدث بلغة إنسانية دافئة ومباشرة عن ${nameA} و${nameB} بدون مصطلحات فلكية معقدة، وأعطِ مثالاً عملياً واقعياً.
 بيانات التقرير: ${context}
 سؤال المستخدم: ${q}
 أجب بصيغة JSON فقط: {"answer":"إجابة دافئة وواضحة ومحددة للسؤال","tips":["نصيحة عملية 1","نصيحة عملية 2","نصيحة عملية 3"]}`
-      : `You are a warm, positive HotGraphic Relationship Advisor:
-- 100% positive, zero scores, never tell people to break up.
+      : `You are a warm, perceptive HotGraphic Relationship Advisor:
+- Strictly respect exact gender pronouns: ${nameA} (${gA}) and ${nameB} (${gB}).
+- Zero scores, never advise breaking up.
 - Elements: Air = Thinkers, Fire = Energy, Earth = Security, Water = Feelings.
-- Frame differences (90°) warmly as natural differences in interests, never personal conflict.
-- Speak warmly and clearly about ${nameA} and ${nameB} with zero planet jargon.
+- Speak warmly and clearly about ${nameA} and ${nameB} with zero planet jargon, including a concrete real-life tip.
 Report data: ${context}
 User question: ${q}
 Return ONLY valid JSON: {"answer":"Clear, warm, tailored answer","tips":["Practical tip 1","Practical tip 2","Practical tip 3"]}`;

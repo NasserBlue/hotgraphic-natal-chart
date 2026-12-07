@@ -388,7 +388,10 @@
         </div>
         <div class="match-box-grid">
           <div class="person-subbox">
-            <h4 id="lbl-pa">الشخص الأول / Person A</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <h4 id="lbl-pa" style="margin:0;">الشخص الأول / Person A</h4>
+              <select id="pick-saved-a" onchange="fillPersonFromSaved('a', this.value)" style="display:none;width:auto;padding:5px 8px;font-size:0.78rem;background:#2c2a38;color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:6px;"></select>
+            </div>
             <div class="form-grid">
               <div class="field"><label>الاسم / Name *</label><input id="pa_name" placeholder="مثال: طارق" autocomplete="off" /></div>
               <div class="field"><label>الجنس / Gender</label><select id="pa_gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select></div>
@@ -397,7 +400,10 @@
             </div>
           </div>
           <div class="person-subbox">
-            <h4 id="lbl-pb">الشخص الثاني / Person B</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <h4 id="lbl-pb" style="margin:0;">الشخص الثاني / Person B</h4>
+              <select id="pick-saved-b" onchange="fillPersonFromSaved('b', this.value)" style="display:none;width:auto;padding:5px 8px;font-size:0.78rem;background:#2c2a38;color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:6px;"></select>
+            </div>
             <div class="form-grid">
               <div class="field"><label>الاسم / Name *</label><input id="pb_name" placeholder="مثال: سارة" autocomplete="off" /></div>
               <div class="field"><label>الجنس / Gender</label><select id="pb_gender"><option value="female">أنثى / Female</option><option value="male">ذكر / Male</option></select></div>
@@ -475,6 +481,7 @@
     let authUser = null;
     let userCredits = 0;
     let userMatchCredits = 0;
+    let savedReportsCache = [];
     let appMode = 'single';
     let cardPaymentsEnabled = false;
     let paypalEnabled = false;
@@ -544,6 +551,8 @@
         const res = await fetch('/api/reports', { headers: authHeaders() });
         if (!res.ok) return;
         const data = await res.json();
+        savedReportsCache = data.reports || [];
+        populateSavedPersonPickers();
         const panel = document.getElementById('saved-panel');
         const ar = document.getElementById('language').value === 'ar';
         panel.setAttribute('dir', ar ? 'rtl' : 'ltr');
@@ -565,6 +574,54 @@
         `;
       } catch {}
     }
+
+    function populateSavedPersonPickers() {
+      const ar = document.getElementById('language').value === 'ar';
+      const singles = (savedReportsCache || []).filter(r => r.person_name && !String(r.person_name).includes('⇄') && r.birth_date && !String(r.birth_date).includes('/'));
+      for (const id of ['pick-saved-a', 'pick-saved-b']) {
+        const sel = document.getElementById(id);
+        if (!sel) continue;
+        if (!singles.length) { sel.style.display = 'none'; continue; }
+        sel.style.display = 'inline-block';
+        sel.innerHTML = `<option value="">${ar ? 'اختر من تقاريرك المحفوظة...' : 'Pick from saved reports...'}</option>` +
+          singles.map(r => `<option value="${r.id}">${r.person_name} (${r.sun_sign || ''} · ${r.birth_date})</option>`).join('');
+      }
+    }
+
+    window.fillPersonFromSaved = function(slot, reportId) {
+      if (!reportId) return;
+      const r = (savedReportsCache || []).find(x => String(x.id) === String(reportId));
+      if (!r) return;
+      const p = slot === 'b' ? 'pb' : 'pa';
+      document.getElementById(`${p}_name`).value = r.person_name || '';
+      document.getElementById(`${p}_gender`).value = r.gender === 'female' ? 'female' : 'male';
+      document.getElementById(`${p}_date`).value = r.birth_date || '';
+      document.getElementById(`${p}_city`).value = r.birth_city || '';
+    };
+
+    window.openFullProfileForPerson = function(personObj) {
+      if (!personObj || !personObj.name || !personObj.birthDate) return;
+      switchAppMode('single');
+      document.getElementById('full_name').value = personObj.name;
+      document.getElementById('gender').value = personObj.gender === 'female' ? 'female' : 'male';
+      document.getElementById('birth_date').value = personObj.birthDate;
+      document.getElementById('birth_city').value = personObj.birthCity || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (isDemoMode) generateReport();
+      else if (authUser && userCredits > 0) generateWithCredit();
+    };
+
+    window.compareSingleWithAnother = function(personObj) {
+      if (!personObj) return;
+      switchAppMode('match');
+      document.getElementById('pa_name').value = personObj.name || '';
+      document.getElementById('pa_gender').value = personObj.gender === 'female' ? 'female' : 'male';
+      document.getElementById('pa_date').value = personObj.birthDate || '';
+      document.getElementById('pa_city').value = personObj.city || personObj.birthCity || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const pbInput = document.getElementById('pb_name');
+      if (pbInput) pbInput.focus();
+    };
 
     async function refreshCredits() {
       try {
@@ -607,6 +664,14 @@
         btnUseCredit.style.display = 'none';
         btnStellar.style.display = 'none';
         document.getElementById('vip-row').style.display = 'none';
+
+        if (isDemoMode) {
+          meta.innerHTML = `<span class="pill price">${ar ? 'وضع التجربة المجانية مفتوح' : 'Free Testing Mode Open'}</span>`;
+          btnUseMatch.style.display = 'inline-block';
+          btnUseMatch.textContent = ar ? 'أنشئ دليل التوافق بين الشخصين الآن (مجاناً)' : 'Generate Two-Person Compatibility Guide (Free)';
+          btnBuyCard.style.display = 'none';
+          return;
+        }
 
         const totalForMatch = userMatchCredits + userCredits;
         if (authUser && totalForMatch > 0) {
@@ -872,8 +937,9 @@
       }
       errEl.style.display = 'none';
       const root = document.getElementById('report-root');
-      root.innerHTML = `<div class="report">${ar ? 'جاري قراءة الخريطتين الفلكيتين وإعداد دليل التوافق والمكاسب المشتركة...' : 'Analyzing both charts & crafting your positive Relationship Guide...'}</div>`;
-      const res = await fetch('/api/compatibility/generate-with-credit', {
+      root.innerHTML = `<div class="report">${ar ? 'جاري قراءة الشخصيتين (الشمس والقمر والكواكب العشرة) وصياغة دليل التوافق والأمثلة الواقعية...' : 'Reading both charts (Sun, Moon & all 10 planets) and crafting your custom Relationship Guide...'}</div>`;
+      const endpoint = isDemoMode ? '/demo/compatibility' : '/api/compatibility/generate-with-credit';
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify(payload)
@@ -883,9 +949,9 @@
         root.innerHTML = `<div class="report" style="color:#F24F26;">${data.error}</div>`;
         return;
       }
-      userCredits = Number(data.remainingCredits ?? userCredits);
-      userMatchCredits = Number(data.remainingMatchCredits ?? userMatchCredits);
-      creditChatToken = data.chatToken;
+      if (data.remainingCredits !== undefined) userCredits = Number(data.remainingCredits);
+      if (data.remainingMatchCredits !== undefined) userMatchCredits = Number(data.remainingMatchCredits);
+      creditChatToken = data.chatToken || null;
       paidOrderMemo = null;
       vipSessionToken = null;
       updateActionButtons();
@@ -914,65 +980,96 @@
       document.getElementById('btn-pdf').style.display = 'inline-block';
       document.getElementById('btn-md').style.display = 'none';
       const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const chem = d.coreChemistry || d.elementChemistry || {};
+      const flowList = d.balanceAndFlow || [...(d.balancingCatches || []), ...(d.samePageCatches || [])];
+      const challList = d.challengesToWatch || d.differentWorldCatches || [];
+      const keysA = d.keysForA || (d.corePersonA || []).slice(0, 3);
+      const keysB = d.keysForB || (d.corePersonB || []).slice(0, 3);
+      const pAJson = JSON.stringify(d.personA || {}).replace(/"/g, '&quot;');
+      const pBJson = JSON.stringify(d.personB || {}).replace(/"/g, '&quot;');
 
       document.getElementById('report-root').innerHTML = `
         <article class="report" dir="${ar ? 'rtl' : 'ltr'}">
-          ${isExample ? `<div style="background:#fff3ef;border:1.5px solid #F24F26;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;"><strong>${ar ? '✨ مثال واقعي ملهم (الجوزاء الهوائي + الحوت المائي):' : '✨ Inspiring Real-Life Example (Gemini Air + Pisces Water):'}</strong> ${ar ? 'شاهد كيف يكون التقرير إيجابياً وعملياً بالكامل بدون نسب توافق أو أحكام — ثم أدخل بياناتك وبيانات من تحب بالأعلى لتجربة توافقك الأول مجاناً!' : 'See how positive, practical, and non-judgmental your Relationship Guide is — then enter your own two birth dates above to claim your FREE Compatibility Guide!'}</div>` : ''}
-          <div style="margin-bottom:18px;">${d.headerSvg || ''}</div>
+          ${isExample ? `<div style="background:#fff3ef;border:1.5px solid #F24F26;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;"><strong>${ar ? '✨ مثال واقعي ملهم (الجوزاء الهوائي + الحوت المائي):' : '✨ Inspiring Real-Life Example (Gemini Air + Pisces Water):'}</strong> ${ar ? 'شاهد عمق ووضوح دليل التوافق والأمثلة العملية — ثم أدخل بياناتك بالأعلى لإنشاء دليلك الخاص!' : 'Explore how rich and practical your custom Relationship Guide is — then enter your own details above!'}</div>` : ''}
+          <div style="margin-bottom:14px;">${d.headerSvg || ''}</div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
+            <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pAJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personA?.name)}` : `Open Full Report for ${esc(d.personA?.name)}`}</button>
+            <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pBJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personB?.name)}` : `Open Full Report for ${esc(d.personB?.name)}`}</button>
+          </div>
 
           <div class="section-note" style="margin-bottom:18px;">${esc(d.disclaimer)}</div>
 
           <section class="section">
-            <div class="section-title"><span class="section-num">1</span>${ar ? 'كيمياء العناصر بينكما (الفكر · الطاقة · الأمان · المشاعر)' : 'Element Chemistry (Thinkers · Energy · Security · Feelings)'}</div>
+            <div class="section-title"><span class="section-num">1</span>${ar ? 'كيمياء الشخصية الرئيسية (الشخصية الخارجية والداخلية — الشمس والقمر)' : 'Core Character Chemistry (Outer & Inner Personality — Sun & Moon)'}</div>
             <div class="mars-box" style="margin-top:0;">
-              <div style="font-size:0.82rem;font-weight:700;color:#F24F26;margin-bottom:4px;">${esc(d.elementChemistry?.badge)}</div>
-              <h3 style="color:#393747;margin:0 0 8px;">${esc(d.elementChemistry?.headline)}</h3>
-              <p style="margin:0;color:#393747;">${esc(d.elementChemistry?.summary)}</p>
+              ${chem.badge ? `<div style="font-size:0.82rem;font-weight:700;color:#F24F26;margin-bottom:4px;">${esc(chem.badge)}</div>` : ''}
+              <h3 style="color:#393747;margin:0 0 8px;">${esc(chem.headline)}</h3>
+              <p style="margin:0;color:#393747;line-height:1.85;">${esc(chem.summary)}</p>
             </div>
           </section>
 
           <section class="section">
-            <div class="section-title"><span class="section-num">2</span>${ar ? 'نقاط التوازن التكميلي الحقيقية (180° — كيف يكمل كل طرف الآخر)' : 'True Complementary Balance (~180° — How You Steady Each Other)'}</div>
-            ${(d.balancingCatches || []).length
-              ? `<div class="summary-grid">${d.balancingCatches.map(c => `<div class="sum-card" style="border-top:3px solid #F24F26;"><h3>${esc(c.title)}</h3><p style="margin:0;font-size:0.9rem;color:#393747;">${esc(c.advice)}</p></div>`).join('')}</div>`
-              : `<div class="section-note">${ar ? 'التوازن بينكما يأتي عبر تنوع العناصر والتكامل اليومي الموضح في الفرص المشتركة أدناه.' : 'Your balance unfolds through your complementary elements and the mutual-gain synergies below.'}</div>`}
-          </section>
-
-          ${(d.samePageCatches || []).length ? `
-          <section class="section">
-            <div class="section-title"><span class="section-num">3</span>${ar ? 'نقاط الانسجام السهل (على نفس الصفحة)' : 'Naturally On the Same Page'}</div>
-            <div class="summary-grid">${d.samePageCatches.map(c => `<div class="dos-card"><h3>${esc(c.title)}</h3><p style="margin:0;font-size:0.9rem;color:#393747;">${esc(c.advice)}</p></div>`).join('')}</div>
-          </section>` : ''}
-
-          <section class="section">
-            <div class="section-title"><span class="section-num">4</span>${ar ? 'اختلافات طبيعية في الاهتمامات (ليست خلافاً!) + كيف تتعامل معها بهدوء' : 'Different Interests (Normal — Not Conflict!) & Calm Tips'}</div>
-            ${(d.differentWorldCatches || []).length
-              ? `<div class="summary-grid">${d.differentWorldCatches.map(c => `<div class="donts-card"><h3>${esc(c.title)}</h3><p style="margin:0;font-size:0.9rem;color:#393747;">${esc(c.advice)}</p></div>`).join('')}</div>`
-              : `<div class="section-note">${ar ? 'الاحتكاكات المباشرة قليلة جداً بينكما — يكفي احترام مساحة كل طرف وهواياته الخاصة دون أخذ اختلاف الاهتمامات بشكل شخصي.' : 'Direct friction is minimal here — simply respect each person’s unique hobbies and rhythm without taking differences personally.'}</div>`}
+            <div class="section-title"><span class="section-num">2</span>${ar ? 'نقاط التوازن والتناغم بينكما' : 'Balance & Natural Flow Between You'}</div>
+            <div class="summary-grid">
+              ${flowList.map(c => `
+                <div class="sum-card" style="border-top:3px solid #F24F26;">
+                  <h3>${esc(c.title)}</h3>
+                  <p style="margin:0 0 10px;font-size:0.91rem;color:#393747;line-height:1.8;">${esc(c.explanation || c.advice)}</p>
+                  ${c.example ? `<div class="merge-box" style="margin-top:6px;"><strong>${ar ? 'مثال واقعي:' : 'Real-life example:'}</strong> ${esc(c.example)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
           </section>
 
           <section class="section">
-            <div class="section-title"><span class="section-num">5</span>${ar ? `كيف تكسب قلب وتقدير كل طرف (10 مفاتيح أساسية لـ ${esc(d.personA?.name)} و${esc(d.personB?.name)})` : `10 Essential Keys to Win Each Other's Heart (${esc(d.personA?.name)} & ${esc(d.personB?.name)})`}</div>
+            <div class="section-title"><span class="section-num">3</span>${ar ? 'نقاط تستحق الانتباه والتحديات البسيطة' : 'Challenges & Points to Watch'}</div>
+            <div class="summary-grid">
+              ${challList.map(c => `
+                <div class="donts-card">
+                  <h3>${esc(c.title)}</h3>
+                  <p style="margin:0 0 10px;font-size:0.91rem;color:#393747;line-height:1.8;">${esc(c.explanation || c.advice)}</p>
+                  ${c.example ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:10px 12px;font-size:0.88rem;color:#393747;"><strong>${ar ? 'موقف واقعي وطريقة التعامل:' : 'Real-life situation & how to handle it:'}</strong> ${esc(c.example)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-title"><span class="section-num">4</span>${ar ? `خلاصة مفاتيح التعامل مع ${esc(d.personA?.name)} و${esc(d.personB?.name)}` : `3 Essential Keys for ${esc(d.personA?.name)} & ${esc(d.personB?.name)}`}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="sum-card">
-                <h3 style="color:#F24F26;">${ar ? `مفاتيح التعامل مع ${esc(d.personA?.name)}` : `Keys for Understanding ${esc(d.personA?.name)}`}</h3>
-                ${(d.corePersonA || []).map(x => `<div style="margin:10px 0;padding-bottom:8px;border-bottom:1px solid #f0f0f2;"><strong>${esc(x.area)}</strong> <span style="font-size:0.78rem;color:#737373;">(${esc(x.elementRole)})</span><div style="font-size:0.88rem;margin-top:3px;">${esc(x.insight)}</div></div>`).join('')}
+                <h3 style="color:#F24F26;">${ar ? `كيف تكسب قلب وتقدير ${esc(d.personA?.name)}` : `How to Connect Best With ${esc(d.personA?.name)}`}</h3>
+                ${keysA.map(x => `
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f0f0f2;">
+                    <strong>${esc(x.title || x.area)}</strong>
+                    <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail || x.insight)}</div>
+                    ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
+                  </div>
+                `).join('')}
               </div>
               <div class="sum-card">
-                <h3 style="color:#F24F26;">${ar ? `مفاتيح التعامل مع ${esc(d.personB?.name)}` : `Keys for Understanding ${esc(d.personB?.name)}`}</h3>
-                ${(d.corePersonB || []).map(x => `<div style="margin:10px 0;padding-bottom:8px;border-bottom:1px solid #f0f0f2;"><strong>${esc(x.area)}</strong> <span style="font-size:0.78rem;color:#737373;">(${esc(x.elementRole)})</span><div style="font-size:0.88rem;margin-top:3px;">${esc(x.insight)}</div></div>`).join('')}
+                <h3 style="color:#F24F26;">${ar ? `كيف تكسب قلب وتقدير ${esc(d.personB?.name)}` : `How to Connect Best With ${esc(d.personB?.name)}`}</h3>
+                ${keysB.map(x => `
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f0f0f2;">
+                    <strong>${esc(x.title || x.area)}</strong>
+                    <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail || x.insight)}</div>
+                    ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
+                  </div>
+                `).join('')}
               </div>
             </div>
           </section>
 
           <section class="section">
-            <div class="section-title"><span class="section-num">6</span>${ar ? '✨ فرص المكسب المشترك التي لا يجب أن تفوّتاها معاً' : '✨ Untapped Mutual-Gain Opportunities You Shouldn’t Miss Together'}</div>
+            <div class="section-title"><span class="section-num">5</span>${ar ? '✨ فرص المكسب المشترك التي لا يجب أن تفوّتاها معاً' : '✨ Untapped Mutual-Gain Opportunities You Shouldn’t Miss Together'}</div>
             <div class="summary-grid">
               ${(d.mutualGains || []).map(g => `
                 <div class="gain-card">
                   <span class="gain-tag">${esc(g.area)}</span>
                   <h4>${esc(g.title)}</h4>
-                  <p>${esc(g.detail)}</p>
+                  <p style="margin:0 0 8px;line-height:1.8;">${esc(g.detail)}</p>
+                  ${g.example ? `<div style="background:#ffffff;border:1px dashed #F24F26;border-radius:8px;padding:8px 10px;font-size:0.86rem;color:#393747;"><strong>${ar ? 'مثال واقعي:' : 'Real-life example:'}</strong> ${esc(g.example)}</div>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -997,11 +1094,11 @@
       document.getElementById('tab-match').textContent = ar ? '✨ توافق شخصين ودليل العلاقة (جديد)' : '✨ Two-Person Compatibility Guide (New)';
       if (appMode === 'match') {
         document.getElementById('hero-title').textContent = ar
-          ? 'دليل التوافق وفهم العلاقة بين شخصين (إيجابي 100%)'
-          : 'Two-Person Zodiac & Character Compatibility Guide (100% Positive)';
+          ? 'دليل التوافق وفهم العلاقة بين شخصين'
+          : 'Two-Person Zodiac & Character Compatibility Guide';
         document.getElementById('hero-cta').textContent = ar
-          ? 'بدون نسب توافق أو أحكام سلبية! أدخل بيانات الشخصين ونوع العلاقة لتكتشف نقاط التوازن (180°)، كيمياء العناصر (الفكر · الطاقة · الأمان · المشاعر)، كيف تتعامل مع اختلاف الاهتمامات، وفرص المكسب المشترك بينكما!'
-          : 'Zero scores or negative labels! Enter both people & your relationship type to uncover 180° balancing strengths, element chemistry (Thinkers · Energy · Security · Feelings), calm tips for different interests, and untapped mutual-gain opportunities!';
+          ? 'بدون نسب توافق جامدة! أدخل بيانات الشخصين ونوع العلاقة لتكتشف كيمياء الشخصية الخارجية والداخلية (الشمس والقمر)، نقاط التوازن والتناغم، التحديات البسيطة مع أمثلة عملية، وفرص المكسب المشترك بينكما!'
+          : 'No rigid percentage scores! Enter both people & your relationship type to uncover outer & inner chemistry (Sun & Moon), balance and natural flow, realistic challenges with examples, and untapped mutual-gain opportunities!';
       } else {
         document.getElementById('hero-title').textContent = ar
           ? 'تحليل الشخصية الشامل من البرج والخريطة الفلكية'
@@ -1010,6 +1107,7 @@
           ? 'أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!'
           : 'Enter a person’s name, birth date, and city & country below to instantly generate an official Zodiac & Natal Chart character report (strengths, outer & inner traits, how to deal with them) — plus a live AI Advisor!';
       }
+      populateSavedPersonPickers();
       document.getElementById('lbl-name').textContent = ar ? 'اسم الشخص *' : 'Person Name *';
       document.getElementById('full_name').placeholder = ar ? 'مثال: ناصر' : 'e.g., Nasser';
       document.getElementById('lbl-gender').textContent = ar ? 'الجنس *' : 'Gender *';
@@ -1399,6 +1497,12 @@
               `).join('')}
             </div>
           </section>
+
+          <section class="section" style="background:#393747;color:#fff;border-radius:14px;padding:20px 22px;text-align:center;border-bottom:4px solid #F24F26;">
+            <h3 style="margin:0 0 8px;color:#fff;font-size:1.12rem;">${d.language === 'ar' ? `✨ هل تريد مقارنة شخصية ${d.subject.name} مع شخص آخر؟` : `✨ Want to Compare ${d.subject.name} With Someone Else?`}</h3>
+            <p style="margin:0 0 14px;color:#D1D1D1;font-size:0.9rem;">${d.language === 'ar' ? 'اكتشف كيمياء الشمس والقمر، نقاط التوازن، التحديات البسيطة، وفرص المكسب المشترك مع شريك الحياة أو صديق أو زميل عمل!' : 'Discover Sun & Moon chemistry, complementary balance, realistic tips, and mutual-gain opportunities with a partner, friend, or colleague!'}</p>
+            <button type="button" class="btn-orange" onclick="compareSingleWithAnother(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? `قارن ${d.subject.name} مع شخص آخر الآن` : `Compare ${d.subject.name} With Another Person`}</button>
+          </section>
         </article>
       `;
 
@@ -1497,7 +1601,9 @@
       log.scrollTop = log.scrollHeight;
 
       try {
-        let endpoint = currentReport?.type === 'compatibility' ? '/api/compatibility/chat' : '/demo/natal-chat';
+        let endpoint = currentReport?.type === 'compatibility'
+          ? (isDemoMode ? '/demo/compatibility-chat' : '/api/compatibility/chat')
+          : '/demo/natal-chat';
         const body = { report: currentReport, question, history: chatHistory };
         if (currentReport?.type === 'compatibility') {
           if (creditChatToken) body.chatToken = creditChatToken;

@@ -653,7 +653,89 @@ function buildGenderFallback(reportA, reportB, signals, rel, ar) {
 }
 
 /**
- * Normalizes & guarantees every section is complete (e.g., Section 4 NEVER has an empty `detail`!).
+ * Builds a 100% deterministic, chart-locked Core Blueprint so every regeneration ALWAYS preserves
+ * the exact same core value, core truths, and core pillars — while Gemini brings each pillar to life
+ * in vivid, warm, deeply realistic generative prose!
+ */
+function buildDeterministicCoreBlueprint(reportA, reportB, signals, rel, ar) {
+  const nA = reportA.subject.name;
+  const nB = reportB.subject.name;
+  const get = (r, k) => r.placements.find((p) => p.planetKey === k);
+  const sunA = get(reportA, "Sun"), moonA = get(reportA, "Moon"), mercA = get(reportA, "Mercury"), venA = get(reportA, "Venus"), marsA = get(reportA, "Mars");
+  const sunB = get(reportB, "Sun"), moonB = get(reportB, "Moon"), mercB = get(reportB, "Mercury"), venB = get(reportB, "Venus"), marsB = get(reportB, "Mars");
+
+  // 1) Core Chemistry Anchor (Sun + Moon + Cross-Core match)
+  const exactCross = signals.coreLinks.filter((l) => l.relation === "EXACT_SAME_SIGN" || l.relation === "COMPLEMENTARY_180_BALANCE" || l.relation.startsWith("NATURAL_FLOW"));
+  const coreAnchor = {
+    aOuter: `${nA} Outer(Sun)=${sunA?.signName}/${sunA?.elementKey} (${sunA?.balanced})`,
+    aInner: `${nA} Inner(Moon)=${moonA?.signName}/${moonA?.elementKey} (${moonA?.balanced})`,
+    bOuter: `${nB} Outer(Sun)=${sunB?.signName}/${sunB?.elementKey} (${sunB?.balanced})`,
+    bInner: `${nB} Inner(Moon)=${moonB?.signName}/${moonB?.elementKey} (${moonB?.balanced})`,
+    highlightedCrossLinks: exactCross.map((l) => `${l.pair} => ${l.relation}`)
+  };
+
+  // 2) Locked 4-5 Balance & Flow Pillars (180° grouped first, then Same-Page, then Core/Venus/Mercury bridge)
+  const flowAnchors = [];
+  for (const b of signals.groupedBalances.slice(0, 3)) {
+    flowAnchors.push(`180° Balance: ${nA}[${b.aPlanets.join("+")}] balances ${nB}[${b.bPlanets.join("+")}]`);
+  }
+  for (const sp of signals.samePage.slice(0, 2)) {
+    flowAnchors.push(`Natural Same-Page Flow: ${sp}`);
+  }
+  if (flowAnchors.length < 4 && exactCross.length) {
+    flowAnchors.push(`Outer-Inner Emotional Bridge: ${exactCross[0].pair}`);
+  }
+  if (flowAnchors.length < 4) {
+    flowAnchors.push(`Dialogue & Curiosity Bridge: ${nA} Mercury(${mercA?.signName}/${mercA?.balanced}) + ${nB} Mercury(${mercB?.signName}/${mercB?.balanced})`);
+  }
+  if (flowAnchors.length < 5) {
+    flowAnchors.push(`Care & Warmth Synergy: ${nA} Venus(${venA?.signName}/${venA?.houseShort}) + ${nB} Venus(${venB?.signName}/${venB?.houseShort})`);
+  }
+
+  // 3) Locked 3-4 Challenges / Different-Interests Pillars (~90° + Mars drive + pace/element gap)
+  const challengeAnchors = [];
+  for (const ch of signals.challenges.slice(0, 2)) {
+    challengeAnchors.push(`~90° Difference/Challenge: ${ch}`);
+  }
+  challengeAnchors.push(`Mars Drive & Anger/Action Style (DO NOT block or force-change in the heat of the moment): ${nA} Mars(${marsA?.signName}/${marsA?.elementKey}) vs ${nB} Mars(${marsB?.signName}/${marsB?.elementKey})`);
+  if (challengeAnchors.length < 3) {
+    challengeAnchors.push(`Outer Pace vs Inner Needs: ${nA} Sun(${sunA?.elementKey})/Moon(${moonA?.elementKey}) vs ${nB} Sun(${sunB?.elementKey})/Moon(${moonB?.elementKey})`);
+  }
+
+  // 4) Locked 3+3 Keys Anchors (Sun, Moon, Venus/Mars)
+  const keysAAnchors = [
+    `Key 1 for ${nA} (Outer Mind/Style): ${sunA?.signName}(${sunA?.elementKey}) + Mercury(${mercA?.signName}) — ${sunA?.balanced}`,
+    `Key 2 for ${nA} (Inner Emotional Recharge): Moon ${moonA?.signName}(${moonA?.elementKey}) — ${moonA?.balanced}`,
+    `Key 3 for ${nA} (Drive/Love Language): Venus(${venA?.signName}) & Mars(${marsA?.signName}) — ${venA?.houseShort}`
+  ];
+  const keysBAnchors = [
+    `Key 1 for ${nB} (Outer Presence/Style): ${sunB?.signName}(${sunB?.elementKey}) + Mercury(${mercB?.signName}) — ${sunB?.balanced}`,
+    `Key 2 for ${nB} (Inner Emotional Recharge): Moon ${moonB?.signName}(${moonB?.elementKey}) — ${moonB?.balanced}`,
+    `Key 3 for ${nB} (Drive/Love Language): Venus(${venB?.signName}) & Mars(${marsB?.signName}) — ${venB?.houseShort}`
+  ];
+
+  // 5) Locked 5 Mutual Gain Pillars
+  const gainAnchors = ar
+    ? [
+        `1. المشاريع والدخل المشترك (دمج ${nA}: ${sunA?.houseShort} مع ${nB}: ${sunB?.houseShort})`,
+        `2. العطاء وتقبّل الاهتمام (كيف يتقبّل كل طرف حب وعناية الآخر بفرح — ${venA?.signName} و ${venB?.signName})`,
+        `3. حل المشكلات واتخاذ القرارات الذكية (${mercA?.signName} مع ${mercB?.signName})`,
+        `4. الدعم والتوجيه وتطوير الذات (مساعدة بعضهما على النضج والإنجاز ${rel.ctxAr})`,
+        `5. الحوار العميق والإنصات الآمن (تلاقي ${moonA?.signName} مع ${moonB?.signName})`
+      ]
+    : [
+        `1. Shared Projects & Income (combining ${nA}: ${sunA?.houseShort} with ${nB}: ${sunB?.houseShort})`,
+        `2. Giving & Receiving Care (enjoying each other's natural care — ${venA?.signName} & ${venB?.signName})`,
+        `3. Smarter Decisions & Problem-Solving (${mercA?.signName} + ${mercB?.signName})`,
+        `4. Coaching, Support & Personal Growth (${rel.ctxEn})`,
+        `5. Deep Dialogue & Safe Listening (${moonA?.signName} + ${moonB?.signName})`
+      ];
+
+  return { coreAnchor, flowAnchors: flowAnchors.slice(0, 5), challengeAnchors: challengeAnchors.slice(0, 4), keysAAnchors, keysBAnchors, gainAnchors };
+}
+
+/**
+ * Normalizes & guarantees every section is complete (e.g., Section 4 NEVER has empty `detail`, Section 5 NEVER misses `title`!).
  */
 function normalizeNarrative(raw, fallback) {
   const cleanKeys = (arr, fbArr) => {
@@ -671,156 +753,184 @@ function normalizeNarrative(raw, fallback) {
     });
   };
 
+  const cleanGains = (arr, fbArr) => {
+    const src = Array.isArray(arr) && arr.length ? arr.slice(0, 6) : fbArr;
+    return src.map((item, i) => {
+      const fb = fbArr[i % fbArr.length] || {};
+      const area = String(item.area || fb.area || "").trim();
+      const title = String(item.title || area || fb.title || "").trim();
+      const detail = String(item.detail || item.explanation || fb.detail || "").trim();
+      const example = String(item.example || fb.example || "").trim();
+      return { area, title, detail, example };
+    });
+  };
+
   return {
     coreChemistry: raw.coreChemistry?.summary ? raw.coreChemistry : fallback.coreChemistry,
     balanceAndFlow: Array.isArray(raw.balanceAndFlow) && raw.balanceAndFlow.length ? raw.balanceAndFlow : fallback.balanceAndFlow,
     challengesToWatch: Array.isArray(raw.challengesToWatch) && raw.challengesToWatch.length ? raw.challengesToWatch : fallback.challengesToWatch,
     keysForA: cleanKeys(raw.tipsToWinA || raw.keysForA, fallback.keysForA),
     keysForB: cleanKeys(raw.tipsToWinB || raw.keysForB, fallback.keysForB),
-    mutualGains: Array.isArray(raw.mutualGains) && raw.mutualGains.length ? raw.mutualGains.slice(0, 6) : fallback.mutualGains
+    mutualGains: cleanGains(raw.mutualGains, fallback.mutualGains)
   };
 }
 
 /**
- * Generates ALL 5 rich, grounded, deterministic, gender-accurate, example-filled sections using live Gemini!
+ * Generates ALL 5 rich, vivid, realistic sections from the deterministic Core Blueprint using FAST reliable Gemini models!
  */
 async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, signals, rel, ar, seed }) {
   const fallback = buildGenderFallback(reportA, reportB, signals, rel, ar);
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return { narrative: fallback, aiLive: false };
+  if (!apiKey) return { narrative: fallback, aiLive: false, aiError: "GEMINI_API_KEY missing" };
 
-  const models = [
-    process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
-    "gemini-flash-lite-latest",
-    "gemini-3.6-flash",
-    "gemini-3.7-flash"
-  ].filter((v, i, a) => v && a.indexOf(v) === i);
+  // Fast, proven models ONLY (avoid 48s-240s thinking models that time out on Render!)
+  const attempts = [
+    { model: "gemini-flash-lite-latest", temp: 0.45, useSeed: true },
+    { model: process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite", temp: 0.45, useSeed: true },
+    { model: "gemini-flash-lite-latest", temp: 0.4, useSeed: false }
+  ];
 
   const nA = reportA.subject.name;
   const nB = reportB.subject.name;
   const gA = reportA.subject.gender === "female" ? (ar ? "أنثى (تحدث عنها دائماً بصيغة المؤنث!)" : "Female (she/her)") : (ar ? "ذكر (تحدث عنه دائماً بصيغة المذكر!)" : "Male (he/him)");
   const gB = reportB.subject.gender === "female" ? (ar ? "أنثى (تحدث عنها دائماً بصيغة المؤنث!)" : "Female (she/her)") : (ar ? "ذكر (تحدث عنه دائماً بصيغة المذكر!)" : "Male (he/him)");
 
-  const summarize = (r) => r.placements.map((p) => `${p.planetKey}:${p.signName}(${p.elementKey},H${p.house})`).join(", ");
-  const summarizeTraits = (r) =>
-    r.placements
-      .filter((p) => ["Sun", "Moon", "Mercury", "Venus", "Mars"].includes(p.planetKey))
-      .map((p) => `${p.planetKey}(${p.signName}): ${p.balanced} | ${p.houseShort}`)
-      .join(" ; ");
+  const blueprint = buildDeterministicCoreBlueprint(reportA, reportB, signals, rel, ar);
 
   const prompt = ar
-    ? `أنت مستشار شخصيات وعلاقات عربي محترف وعميق يتبع منهج HotGraphic.
-اكتب تقرير توافق وفهم علاقة واقعياً جداً، صادقاً، ملموساً، غير مكرر أبداً، لنوع العلاقة: "${rel.ar}".
+    ? `أنت مستشار شخصيات وعلاقات عربي محترف، دافئ، وعميق البصيرة يتبع منهج HotGraphic.
+مهمتك: تحويل "المخطط الأساسي الثابت" أدناه إلى تقرير علاقة حيّ، عميق، ومؤثر لنوع العلاقة: "${rel.ar}" — يقرؤه القارئ فيشعر بدهشة حقيقية وكأنك تصف علاقتهما في الواقع!
 
-بيانات الطرفين (التزم بصيغة المذكر والمؤنث بدقة صارمة 100% في كل جملة!):
-- الشخص الأول: الاسم "${nA}" | الجنس: ${gA}
-  الخريطة: ${summarize(reportA)}
-  سمات واقعية أساسية: ${summarizeTraits(reportA)}
-- الشخص الثاني: الاسم "${nB}" | الجنس: ${gB}
-  الخريطة: ${summarize(reportB)}
-  سمات واقعية أساسية: ${summarizeTraits(reportB)}
+بيانات الطرفين (التزم بصيغة المذكر والمؤنث بدقة 100% في كل جملة!):
+- الشخص الأول: "${nA}" | الجنس: ${gA}
+- الشخص الثاني: "${nB}" | الجنس: ${gB}
 
-إشارات فلكية حقيقية محسوبة (اعتمد عليها حرفياً في صلب التحليل حتى يخرج التقرير ثابتاً ودقيقاً، لكن لا تذكر أسماء الكواكب أو الأرقام أو الدرجات في النص النهائي!):
-- روابط الشخصية الرئيسية (الشمس=الشخصية الخارجية، القمر=الشخصية الداخلية): ${JSON.stringify(signals.coreLinks)}
-- مجموعات التوازن التكميلي (180° — مدمجة بالفعل حتى لا تتكرر): ${JSON.stringify(signals.groupedBalances)}
-- نقاط الانسجام السهل (الهوائي مع الناري، الترابي مع المائي، أو نفس العنصر): ${JSON.stringify(signals.samePage)}
-- نقاط التحدي أو اختلاف الاهتمامات (90°): ${JSON.stringify(signals.challenges)}
+المخطط الأساسي الثابت (التزم بكل محور من هذه المحاور بنفس الترتيب لضمان ثبات جوهر التقرير دائماً، واكتب بلغة إنسانية يومية دافئة بدون ذكر أسماء الكواكب أو الأرقام أو الدرجات!):
+1) محور الكيمياء الرئيسية (الشمس=الشخصية الخارجية، القمر=الشخصية الداخلية):
+${JSON.stringify(blueprint.coreAnchor)}
 
-قواعد المنهج الصارمة (مهم جداً!):
-1. ممنوع تماماً الحشو اللغوي أو العبارات الإنشائية الفارغة (مثل: "طاقة البناء الحركي" أو "حكمة الاستقرار" أو "توحيد الطاقات"). اكتب بلغة يومية حقيقية وملموسة يقرؤها الشخص فيشعر أنك تصف حياتهما الفعلية بدقة (مثل: إدارة المصاريف والمشاريع، العودة من العمل، لحظات الغضب أو الصمت، الاستماع للمشاعر، ترتيب الأولويات).
-2. العناصر: الهوائي = أهل الفكر والحوار، الناري = أهل الطاقة والحماس، الترابي = أهل الأمان والاستقرار، المائي = أهل المشاعر والعمق. (الهوائي والناري على نفس الصفحة؛ الترابي والمائي ينسجمان بطبيعتهما).
-3. لا تذكر أي نسب مئوية أو أرقام توافق، ولا تكتب عبارة "هذا التقرير إيجابي 100%"، ولا تنصح بالانفصال أبداً.
-4. القسم الأول (coreChemistry): حلّل الشخصية الرئيسية المبنية على **الشمس (الخارجية) + القمر (الداخلية)** معاً! وإذا كان هناك تشابه أو تكامل بين خارجي أحد الطرفين وداخلي الطرف الآخر (مثل شمس الثاني مع قمر الأول أو العكس) اذكره بوضوح في البداية!
-5. القسم الثاني (balanceAndFlow): ادمج نقاط التوازن التكميلي + الانسجام السهل في 4 إلى 5 نقاط واقعية جداً ومستمدة مباشرة من الإشارات أعلاه — اكتب الشرح الملموس أولاً ثم عنواناً دقيقاً غير إنشائي، وأرفق **مثالاً واقعياً** (${rel.ctxAr}) في كل نقطة!
-6. القسم الثالث (challengesToWatch): 3 إلى 4 نقاط واقعية لتحديات يومية أو اختلاف اهتمامات طبيعي مستمدة من الإشارات أعلاه. اشرح السبب ببساطة ولماذا هو طبيعي، وأعطِ **موقفاً واقعياً محدداً + كيف يتعاملان معه بهدوء** (${rel.ctxAr}). عند وجود اندفاع (مريخ) نبّه الطرف الآخر ألا يقف في وجهه أو يحاول تغييره لحظتها.
-7. القسم الرابع (tipsToWinA و tipsToWinB — انتبه للاتجاه بدقة 100% ولا تترك حقل detail فارغاً أبداً!):
-   - tipsToWinA: 3 نقاط تشرح كيف يكسب ${nB} قلب وتقدير ${nA} (تتحدث عن احتياجات ${nA}، ويجب أن يحتوي كل عنصر على title + detail من جملتين واضحتين + example عملي).
-   - tipsToWinB: 3 نقاط تشرح كيف يكسب ${nA} قلب وتقدير ${nB} (تتحدث عن احتياجات ${nB}، ويجب أن يحتوي كل عنصر على title + detail من جملتين واضحتين + example عملي).
-8. القسم الخامس (mutualGains): 5 فرص "مكسب مشترك" واقعية ومؤثرة (مشاريع/دخل، تقبّل العطاء والاهتمام، حل المشكلات، الدعم والتوجيه، الحوار والإنصات) ومع **مثال واقعي ملموس** داخل كل فرصة!
+2) محاور التوازن والتناغم (اكتب نقطة غنية لكل محور — 4 إلى 5 نقاط):
+${JSON.stringify(blueprint.flowAnchors)}
 
-أعد النتيجة بصيغة JSON صالحة تماماً فقط (تأكد أن كل حقل غير فارغ!):
+3) محاور التحديات البسيطة واختلاف الاهتمامات (اكتب نقطة مطمئنة وواقعية لكل محور — 3 نقاط):
+${JSON.stringify(blueprint.challengeAnchors)}
+
+4) محاور مفاتيح التعامل (3 لـ ${nA} و 3 لـ ${nB}):
+- كيف يكسب ${nB} قلب وتقدير ${nA} (tipsToWinA): ${JSON.stringify(blueprint.keysAAnchors)}
+- كيف يكسب ${nA} قلب وتقدير ${nB} (tipsToWinB): ${JSON.stringify(blueprint.keysBAnchors)}
+
+5) محاور فرص المكسب المشترك الـ 5 (اكتب فرصة ملهمة وملموسة لكل محور):
+${JSON.stringify(blueprint.gainAnchors)}
+
+قواعد الجودة والعمق (إلزامية!):
+- اكتب بأسلوب قصصي إنساني دافئ وملموس يصف تفاصيل الحياة الحقيقية (مثل: نقاش ميزانية البيت، العودة من يوم عمل متعب، الحاجة لصمت هادئ، لحظة غضب عابرة، مشروع صغير مشترك، دعم عاطفي قبل تقديم الحلول).
+- ممنوع الحشو أو الكلام العام الفضفاض أو تكرار نفس الصيغة.
+- العناصر: الهوائي = أهل الفكر والحوار، الناري = أهل الطاقة والحماس، الترابي = أهل الأمان والاستقرار، المائي = أهل المشاعر والعمق. (الهوائي والناري على نفس الصفحة؛ الترابي والمائي ينسجمان بطبيعتهما).
+- بدون نسب مئوية أو أرقام توافق، وبدون عبارة "هذا التقرير إيجابي 100%"، ولا تنصح بالانفصال أبداً.
+- في القسم الأول (coreChemistry): إذا كان خارجي أحد الطرفين يشبه أو يتكامل مع داخلي الطرف الآخر، ابرز هذا الاكتشاف في بداية الفقرة!
+- في القسم الرابع (tipsToWinA و tipsToWinB): كل عنصر يجب أن يحتوي على title + detail من جملتين غنيتين + example واقعي (ممنوع ترك أي حقل فارغاً!).
+- في القسم الخامس (mutualGains): كل عنصر يجب أن يحتوي على area + title جذاب + detail مؤثر + example واقعي ملموس!
+
+أعد النتيجة بصيغة JSON صالحة تماماً فقط:
 {
-  "coreChemistry": { "badge": "وسم مختصر للعناصر", "headline": "عنوان واقعي وجذاب", "summary": "فقرة غنية من 3-4 جمل تشرح الشمس+القمر والربط بين الخارجي والداخلي للطرفين" },
-  "balanceAndFlow": [ { "title": "عنوان دقيق وغير إنشائي", "explanation": "شرح واقعي ملموس بدون حشو", "example": "مثال يومي واقعي ${rel.ctxAr}" } ],
-  "challengesToWatch": [ { "title": "عنوان واضح ومطمئن", "explanation": "شرح السبب الواقعي ولماذا هو طبيعي", "example": "موقف يومي محدد + طريقة التعامل الذكية معه" } ],
-  "tipsToWinA": [ { "title": "عنوان طبيعي عن ${nA}", "detail": "جملتان واضحتان تشرحان ما يحتاجه ${nA} وكيف يسعده ${nB} (إلزامي وغير فارغ!)", "example": "مثال واقعي مختصر يفعله ${nB} لـ ${nA}" } ],
-  "tipsToWinB": [ { "title": "عنوان طبيعي عن ${nB}", "detail": "جملتان واضحتان تشرحان ما يحتاجه ${nB} وكيف يسعده ${nA} (إلزامي وغير فارغ!)", "example": "مثال واقعي مختصر يفعله ${nA} لـ ${nB}" } ],
-  "mutualGains": [ { "area": "المجال", "title": "عنوان واقعي ومؤثر", "detail": "شرح عملي مؤثر بدون حشو", "example": "مثال واقعي ملموس يوضح كيف يطبقان الفرصة" } ]
+  "coreChemistry": { "badge": "وسم مختصر للعناصر", "headline": "عنوان عميق ومؤثر", "summary": "فقرة غنية من 4 جمل تشرح الخارجي والداخلي للطرفين وأي تقاطع بين خارجي أحدهما وداخلي الآخر" },
+  "balanceAndFlow": [ { "title": "عنوان جذاب ومشتق من الشرح", "explanation": "شرح إنساني عميق من 2-3 جمل", "example": "مثال يومي واقعي ملموس ${rel.ctxAr}" } ],
+  "challengesToWatch": [ { "title": "عنوان مطمئن وواضح", "explanation": "شرح السبب الواقعي ولماذا هو طبيعي من 2-3 جمل", "example": "موقف يومي محدد + طريقة التعامل الهادئة والذكية معه" } ],
+  "tipsToWinA": [ { "title": "عنوان طبيعي عن ${nA}", "detail": "جملتان دافئتان تشرحان ما يحتاجه ${nA} وكيف يكسب ${nB} قلبه وتقديره", "example": "موقف أو لفتة عملية يفعلها ${nB} لـ ${nA}" } ],
+  "tipsToWinB": [ { "title": "عنوان طبيعي عن ${nB}", "detail": "جملتان دافئتان تشرحان ما يحتاجه ${nB} وكيف يكسب ${nA} قلبه وتقديره", "example": "موقف أو لفتة عملية يفعلها ${nA} لـ ${nB}" } ],
+  "mutualGains": [ { "area": "المجال", "title": "عنوان مؤثر وجذاب", "detail": "شرح عملي مؤثر من 2-3 جمل", "example": "مثال يومي ملموس يوضح كيف يطبقان الفرصة معاً" } ]
 }`
-    : `You are a warm, perceptive, deeply grounded HotGraphic character & relationship advisor.
-Write a realistic, concrete, zero-fluff Relationship Guide for "${rel.en}" anchored directly in both charts.
+    : `You are a warm, perceptive, deeply insightful HotGraphic relationship advisor.
+Turn the locked Core Blueprint below into a vivid, emotionally resonant, real-life Relationship Guide for "${rel.en}" that makes readers feel deeply understood.
 
-People (strictly respect each person's exact gender pronouns in every sentence!):
+People (strictly respect each person's gender pronouns in every sentence!):
 - Person A: "${nA}" | Gender: ${gA}
-  Chart: ${summarize(reportA)}
-  Core behavioral traits: ${summarizeTraits(reportA)}
 - Person B: "${nB}" | Gender: ${gB}
-  Chart: ${summarize(reportB)}
-  Core behavioral traits: ${summarizeTraits(reportB)}
 
-Computed chart signals (ground your core points directly in these signals for high consistency, while keeping planet/degree jargon OUT of the text!):
-- Core Sun (Outer) + Moon (Inner) links: ${JSON.stringify(signals.coreLinks)}
-- Grouped 180° Complementary Balances: ${JSON.stringify(signals.groupedBalances)}
-- Natural Flow (Air<->Fire / Earth<->Water / Same Element): ${JSON.stringify(signals.samePage)}
-- Challenges / Different Interests (~90°): ${JSON.stringify(signals.challenges)}
+Locked Core Blueprint (cover EVERY pillar below in order so the core truth stays 100% consistent across regenerations, written in warm human language with ZERO planet/degree jargon!):
+1) Core Chemistry Anchor (Sun=Outer, Moon=Inner):
+${JSON.stringify(blueprint.coreAnchor)}
 
-Strict Rules:
-1. ZERO abstract filler or vague buzzwords. Write in everyday, recognizable real-life language (finances, returning home after work, daily conversations, emotional reassurance, practical projects) so the reader feels truly seen.
-2. Elements: Air = Thinkers, Fire = Energy, Earth = Security, Water = Feelings. (Air+Fire click naturally; Earth+Water feel comfortable naturally).
-3. Zero compatibility scores/percentages, do NOT say "this report is 100% positive", never advise breaking up.
-4. coreChemistry: Analyze BOTH Sun (Outer) + Moon (Inner) together! Explicitly highlight any cross-core resonance (e.g., Person B's Outer side matching Person A's Inner heart, or vice versa).
-5. balanceAndFlow: 4-5 grounded, distinct insights derived from the signals above (write explanation first, then a clear non-fluffy title) + a concrete real-life example (${rel.ctxEn}) for each.
-6. challengesToWatch: 3-4 realistic points (mild challenge or natural difference in interests) — each with a real-life situation example + exact calm "how to handle it".
-7. tipsToWinA & tipsToWinB (strict direction — NEVER leave detail empty!):
-   - tipsToWinA: 3 keys explaining how ${nB} wins ${nA}'s heart & appreciation (each MUST include title + a full 2-sentence detail + concrete example).
-   - tipsToWinB: 3 keys explaining how ${nA} wins ${nB}'s heart & appreciation (each MUST include title + a full 2-sentence detail + concrete example).
-8. mutualGains: 5 heartfelt, grounded mutual-gain opportunities (projects/income, receiving care, communication, problem-solving, coaching/supporting) — EACH with a concrete real-life example!
+2) Balance & Natural Flow Pillars (write 1 vivid insight per pillar — 4 to 5 items):
+${JSON.stringify(blueprint.flowAnchors)}
 
-Return ONLY valid JSON (every field required and non-empty!):
+3) Challenges & Different-Interests Pillars (write 1 reassuring, realistic insight per pillar — 3 items):
+${JSON.stringify(blueprint.challengeAnchors)}
+
+4) Essential Keys Pillars (3 for ${nA}, 3 for ${nB}):
+- How ${nB} wins ${nA}'s heart & appreciation (tipsToWinA): ${JSON.stringify(blueprint.keysAAnchors)}
+- How ${nA} wins ${nB}'s heart & appreciation (tipsToWinB): ${JSON.stringify(blueprint.keysBAnchors)}
+
+5) 5 Mutual-Gain Pillars (write 1 touching, inspiring opportunity per pillar):
+${JSON.stringify(blueprint.gainAnchors)}
+
+Quality Rules:
+- Write with warm, concrete everyday realism (budgeting, coming home tired after work, needing quiet recharge, brief frustration, building a small joint project, offering empathy before logic). Zero generic fluff!
+- Elements: Air = Thinkers, Fire = Energy, Earth = Security, Water = Feelings. (Air+Fire click naturally; Earth+Water feel comfortable naturally).
+- Zero compatibility scores/percentages, do NOT say "this report is 100% positive", never advise breaking up.
+- coreChemistry: Highlight any Outer-to-Inner cross-resonance right away!
+- Every tipsToWinA/tipsToWinB item MUST have title + 2 rich sentences in detail + concrete example.
+- Every mutualGains item MUST have area + engaging title + heartfelt detail + vivid real-life example.
+
+Return ONLY valid JSON:
 {
-  "coreChemistry": { "badge": "Short element badge", "headline": "Grounded engaging headline", "summary": "3-4 rich sentences covering Sun+Moon and outer/inner links" },
-  "balanceAndFlow": [ { "title": "Clear grounded title", "explanation": "Concrete zero-fluff explanation", "example": "Concrete everyday example" } ],
-  "challengesToWatch": [ { "title": "Clear gentle title", "explanation": "Why it happens naturally and how to stay calm", "example": "Specific everyday situation + smart response" } ],
-  "tipsToWinA": [ { "title": "Natural title about ${nA}", "detail": "2 clear sentences on what ${nA} needs and how ${nB} wins ${nA}'s appreciation (REQUIRED!)", "example": "Short concrete gesture by ${nB} for ${nA}" } ],
-  "tipsToWinB": [ { "title": "Natural title about ${nB}", "detail": "2 clear sentences on what ${nB} needs and how ${nA} wins ${nB}'s appreciation (REQUIRED!)", "example": "Short concrete gesture by ${nA} for ${nB}" } ],
-  "mutualGains": [ { "area": "Category", "title": "Touching grounded title", "detail": "Practical heartfelt detail", "example": "Vivid everyday example" } ]
+  "coreChemistry": { "badge": "Short element badge", "headline": "Insightful headline", "summary": "4 rich sentences covering Sun+Moon and outer/inner links" },
+  "balanceAndFlow": [ { "title": "Engaging title", "explanation": "2-3 vivid human sentences", "example": "Concrete everyday example" } ],
+  "challengesToWatch": [ { "title": "Reassuring clear title", "explanation": "2-3 sentences explaining why it happens naturally", "example": "Specific everyday situation + calm smart response" } ],
+  "tipsToWinA": [ { "title": "Natural title about ${nA}", "detail": "2 warm sentences on what ${nA} needs and how ${nB} wins ${nA}'s appreciation", "example": "Concrete gesture by ${nB} for ${nA}" } ],
+  "tipsToWinB": [ { "title": "Natural title about ${nB}", "detail": "2 warm sentences on what ${nB} needs and how ${nA} wins ${nB}'s appreciation", "example": "Concrete gesture by ${nA} for ${nB}" } ],
+  "mutualGains": [ { "area": "Category", "title": "Touching title", "detail": "2-3 heartfelt practical sentences", "example": "Vivid everyday example" } ]
 }`;
 
-  for (const model of models) {
+  let lastErr = "";
+  for (const attempt of attempts) {
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 32000);
+    const timer = setTimeout(() => ac.abort(), 45000);
     try {
+      const generationConfig = {
+        responseMimeType: "application/json",
+        temperature: attempt.temp
+      };
+      if (attempt.useSeed) generationConfig.seed = seed;
+
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attempt.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: ac.signal,
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: 0.15,
-              seed
-            }
+            generationConfig
           })
         }
       );
       const data = await res.json();
-      if (!res.ok) continue;
+      if (!res.ok) {
+        lastErr = `${attempt.model} HTTP ${res.status}: ${data.error?.message || "unknown"}`;
+        console.warn("[compatibility-ai]", lastErr);
+        continue;
+      }
       const parts = data.candidates?.[0]?.content?.parts || [];
       const txt = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-      const parsed = JSON.parse(txt.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
+      const cleaned = txt.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      const jsonStr = firstBrace !== -1 && lastBrace > firstBrace ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned;
+      const parsed = JSON.parse(jsonStr);
       if (parsed.coreChemistry?.summary && Array.isArray(parsed.balanceAndFlow) && Array.isArray(parsed.mutualGains)) {
-        return { narrative: normalizeNarrative(parsed, fallback), aiLive: true };
+        return { narrative: normalizeNarrative(parsed, fallback), aiLive: true, aiModel: attempt.model };
       }
-    } catch {
-      // try next fast model
+      lastErr = `${attempt.model} returned incomplete JSON structure`;
+      console.warn("[compatibility-ai]", lastErr);
+    } catch (err) {
+      lastErr = `${attempt.model} failed: ${err?.message || err}`;
+      console.warn("[compatibility-ai]", lastErr);
     } finally {
       clearTimeout(timer);
     }
   }
-  return { narrative: fallback, aiLive: false };
+  return { narrative: fallback, aiLive: false, aiError: lastErr };
 }
 
 export async function generateCompatibilityReport(input = {}) {
@@ -849,7 +959,7 @@ export async function generateCompatibilityReport(input = {}) {
   }
 
   const cacheKey = [
-    "v3",
+    "v4",
     ar ? "ar" : "en",
     relKey,
     String(pA.full_name).trim().toLowerCase(),
@@ -913,7 +1023,7 @@ export async function generateCompatibilityReport(input = {}) {
 
   const result = {
     type: "compatibility",
-    version: 3,
+    version: 4,
     language: ar ? "ar" : "en",
     relationshipType: relKey,
     relationshipLabel: ar ? rel.ar : rel.en,

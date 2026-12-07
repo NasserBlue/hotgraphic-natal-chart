@@ -117,42 +117,66 @@ export async function deleteUserReport(userId, reportId) {
   return !error;
 }
 
-// --- Permanent User Credits & Card Payment Orders (Upgrade 3) ---
+// --- Permanent User Credits & Card Payment Orders (Upgrade 3 + Asset #2 Free Match Trial) ---
 
 const FREE_SIGNUP_CREDITS = () => {
-  const n = Number(process.env.FREE_SIGNUP_CREDITS ?? 1);
+  const n = Number(process.env.FREE_SIGNUP_CREDITS ?? 2);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 2;
+};
+
+const FREE_MATCH_CREDITS = () => {
+  const n = Number(process.env.FREE_MATCH_CREDITS ?? 1);
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
 };
 
-export async function getUserCredits(user) {
-  if (!supabaseAdmin || !user?.id) return 0;
+export async function getUserBalances(user) {
+  if (!supabaseAdmin || !user?.id) return { credits: 0, matchCredits: 0 };
   const { data, error } = await supabaseAdmin
     .from("user_credits")
-    .select("credits")
+    .select("*")
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (error) {
-    console.warn("getUserCredits error:", error.message);
-    return 0;
+    console.warn("getUserBalances error:", error.message);
+    return { credits: 0, matchCredits: 0 };
   }
 
   if (!data) {
     const initial = FREE_SIGNUP_CREDITS();
-    await supabaseAdmin.from("user_credits").insert({
+    const initialMatch = FREE_MATCH_CREDITS();
+    const ins = await supabaseAdmin.from("user_credits").insert({
       user_id: user.id,
       user_email: user.email || "",
-      credits: initial
+      credits: initial,
+      match_credits: initialMatch
     });
-    return initial;
+    if (ins.error) {
+      // Fallback if match_credits column not added yet
+      await supabaseAdmin.from("user_credits").insert({
+        user_id: user.id,
+        user_email: user.email || "",
+        credits: initial
+      });
+      return { credits: initial, matchCredits: 0 };
+    }
+    return { credits: initial, matchCredits: initialMatch };
   }
-  return Number(data.credits || 0);
+  return {
+    credits: Number(data.credits || 0),
+    matchCredits: Number(data.match_credits ?? 0)
+  };
+}
+
+export async function getUserCredits(user) {
+  const b = await getUserBalances(user);
+  return b.credits;
 }
 
 export async function grantUserCredits({ userId, userEmail = "", amount = 1 }) {
   if (!supabaseAdmin || !userId || amount <= 0) return null;
-  const current = await getUserCredits({ id: userId, email: userEmail });
-  const next = current + amount;
+  const current = await getUserBalances({ id: userId, email: userEmail });
+  const next = current.credits + amount;
   const { error } = await supabaseAdmin
     .from("user_credits")
     .upsert({
@@ -179,6 +203,28 @@ export async function consumeUserCredit(user) {
     .eq("user_id", user.id);
   if (error) return { ok: false, remaining: current };
   return { ok: true, remaining: next };
+}
+
+export async function consumeMatchCredit(user) {
+  if (!supabaseAdmin || !user?.id) return { ok: false, credits: 0, matchCredits: 0 };
+  const b = await getUserBalances(user);
+  if (b.matchCredits > 0) {
+    const nextMatch = b.matchCredits - 1;
+    const { error } = await supabaseAdmin
+      .from("user_credits")
+      .update({ match_credits: nextMatch, updated_at: new Date().toISOString() })
+      .eq("user_id", user.id);
+    if (!error) return { ok: true, used: "match", credits: b.credits, matchCredits: nextMatch };
+  }
+  if (b.credits > 0) {
+    const nextCred = b.credits - 1;
+    const { error } = await supabaseAdmin
+      .from("user_credits")
+      .update({ credits: nextCred, updated_at: new Date().toISOString() })
+      .eq("user_id", user.id);
+    if (!error) return { ok: true, used: "universal", credits: nextCred, matchCredits: b.matchCredits };
+  }
+  return { ok: false, credits: b.credits, matchCredits: b.matchCredits };
 }
 
 /**

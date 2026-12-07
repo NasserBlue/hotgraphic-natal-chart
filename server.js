@@ -10,6 +10,8 @@ import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { runSkill } from "./engine.js";
 import { askCharacterAgent } from "./natal-agent.js";
+import { generateCompatibilityReport, getInspiringExampleReport } from "./compatibility-engine.js";
+import { askCompatibilityAgent } from "./compatibility-agent.js";
 import {
   consumeChatCredit,
   createCheckoutOrder,
@@ -29,11 +31,13 @@ import {
   trackVisit
 } from "./analytics.js";
 import {
+  consumeMatchCredit,
   consumeUserCredit,
   deleteSeoArticle,
   deleteUserReport,
   getPublicSupabaseConfig,
   getSeoArticleBySlug,
+  getUserBalances,
   getUserCredits,
   getUserFromRequest,
   getUserReportById,
@@ -193,6 +197,14 @@ for (const skill of skills) {
 PAID_ROUTES["POST /natal-chat"] = {
   accepts: buildAccepts(CHAT_PRICE),
   description: "Ask follow-up questions to the Character Profile Advisor Agent"
+};
+PAID_ROUTES["POST /compatibility"] = {
+  accepts: buildAccepts(process.env.COMPATIBILITY_X402_PRICE || "$0.50"),
+  description: "HotGraphic Two-Person Positive Zodiac & Natal Chart Compatibility Guide — 180° balancing catches, Air/Fire/Earth/Water element dynamics, 90° different-interests guidance, 5+5 core insights, and 4–6 mutual-gain opportunities"
+};
+PAID_ROUTES["POST /compatibility-chat"] = {
+  accepts: buildAccepts(CHAT_PRICE),
+  description: "Ask follow-up questions to the live AI Relationship & Compatibility Advisor grounded in both charts"
 };
 
 let x402Middleware;
@@ -478,17 +490,19 @@ app.get("/api/credits", async (req, res) => {
     return res.json({
       signedIn: false,
       credits: 0,
+      matchCredits: 0,
       paypalEnabled,
       cardPaymentsEnabled: cardEnabled,
       cardPrice: priceLabel,
       creditsPerOrder
     });
   }
-  const credits = await getUserCredits(user);
+  const balances = await getUserBalances(user);
   res.json({
     signedIn: true,
     email: user.email,
-    credits,
+    credits: balances.credits,
+    matchCredits: balances.matchCredits,
     paypalEnabled,
     cardPaymentsEnabled: cardEnabled,
     cardPrice: priceLabel,
@@ -605,6 +619,80 @@ app.post("/api/credits/chat", async (req, res) => {
     const reply = await askCharacterAgent({ report, question, history });
     trackChat(req, { mode: "credit", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
     res.json({ ...reply, remainingCredits: sess.remainingCredits });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// --- Asset #2: Two-Person Compatibility Guide APIs ---
+const exampleCache = new Map();
+
+app.get("/api/compatibility/example", async (req, res) => {
+  try {
+    const lang = req.query.lang === "en" ? "en" : "ar";
+    if (!exampleCache.has(lang)) {
+      const report = await getInspiringExampleReport(lang);
+      exampleCache.set(lang, report);
+    }
+    res.json({ mode: "example", report: exampleCache.get(lang) });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/compatibility/generate-with-credit", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return res.status(401).json({ error: "Please sign in with Google first to claim your free compatibility match." });
+
+    const spent = await consumeMatchCredit(user);
+    if (!spent.ok) {
+      return res.status(402).json({
+        error: "No compatibility credits remaining. Purchase a credit ($1.35) to unlock another match guide.",
+        credits: spent.credits,
+        matchCredits: spent.matchCredits
+      });
+    }
+
+    const report = await generateCompatibilityReport(req.body || {});
+    const saved = await saveUserReport(user, report);
+    trackProfile(req, { mode: "compatibility", report, revenueUsd: 0, user });
+
+    const chatToken = `MCH-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    creditChatSessions.set(chatToken, { userId: user.id, remainingCredits: 10 });
+
+    res.json({
+      mode: "compatibility-credit",
+      remainingCredits: spent.credits,
+      remainingMatchCredits: spent.matchCredits,
+      chatToken,
+      chatCredits: 10,
+      savedId: saved?.id || null,
+      report
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/compatibility/chat", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    const { chatToken, report, question, history } = req.body || {};
+    const sess = creditChatSessions.get(String(chatToken || "").trim());
+    if (chatToken && sess) {
+      if (sess.remainingCredits <= 0) {
+        return res.status(402).json({ error: "All 10 included Relationship Advisor questions for this session have been used." });
+      }
+      sess.remainingCredits -= 1;
+      const reply = await askCompatibilityAgent({ report, question, history });
+      trackChat(req, { mode: "compatibility", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
+      return res.json({ ...reply, remainingCredits: sess.remainingCredits });
+    }
+    if (!user) return res.status(401).json({ error: "Sign in to chat with the Relationship Advisor." });
+    const reply = await askCompatibilityAgent({ report, question, history });
+    trackChat(req, { mode: "compatibility", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
+    res.json({ ...reply, remainingCredits: 9 });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -769,8 +857,89 @@ function buildOpenApiSpec(baseUrl) {
               }
             },
             "402": {
-              description: "Payment Required via Stellar x402 (USDC on Stellar Mainnet)"
+              description: "Payment Required via x402 (USDC on Solana Mainnet)"
             }
+          }
+        }
+      },
+      "/paid/compatibility": {
+        post: {
+          operationId: "generateZodiacCompatibilityGuide",
+          summary: "Generate Two-Person Positive Zodiac & Natal Chart Compatibility Guide ($0.50 USDC)",
+          description: "Computes both Person A & Person B natal charts and generates a 100% positive Relationship & Understanding Guide (zero negative scores) with 180-degree balancing catches, Air/Fire/Earth/Water element chemistry, 90-degree different-interests tips, 5+5 core Sun/Moon/Mercury/Venus/Mars insights, and 4-6 mutual-gain opportunities.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["person_a", "person_b"],
+                  properties: {
+                    relationship_type: {
+                      type: "string",
+                      enum: ["love", "family", "friendship", "work", "general"],
+                      default: "general",
+                      description: "Relationship context for tailored real-life examples"
+                    },
+                    language: {
+                      type: "string",
+                      enum: ["ar", "en"],
+                      default: "en"
+                    },
+                    person_a: {
+                      type: "object",
+                      required: ["full_name", "birth_date"],
+                      properties: {
+                        full_name: { type: "string", example: "Tariq" },
+                        gender: { type: "string", enum: ["male", "female"], default: "male" },
+                        birth_date: { type: "string", format: "date", example: "1992-05-26" },
+                        birth_city: { type: "string", example: "Riyadh, Saudi Arabia" }
+                      }
+                    },
+                    person_b: {
+                      type: "object",
+                      required: ["full_name", "birth_date"],
+                      properties: {
+                        full_name: { type: "string", example: "Sara" },
+                        gender: { type: "string", enum: ["male", "female"], default: "female" },
+                        birth_date: { type: "string", format: "date", example: "1994-03-08" },
+                        birth_city: { type: "string", example: "Riyadh, Saudi Arabia" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Full positive compatibility guide JSON + dual-emblem SVG", content: { "application/json": { schema: { type: "object" } } } },
+            "402": { description: "Payment Required via x402 (USDC on Solana Mainnet)" }
+          }
+        }
+      },
+      "/paid/compatibility-chat": {
+        post: {
+          operationId: "askRelationshipAdvisor",
+          summary: "Ask the Live AI Relationship & Compatibility Advisor ($0.10 USDC)",
+          description: "Answers relationship, communication, work, or family questions grounded in both charts.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["report", "question"],
+                  properties: {
+                    report: { type: "object", description: "Compatibility report JSON returned by POST /paid/compatibility" },
+                    question: { type: "string", example: "How can we communicate better when our interests differ?" }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Warm, grounded relationship advisor tips", content: { "application/json": { schema: { type: "object" } } } },
+            "402": { description: "Payment Required via x402 (USDC on Solana Mainnet)" }
           }
         }
       }
@@ -826,10 +995,12 @@ app.get("/.well-known/x402", (req, res) => {
     version: 1,
     resources: [
       `POST ${baseUrl}/paid/natal-chart`,
-      `POST ${baseUrl}/paid/natal-chat`
+      `POST ${baseUrl}/paid/natal-chat`,
+      `POST ${baseUrl}/paid/compatibility`,
+      `POST ${baseUrl}/paid/compatibility-chat`
     ],
     openapi: `${baseUrl}/openapi.json`,
-    instructions: "Use POST /paid/natal-chart ($0.50 USDC on Stellar) to generate a complete Zodiac & Natal Chart Character Profile, and POST /paid/natal-chat ($0.10 USDC) to ask follow-up questions grounded in that profile."
+    instructions: "Use POST /paid/natal-chart ($0.50 USDC) for a single Zodiac & Natal Chart profile, POST /paid/compatibility ($0.50 USDC) for a positive Two-Person Compatibility Guide, and /paid/natal-chat or /paid/compatibility-chat ($0.10 USDC) for follow-up AI advisor guidance."
   });
 });
 
@@ -1064,7 +1235,29 @@ app.post("/paid/natal-chat", async (req, res) => {
     const { report, question, history } = req.body || {};
     const reply = await askCharacterAgent({ report, question, history });
     trackChat(req, { mode: "x402", report, question, aiLive: reply.aiLive, revenueUsd: Number(parseUsdPrice(CHAT_PRICE)) });
-    res.json({ mode: "paid-x402", paidTo: PAY_TO, price: CHAT_PRICE, ...reply });
+    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: CHAT_PRICE, ...reply });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/paid/compatibility", async (req, res) => {
+  try {
+    const price = process.env.COMPATIBILITY_X402_PRICE || "$0.50";
+    const report = await generateCompatibilityReport(req.body || {});
+    trackProfile(req, { mode: "x402-compatibility", report, revenueUsd: Number(parseUsdPrice(price)) });
+    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price, ...report });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/paid/compatibility-chat", async (req, res) => {
+  try {
+    const { report, question, history } = req.body || {};
+    const reply = await askCompatibilityAgent({ report, question, history });
+    trackChat(req, { mode: "x402-compatibility", report, question, aiLive: reply.aiLive, revenueUsd: Number(parseUsdPrice(CHAT_PRICE)) });
+    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: CHAT_PRICE, ...reply });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

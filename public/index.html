@@ -290,6 +290,24 @@
     }
     .pay-receipt div { display: flex; justify-content: space-between; margin: 4px 0; gap: 10px; }
 
+    /* Mode Tabs (Asset #1 Single Profile | Asset #2 Compatibility Guide) */
+    .mode-tabs { display: flex; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
+    .mode-tab {
+      background: rgba(255,255,255,0.1); color: #D1D1D1; border: 1px solid rgba(255,255,255,0.22);
+      padding: 9px 18px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+    .mode-tab.active { background: var(--orange); color: #FFFFFF; border-color: var(--orange); }
+    .match-box-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 10px; }
+    .person-subbox { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 14px; }
+    .person-subbox h4 { margin: 0 0 10px; color: #FFFFFF; font-size: 0.95rem; }
+    .gain-card {
+      background: linear-gradient(180deg, #fffaf8 0%, #ffffff 100%);
+      border: 1.5px solid var(--orange); border-radius: 12px; padding: 16px 18px; break-inside: avoid;
+    }
+    .gain-card .gain-tag { display: inline-block; background: var(--orange); color: #fff; font-size: 0.74rem; padding: 2px 10px; border-radius: 999px; font-weight: 700; margin-bottom: 6px; }
+    .gain-card h4 { margin: 0 0 6px; color: var(--purple); font-size: 1rem; }
+    .gain-card p { margin: 0; font-size: 0.9rem; color: var(--purple); }
+
     @media print {
       body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel { display: none !important; }
@@ -302,18 +320,24 @@
   <div class="container">
     <div class="control-bar" id="control-bar" dir="rtl">
       <div class="auth-bar" id="auth-bar">
-        <span id="auth-user-info" style="font-size:0.88rem;color:#FFFFFF;font-weight:600;">🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرك الأول مجاناً + حفظ تقاريرك تلقائياً</span>
+        <span id="auth-user-info" style="font-size:0.88rem;color:#FFFFFF;font-weight:600;">🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!</span>
         <div style="display:flex;gap:8px;align-items:center;">
-          <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">دخول بـ Google (تقرير مجاني) / Sign in</button>
+          <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">دخول بـ Google (تجربة مجانية) / Sign in</button>
           <button class="btn-outline" id="btn-google-logout" style="display:none;padding:7px 12px;font-size:0.8rem;" onclick="signOutGoogle()">خروج / Sign Out</button>
         </div>
       </div>
+
+      <div class="mode-tabs">
+        <button id="tab-single" class="mode-tab active" onclick="switchAppMode('single')">تحليل شخصية فردية</button>
+        <button id="tab-match" class="mode-tab" onclick="switchAppMode('match')">✨ توافق شخصين ودليل العلاقة (جديد)</button>
+      </div>
+
       <div class="control-head">
         <h1 id="hero-title">تحليل الشخصية الشامل من البرج والخريطة الفلكية</h1>
         <div class="pill-row" id="meta"></div>
       </div>
       <p class="hero-cta" id="hero-cta">أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!</p>
-      <div class="form-grid">
+      <div class="form-grid" id="single-form-grid">
         <div class="field">
           <label id="lbl-name">اسم الشخص *</label>
           <input id="full_name" placeholder="مثال: ناصر" autocomplete="off" />
@@ -342,6 +366,48 @@
         </div>
       </div>
 
+      <div id="match-form-wrap" style="display:none;">
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field">
+            <label id="lbl-rel">نوع العلاقة / Relationship Type *</label>
+            <select id="rel_type">
+              <option value="love">الزواج والعلاقة العاطفية / Love & Marriage</option>
+              <option value="family">العلاقة العائلية / Family</option>
+              <option value="friendship">الصداقة / Friendship</option>
+              <option value="work">العمل والشراكة المهنية / Work & Business</option>
+              <option value="general">فهم عام للعلاقة / General</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="lbl-lang-match">لغة التقرير / Language</label>
+            <select id="language_match" onchange="document.getElementById('language').value=this.value; applyUiLanguage();">
+              <option value="ar">العربية (Arabic)</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+        <div class="match-box-grid">
+          <div class="person-subbox">
+            <h4 id="lbl-pa">الشخص الأول / Person A</h4>
+            <div class="form-grid">
+              <div class="field"><label>الاسم / Name *</label><input id="pa_name" placeholder="مثال: طارق" autocomplete="off" /></div>
+              <div class="field"><label>الجنس / Gender</label><select id="pa_gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select></div>
+              <div class="field"><label>تاريخ الميلاد / Birth Date *</label><input id="pa_date" type="date" /></div>
+              <div class="field"><label>المدينة والدولة / City</label><input id="pa_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" /></div>
+            </div>
+          </div>
+          <div class="person-subbox">
+            <h4 id="lbl-pb">الشخص الثاني / Person B</h4>
+            <div class="form-grid">
+              <div class="field"><label>الاسم / Name *</label><input id="pb_name" placeholder="مثال: سارة" autocomplete="off" /></div>
+              <div class="field"><label>الجنس / Gender</label><select id="pb_gender"><option value="female">أنثى / Female</option><option value="male">ذكر / Male</option></select></div>
+              <div class="field"><label>تاريخ الميلاد / Birth Date *</label><input id="pb_date" type="date" /></div>
+              <div class="field"><label>المدينة والدولة / City</label><input id="pb_city" placeholder="مثال: جدة، السعودية" autocomplete="off" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div id="form-error" style="color:#ff8a6b;font-size:0.86rem;margin-top:8px;display:none;"></div>
 
       <div class="vip-row" id="vip-row" style="display:none;">
@@ -353,7 +419,9 @@
       <div class="btn-row">
         <button class="btn-orange" id="btn-free" onclick="generateReport()">أنشئ تقرير تحليل الشخصية الآن (مجاناً)</button>
         <button class="btn-orange" id="btn-use-credit" style="display:none;" onclick="generateWithCredit()">استخدم رصيد (1) — أنشئ التقرير الآن</button>
+        <button class="btn-orange" id="btn-use-match" style="display:none;" onclick="generateMatchWithCredit()">أنشئ دليل التوافق الآن</button>
         <button class="btn-orange" id="btn-buy-card" style="display:none;" onclick="startCardCheckout()">شراء التقرير بالبطاقة / Apple Pay</button>
+        <button class="btn-outline" id="btn-match-example" style="display:none;" onclick="loadInspiringExample()">✨ شاهد مثالاً واقعياً ملهماً (الجوزاء + الحوت)</button>
         <button class="btn-outline" id="btn-checkout" style="display:none;" onclick="startCheckout()">أو ادفع بـ Stellar USDC ($0.50)</button>
         <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">تحميل / طباعة التقرير PDF</button>
         <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">حفظ ملف الذكاء الاصطناعي (.md)</button>
@@ -406,6 +474,8 @@
     let authToken = null;
     let authUser = null;
     let userCredits = 0;
+    let userMatchCredits = 0;
+    let appMode = 'single';
     let cardPaymentsEnabled = false;
     let paypalEnabled = false;
     let paypalSdkLoaded = false;
@@ -438,9 +508,10 @@
             loadSavedReports();
           } else {
             userCredits = 0;
+            userMatchCredits = 0;
             document.getElementById('auth-user-info').textContent = ar
-              ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرك الأول مجاناً + حفظ تقاريرك تلقائياً'
-              : '🎁 Sign in with Google now to get your 1st Report FREE + save reports automatically';
+              ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!'
+              : '🎁 Sign in with Google now for 2 Free Reports + 1 Free Compatibility Match!';
             document.getElementById('btn-google-login').style.display = 'inline-flex';
             document.getElementById('btn-google-logout').style.display = 'none';
             document.getElementById('saved-panel').style.display = 'none';
@@ -500,6 +571,7 @@
         const res = await fetch('/api/credits', { headers: authHeaders() });
         const data = await res.json();
         userCredits = Number(data.credits || 0);
+        userMatchCredits = Number(data.matchCredits || 0);
         paypalEnabled = Boolean(data.paypalEnabled);
         cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
         cardPriceLabel = data.cardPrice || '$1.35';
@@ -507,14 +579,64 @@
       } catch {}
     }
 
+    window.switchAppMode = function(mode) {
+      appMode = mode === 'match' ? 'match' : 'single';
+      document.getElementById('tab-single').classList.toggle('active', appMode === 'single');
+      document.getElementById('tab-match').classList.toggle('active', appMode === 'match');
+      document.getElementById('single-form-grid').style.display = appMode === 'single' ? 'grid' : 'none';
+      document.getElementById('match-form-wrap').style.display = appMode === 'match' ? 'block' : 'none';
+      document.getElementById('form-error').style.display = 'none';
+      applyUiLanguage();
+    };
+
     function updateActionButtons() {
       const ar = document.getElementById('language').value === 'ar';
       const btnFree = document.getElementById('btn-free');
       const btnUseCredit = document.getElementById('btn-use-credit');
+      const btnUseMatch = document.getElementById('btn-use-match');
       const btnBuyCard = document.getElementById('btn-buy-card');
+      const btnMatchEx = document.getElementById('btn-match-example');
       const btnStellar = document.getElementById('btn-checkout');
       const meta = document.getElementById('meta');
 
+      btnMatchEx.style.display = appMode === 'match' ? 'inline-block' : 'none';
+      btnMatchEx.textContent = ar ? '✨ شاهد مثالاً واقعياً ملهماً (الجوزاء + الحوت)' : '✨ View Real-Life Example (Gemini + Pisces)';
+
+      if (appMode === 'match') {
+        btnFree.style.display = 'none';
+        btnUseCredit.style.display = 'none';
+        btnStellar.style.display = 'none';
+        document.getElementById('vip-row').style.display = 'none';
+
+        const totalForMatch = userMatchCredits + userCredits;
+        if (authUser && totalForMatch > 0) {
+          meta.innerHTML = `<span class="pill price">${ar ? `رصيدك: ${userMatchCredits} توافق · ${userCredits} تقرير` : `Credits: ${userMatchCredits} Match · ${userCredits} Report`}</span>`;
+          btnUseMatch.style.display = 'inline-block';
+          btnUseMatch.textContent = userMatchCredits > 0
+            ? (ar ? `استخدم رصيد التوافق المجاني (${userMatchCredits}) — أنشئ الدليل الآن` : `Use Free Match Credit (${userMatchCredits}) — Generate Guide`)
+            : (ar ? `استخدم 1 رصيد (${userCredits} متاح) — أنشئ دليل التوافق` : `Use 1 Credit (${userCredits} left) — Generate Compatibility`);
+          btnBuyCard.style.display = cardPaymentsEnabled ? 'inline-block' : 'none';
+          btnBuyCard.className = 'btn-outline';
+          btnBuyCard.textContent = ar ? `شراء رصيد إضافي (${cardPriceLabel})` : `Buy Extra Credit (${cardPriceLabel})`;
+        } else if (!authUser) {
+          meta.innerHTML = `<span class="pill price">${ar ? `أول توافق مجاناً · ثم ${cardPriceLabel}` : `1st Match FREE · then ${cardPriceLabel}`}</span>`;
+          btnUseMatch.style.display = 'none';
+          btnBuyCard.style.display = 'inline-block';
+          btnBuyCard.className = 'btn-orange';
+          btnBuyCard.textContent = ar
+            ? '🎁 سجّل بـ Google واحصل على 2 تقرير + 1 توافق مجاناً'
+            : '🎁 Sign in with Google — 2 Reports + 1 Match FREE';
+        } else {
+          meta.innerHTML = `<span class="pill price">${cardPriceLabel} (PayPal / Card)</span>`;
+          btnUseMatch.style.display = 'none';
+          btnBuyCard.style.display = 'inline-block';
+          btnBuyCard.className = 'btn-orange';
+          btnBuyCard.textContent = ar ? `شراء رصيد توافق عبر PayPal / البطاقة (${cardPriceLabel})` : `Pay with PayPal / Card (${cardPriceLabel})`;
+        }
+        return;
+      }
+
+      btnUseMatch.style.display = 'none';
       if (isDemoMode) {
         meta.innerHTML = `<span class="pill price">${ar ? 'تجربة مجانية' : 'Free Launch Access'}</span>`;
         btnFree.style.display = 'inline-block';
@@ -527,11 +649,10 @@
 
       btnFree.style.display = 'none';
       document.getElementById('vip-row').style.display = 'flex';
-      // Hide Stellar Testnet $0.50 crypto button when PayPal/Card is active so human buyers are never confused
       btnStellar.style.display = cardPaymentsEnabled ? 'none' : 'inline-block';
 
       if (authUser && userCredits > 0) {
-        meta.innerHTML = `<span class="pill price">${ar ? `رصيدك المتاح: ${userCredits} تقرير` : `Available Credits: ${userCredits}`}</span>`;
+        meta.innerHTML = `<span class="pill price">${ar ? `رصيدك: ${userCredits} تقرير · ${userMatchCredits} توافق` : `Credits: ${userCredits} Report · ${userMatchCredits} Match`}</span>`;
         btnUseCredit.style.display = 'inline-block';
         btnUseCredit.textContent = ar
           ? `استخدم رصيد (1 من ${userCredits}) — أنشئ التقرير الآن`
@@ -540,13 +661,13 @@
         btnBuyCard.className = 'btn-outline';
         btnBuyCard.textContent = ar ? `شراء رصيد إضافي (${cardPriceLabel})` : `Buy Extra Credit (${cardPriceLabel})`;
       } else if (!authUser && cardPaymentsEnabled) {
-        meta.innerHTML = `<span class="pill price">${ar ? `أول تقرير مجاناً · ثم ${cardPriceLabel}` : `1st Report FREE · then ${cardPriceLabel}`}</span>`;
+        meta.innerHTML = `<span class="pill price">${ar ? `2 تقرير + 1 توافق مجاناً · ثم ${cardPriceLabel}` : `2 Reports + 1 Match FREE · then ${cardPriceLabel}`}</span>`;
         btnUseCredit.style.display = 'none';
         btnBuyCard.style.display = 'inline-block';
         btnBuyCard.className = 'btn-orange';
         btnBuyCard.textContent = ar
-          ? '🎁 سجّل بحساب Google واحصل على تقريرك الأول مجاناً'
-          : '🎁 Sign in with Google — Get Your 1st Report FREE';
+          ? '🎁 سجّل بحساب Google واحصل على 2 تقرير + 1 توافق مجاناً'
+          : '🎁 Sign in with Google — 2 Reports + 1 Match FREE';
       } else {
         meta.innerHTML = `<span class="pill price">${cardPaymentsEnabled ? `${cardPriceLabel} (PayPal / Visa / Card)` : '$0.50 USDC (Stellar)'}</span>`;
         btnUseCredit.style.display = 'none';
@@ -714,7 +835,10 @@
       const res = await fetch('/api/reports/' + id, { headers: authHeaders() });
       if (!res.ok) return;
       const data = await res.json();
-      if (data.report) renderFullReport(data.report);
+      if (data.report) {
+        if (data.report.type === 'compatibility') renderCompatibilityReport(data.report);
+        else renderFullReport(data.report);
+      }
     };
 
     window.deleteSavedReport = async function(id) {
@@ -722,16 +846,170 @@
       loadSavedReports();
     };
 
+    window.generateMatchWithCredit = async function() {
+      const ar = document.getElementById('language').value === 'ar';
+      const errEl = document.getElementById('form-error');
+      const payload = {
+        language: ar ? 'ar' : 'en',
+        relationship_type: document.getElementById('rel_type').value,
+        person_a: {
+          full_name: document.getElementById('pa_name').value.trim(),
+          gender: document.getElementById('pa_gender').value,
+          birth_date: document.getElementById('pa_date').value.trim(),
+          birth_city: document.getElementById('pa_city').value.trim()
+        },
+        person_b: {
+          full_name: document.getElementById('pb_name').value.trim(),
+          gender: document.getElementById('pb_gender').value,
+          birth_date: document.getElementById('pb_date').value.trim(),
+          birth_city: document.getElementById('pb_city').value.trim()
+        }
+      };
+      if (!payload.person_a.full_name || !payload.person_a.birth_date || !payload.person_b.full_name || !payload.person_b.birth_date) {
+        errEl.textContent = ar ? 'يرجى إدخال اسم وتاريخ ميلاد الشخصين أولاً.' : 'Please enter Name and Birth Date for both Person A and Person B.';
+        errEl.style.display = 'block';
+        return;
+      }
+      errEl.style.display = 'none';
+      const root = document.getElementById('report-root');
+      root.innerHTML = `<div class="report">${ar ? 'جاري قراءة الخريطتين الفلكيتين وإعداد دليل التوافق والمكاسب المشتركة...' : 'Analyzing both charts & crafting your positive Relationship Guide...'}</div>`;
+      const res = await fetch('/api/compatibility/generate-with-credit', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        root.innerHTML = `<div class="report" style="color:#F24F26;">${data.error}</div>`;
+        return;
+      }
+      userCredits = Number(data.remainingCredits ?? userCredits);
+      userMatchCredits = Number(data.remainingMatchCredits ?? userMatchCredits);
+      creditChatToken = data.chatToken;
+      paidOrderMemo = null;
+      vipSessionToken = null;
+      updateActionButtons();
+      renderCompatibilityReport(data.report);
+      if (data.savedId) loadSavedReports();
+    };
+
+    window.loadInspiringExample = async function() {
+      const ar = document.getElementById('language').value === 'ar';
+      const root = document.getElementById('report-root');
+      root.innerHTML = `<div class="report">${ar ? 'جاري تحميل المثال الواقعي الملهم (الجوزاء + الحوت)...' : 'Loading inspiring real-life example (Gemini + Pisces)...'}</div>`;
+      try {
+        const res = await fetch('/api/compatibility/example?lang=' + (ar ? 'ar' : 'en'));
+        const data = await res.json();
+        if (!res.ok || !data.report) throw new Error(data.error || 'Could not load example');
+        renderCompatibilityReport(data.report, true);
+      } catch (err) {
+        root.innerHTML = `<div class="report" style="color:#F24F26;">${err.message}</div>`;
+      }
+    };
+
+    function renderCompatibilityReport(d, isExample = false) {
+      currentReport = d;
+      chatHistory = [];
+      const ar = d.language !== 'en';
+      document.getElementById('btn-pdf').style.display = 'inline-block';
+      document.getElementById('btn-md').style.display = 'none';
+      const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+      document.getElementById('report-root').innerHTML = `
+        <article class="report" dir="${ar ? 'rtl' : 'ltr'}">
+          ${isExample ? `<div style="background:#fff3ef;border:1.5px solid #F24F26;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;"><strong>${ar ? '✨ مثال واقعي ملهم (الجوزاء الهوائي + الحوت المائي):' : '✨ Inspiring Real-Life Example (Gemini Air + Pisces Water):'}</strong> ${ar ? 'شاهد كيف يكون التقرير إيجابياً وعملياً بالكامل بدون نسب توافق أو أحكام — ثم أدخل بياناتك وبيانات من تحب بالأعلى لتجربة توافقك الأول مجاناً!' : 'See how positive, practical, and non-judgmental your Relationship Guide is — then enter your own two birth dates above to claim your FREE Compatibility Guide!'}</div>` : ''}
+          <div style="margin-bottom:18px;">${d.headerSvg || ''}</div>
+
+          <div class="section-note" style="margin-bottom:18px;">${esc(d.disclaimer)}</div>
+
+          <section class="section">
+            <div class="section-title"><span class="section-num">1</span>${ar ? 'كيمياء العناصر بينكما (الفكر · الطاقة · الأمان · المشاعر)' : 'Element Chemistry (Thinkers · Energy · Security · Feelings)'}</div>
+            <div class="mars-box" style="margin-top:0;">
+              <div style="font-size:0.82rem;font-weight:700;color:#F24F26;margin-bottom:4px;">${esc(d.elementChemistry?.badge)}</div>
+              <h3 style="color:#393747;margin:0 0 8px;">${esc(d.elementChemistry?.headline)}</h3>
+              <p style="margin:0;color:#393747;">${esc(d.elementChemistry?.summary)}</p>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-title"><span class="section-num">2</span>${ar ? 'نقاط التوازن التكميلي الحقيقية (180° — كيف يكمل كل طرف الآخر)' : 'True Complementary Balance (~180° — How You Steady Each Other)'}</div>
+            ${(d.balancingCatches || []).length
+              ? `<div class="summary-grid">${d.balancingCatches.map(c => `<div class="sum-card" style="border-top:3px solid #F24F26;"><h3>${esc(c.title)}</h3><p style="margin:0;font-size:0.9rem;color:#393747;">${esc(c.advice)}</p></div>`).join('')}</div>`
+              : `<div class="section-note">${ar ? 'التوازن بينكما يأتي عبر تنوع العناصر والتكامل اليومي الموضح في الفرص المشتركة أدناه.' : 'Your balance unfolds through your complementary elements and the mutual-gain synergies below.'}</div>`}
+          </section>
+
+          ${(d.samePageCatches || []).length ? `
+          <section class="section">
+            <div class="section-title"><span class="section-num">3</span>${ar ? 'نقاط الانسجام السهل (على نفس الصفحة)' : 'Naturally On the Same Page'}</div>
+            <div class="summary-grid">${d.samePageCatches.map(c => `<div class="dos-card"><h3>${esc(c.title)}</h3><p style="margin:0;font-size:0.9rem;color:#393747;">${esc(c.advice)}</p></div>`).join('')}</div>
+          </section>` : ''}
+
+          <section class="section">
+            <div class="section-title"><span class="section-num">4</span>${ar ? 'اختلافات طبيعية في الاهتمامات (ليست خلافاً!) + كيف تتعامل معها بهدوء' : 'Different Interests (Normal — Not Conflict!) & Calm Tips'}</div>
+            ${(d.differentWorldCatches || []).length
+              ? `<div class="summary-grid">${d.differentWorldCatches.map(c => `<div class="donts-card"><h3>${esc(c.title)}</h3><p style="margin:0;font-size:0.9rem;color:#393747;">${esc(c.advice)}</p></div>`).join('')}</div>`
+              : `<div class="section-note">${ar ? 'الاحتكاكات المباشرة قليلة جداً بينكما — يكفي احترام مساحة كل طرف وهواياته الخاصة دون أخذ اختلاف الاهتمامات بشكل شخصي.' : 'Direct friction is minimal here — simply respect each person’s unique hobbies and rhythm without taking differences personally.'}</div>`}
+          </section>
+
+          <section class="section">
+            <div class="section-title"><span class="section-num">5</span>${ar ? `كيف تكسب قلب وتقدير كل طرف (10 مفاتيح أساسية لـ ${esc(d.personA?.name)} و${esc(d.personB?.name)})` : `10 Essential Keys to Win Each Other's Heart (${esc(d.personA?.name)} & ${esc(d.personB?.name)})`}</div>
+            <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+              <div class="sum-card">
+                <h3 style="color:#F24F26;">${ar ? `مفاتيح التعامل مع ${esc(d.personA?.name)}` : `Keys for Understanding ${esc(d.personA?.name)}`}</h3>
+                ${(d.corePersonA || []).map(x => `<div style="margin:10px 0;padding-bottom:8px;border-bottom:1px solid #f0f0f2;"><strong>${esc(x.area)}</strong> <span style="font-size:0.78rem;color:#737373;">(${esc(x.elementRole)})</span><div style="font-size:0.88rem;margin-top:3px;">${esc(x.insight)}</div></div>`).join('')}
+              </div>
+              <div class="sum-card">
+                <h3 style="color:#F24F26;">${ar ? `مفاتيح التعامل مع ${esc(d.personB?.name)}` : `Keys for Understanding ${esc(d.personB?.name)}`}</h3>
+                ${(d.corePersonB || []).map(x => `<div style="margin:10px 0;padding-bottom:8px;border-bottom:1px solid #f0f0f2;"><strong>${esc(x.area)}</strong> <span style="font-size:0.78rem;color:#737373;">(${esc(x.elementRole)})</span><div style="font-size:0.88rem;margin-top:3px;">${esc(x.insight)}</div></div>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-title"><span class="section-num">6</span>${ar ? '✨ فرص المكسب المشترك التي لا يجب أن تفوّتاها معاً' : '✨ Untapped Mutual-Gain Opportunities You Shouldn’t Miss Together'}</div>
+            <div class="summary-grid">
+              ${(d.mutualGains || []).map(g => `
+                <div class="gain-card">
+                  <span class="gain-tag">${esc(g.area)}</span>
+                  <h4>${esc(g.title)}</h4>
+                  <p>${esc(g.detail)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </article>
+      `;
+
+      renderAgentPanel({
+        ...d,
+        dir: ar ? 'rtl' : 'ltr',
+        subject: { name: `${d.personA?.name || ''} & ${d.personB?.name || ''}` }
+      });
+    }
+
     window.applyUiLanguage = function() {
       const ar = document.getElementById('language').value === 'ar';
+      const lm = document.getElementById('language_match');
+      if (lm) lm.value = ar ? 'ar' : 'en';
       const bar = document.getElementById('control-bar');
       bar.setAttribute('dir', ar ? 'rtl' : 'ltr');
-      document.getElementById('hero-title').textContent = ar
-        ? 'تحليل الشخصية الشامل من البرج والخريطة الفلكية'
-        : 'Official Zodiac & Natal Chart Character Report';
-      document.getElementById('hero-cta').textContent = ar
-        ? 'أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!'
-        : 'Enter a person’s name, birth date, and city & country below to instantly generate an official Zodiac & Natal Chart character report (strengths, outer & inner traits, how to deal with them) — plus a live AI Advisor!';
+      document.getElementById('tab-single').textContent = ar ? 'تحليل شخصية فردية' : 'Single Character Profile';
+      document.getElementById('tab-match').textContent = ar ? '✨ توافق شخصين ودليل العلاقة (جديد)' : '✨ Two-Person Compatibility Guide (New)';
+      if (appMode === 'match') {
+        document.getElementById('hero-title').textContent = ar
+          ? 'دليل التوافق وفهم العلاقة بين شخصين (إيجابي 100%)'
+          : 'Two-Person Zodiac & Character Compatibility Guide (100% Positive)';
+        document.getElementById('hero-cta').textContent = ar
+          ? 'بدون نسب توافق أو أحكام سلبية! أدخل بيانات الشخصين ونوع العلاقة لتكتشف نقاط التوازن (180°)، كيمياء العناصر (الفكر · الطاقة · الأمان · المشاعر)، كيف تتعامل مع اختلاف الاهتمامات، وفرص المكسب المشترك بينكما!'
+          : 'Zero scores or negative labels! Enter both people & your relationship type to uncover 180° balancing strengths, element chemistry (Thinkers · Energy · Security · Feelings), calm tips for different interests, and untapped mutual-gain opportunities!';
+      } else {
+        document.getElementById('hero-title').textContent = ar
+          ? 'تحليل الشخصية الشامل من البرج والخريطة الفلكية'
+          : 'Official Zodiac & Natal Chart Character Report';
+        document.getElementById('hero-cta').textContent = ar
+          ? 'أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!'
+          : 'Enter a person’s name, birth date, and city & country below to instantly generate an official Zodiac & Natal Chart character report (strengths, outer & inner traits, how to deal with them) — plus a live AI Advisor!';
+      }
       document.getElementById('lbl-name').textContent = ar ? 'اسم الشخص *' : 'Person Name *';
       document.getElementById('full_name').placeholder = ar ? 'مثال: ناصر' : 'e.g., Nasser';
       document.getElementById('lbl-gender').textContent = ar ? 'الجنس *' : 'Gender *';
@@ -744,8 +1022,8 @@
       document.getElementById('btn-md').textContent = ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Knowledge (.md)';
       if (!authUser) {
         document.getElementById('auth-user-info').textContent = ar
-          ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرك الأول مجاناً + حفظ تقاريرك تلقائياً'
-          : '🎁 Sign in with Google now to get your 1st Report FREE + save reports automatically';
+          ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!'
+          : '🎁 Sign in with Google now for 2 Free Reports + 1 Free Compatibility Match!';
       }
       updateActionButtons();
     };
@@ -1219,9 +1497,11 @@
       log.scrollTop = log.scrollHeight;
 
       try {
-        let endpoint = '/demo/natal-chat';
+        let endpoint = currentReport?.type === 'compatibility' ? '/api/compatibility/chat' : '/demo/natal-chat';
         const body = { report: currentReport, question, history: chatHistory };
-        if (creditChatToken) {
+        if (currentReport?.type === 'compatibility') {
+          if (creditChatToken) body.chatToken = creditChatToken;
+        } else if (creditChatToken) {
           endpoint = '/api/credits/chat';
           body.chatToken = creditChatToken;
         } else if (paidOrderMemo) {

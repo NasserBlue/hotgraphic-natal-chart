@@ -48,7 +48,7 @@ const KNOWN_CITY_TZ = [
 
 const cityTzCache = new Map();
 
-async function resolveCityTimezone(city) {
+export async function resolveCityTimezone(city) {
   const clean = String(city || "").trim();
   if (!clean) return "UTC";
   if (cityTzCache.has(clean.toLowerCase())) return cityTzCache.get(clean.toLowerCase());

@@ -304,6 +304,8 @@ export function renderLlmsTxt(articles, baseUrl) {
 - [A2A Agent Card](${baseUrl}/.well-known/agent.json): Agent-to-Agent capability metadata.
 - \`POST ${baseUrl}/paid/natal-chart\` ($0.50 USDC via x402): Generate full structured Zodiac & Natal Chart character profile JSON + SVG visuals.
 - \`POST ${baseUrl}/paid/natal-chat\` ($0.10 USDC via x402): Ask follow-up relationship, career, or communication questions grounded in a profile.
+- \`POST ${baseUrl}/paid/compatibility\` ($0.50 USDC via x402): Two-person positive Zodiac & Natal Chart Compatibility Guide (180° balancing catches, Air/Fire/Earth/Water dynamics, 90° different-interests guidance, 5+5 core insights, and 4–6 mutual-gain opportunities — zero negative scores).
+- \`POST ${baseUrl}/paid/compatibility-chat\` ($0.10 USDC via x402): Ask follow-up questions to the live AI Relationship Advisor grounded in both charts.
 
 ## All 12 Zodiac Sign Character Guides (Arabic & English)
 ${signLines}

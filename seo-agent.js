@@ -100,7 +100,14 @@ export async function generateCustomerProfileWithGemini({
   existingTitles = []
 } = {}) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash";
+  const models = [
+    process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
+    process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash"
+  ].filter((v, i, a) => v && a.indexOf(v) === i);
   if (!apiKey) throw new Error("GEMINI_API_KEY is required.");
 
   const prompt = `أنت خبير تسويق رقمي وخبير SEO متخصص في الجمهور العربي (السعودية، الخليج، العراق، ليبيا، تونس، والعالم العربي).
@@ -131,31 +138,43 @@ ${existingTitles.length ? `مقالات منشورة مسبقاً (لا تكرر
 }
 ملاحظة مهمة: ضع 10 أفكار مقالات جديدة وعالية البحث في مصفوفة articleIdeas، بأسلوب إيجابي وعملي يربط القارئ بتجربة تحليل الشخصية المجاني لأول مرة.`;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 35000);
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-        })
+  let lastErr = "Gemini request failed";
+  for (const model of models) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 55000);
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.7
+            }
+          })
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        lastErr = data.error?.message || `Gemini HTTP ${res.status}`;
+        continue;
       }
-    );
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const textPart = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-    const profile = JSON.parse(textPart.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
-    profile.generatedAt = new Date().toISOString();
-    return profile;
-  } finally {
-    clearTimeout(timer);
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const textPart = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
+      const profile = JSON.parse(textPart.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
+      profile.generatedAt = new Date().toISOString();
+      return profile;
+    } catch (err) {
+      lastErr = err.name === "AbortError" ? `Timed out waiting for ${model}` : err.message;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw new Error(lastErr);
 }
 
 export async function refreshCustomerProfile({ title, gscKeywords } = {}) {

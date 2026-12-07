@@ -302,7 +302,14 @@ ${urls.map((u) => `  <url><loc>${escHtml(u.loc)}</loc><priority>${u.priority}</p
  */
 export async function generateSeoArticleWithGemini({ topic, language = "ar", keywords = "", sourceNotes = "" }) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash";
+  const models = [
+    process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
+    process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash"
+  ].filter((v, i, a) => v && a.indexOf(v) === i);
   const ar = language !== "en";
 
   if (!apiKey) {
@@ -313,61 +320,84 @@ export async function generateSeoArticleWithGemini({ topic, language = "ar", key
     ? `أنت خبير SEO وكاتب محتوى عربي محترف لموقع تحليل الشخصية والأبراج HotGraphic (chart.hotgraphicksa.com).
 اكتب مقالاً أصلياً 100% (غير منسوخ أبداً لتجنب عقوبة المحتوى المكرر في جوجل)، بأسلوب إيجابي وعملي ومحترم حول الموضوع التالي:
 الموضوع: ${topic}
-الكلمات المفتاحية المستهدفة: ${keywords || topic}
-${sourceNotes ? `ملاحظات للإلهام فقط (أعد الصياغة بأسلوب جديد وأعمق تماماً ولا تنسخ): ${sourceNotes.slice(0, 1500)}` : ""}
+الكلمات المفتاحية: ${keywords || topic}
+${sourceNotes ? `ملاحظات للإلهام فقط (أعد الصياغة بأسلوب جديد تماماً ولا تنسخ): ${sourceNotes.slice(0, 1200)}` : ""}
 
-أعد النتيجة بصيغة JSON فقط بدون أي نص خارج JSON:
-{
-  "title": "عنوان جذاب ومحسّن لمحركات البحث (50-65 حرفاً)",
-  "slug": "short-english-url-slug-using-hyphens",
-  "meta_description": "وصف ميتا جذاب لجوجل (130-155 حرفاً)",
-  "keywords": "كلمة1, كلمة2, كلمة3, كلمة4",
-  "body_html": "محتوى المقال بوسوم HTML نظيفة فقط: <h2> و <h3> و <p> و <ul><li> (بدون <h1> أو <html> أو <script>)، بطول 600-900 كلمة، يتضمن نصائح عملية لكيفية التعامل ونقاط القوة، وينتهي بدعوة لطيفة لتجربة تحليل الشخصية المجاني."
-}`
+التزم تماماً بالتنسيق التالي فقط:
+TITLE: عنوان جذاب ومحسّن لجوجل (50-65 حرفاً)
+SLUG: short-english-url-slug-with-hyphens
+META: وصف ميتا جذاب لجوجل (130-155 حرفاً)
+KEYWORDS: كلمة1, كلمة2, كلمة3, كلمة4
+HTML:
+(اكتب هنا مقالاً بطول 450 إلى 650 كلمة بوسوم HTML نظيفة فقط: <h2> و <h3> و <p> و <ul><li> بدون <h1> أو <html> أو <script>، يشمل نقاط القوة ونصائح عملية للتعامل وينتهي بدعوة لطيفة لتجربة التقرير المجاني الأول.)`
     : `You are an expert SEO content writer for HotGraphic Character Profile & Natal Chart Analyzer (chart.hotgraphicksa.com).
 Write a 100% original, Google-safe, positive, practical SEO article on:
 Topic: ${topic}
 Target keywords: ${keywords || topic}
-${sourceNotes ? `Inspiration notes (rewrite completely fresh, zero copying): ${sourceNotes.slice(0, 1500)}` : ""}
+${sourceNotes ? `Inspiration notes (rewrite completely fresh, zero copying): ${sourceNotes.slice(0, 1200)}` : ""}
 
-Return ONLY valid JSON:
-{
-  "title": "Compelling SEO title (50-65 chars)",
-  "slug": "short-english-url-slug-using-hyphens",
-  "meta_description": "Compelling Google meta description (130-155 chars)",
-  "keywords": "keyword1, keyword2, keyword3, keyword4",
-  "body_html": "Clean HTML using only <h2>, <h3>, <p>, <ul><li> (no <h1>, <html>, or <script>), 600-900 words, with practical personality & communication advice."
-}`;
+Follow this exact plain-text format:
+TITLE: Compelling SEO title (50-65 chars)
+SLUG: short-english-url-slug-with-hyphens
+META: Compelling Google meta description (130-155 chars)
+KEYWORDS: keyword1, keyword2, keyword3, keyword4
+HTML:
+(Write 450-650 words using only clean HTML tags <h2>, <h3>, <p>, <ul><li> — no <h1>, <html>, or <script>.)`;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 35000);
-  try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-        })
+  let lastErr = "Gemini request failed";
+  for (const model of models) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.7 }
+          })
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        lastErr = data.error?.message || `Gemini HTTP ${res.status}`;
+        continue;
       }
-    );
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `Gemini HTTP ${res.status}`);
-    const parts = data.candidates?.[0]?.content?.parts || [];
-    const textPart = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-    const parsed = JSON.parse(textPart.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
-    return {
-      title: String(parsed.title || topic).trim(),
-      slug: slugify(parsed.slug || topic),
-      meta_description: String(parsed.meta_description || "").trim(),
-      keywords: String(parsed.keywords || keywords || topic).trim(),
-      language: ar ? "ar" : "en",
-      body_html: String(parsed.body_html || "").replace(/<script[\s\S]*?<\/script>/gi, "").trim()
-    };
-  } finally {
-    clearTimeout(timer);
+      const parts = data.candidates?.[0]?.content?.parts || [];
+      const raw = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
+      const cleaned = raw.replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
+      const pick = (label) => {
+        const m = cleaned.match(new RegExp(`^${label}:\\s*(.+)$`, "im"));
+        return m ? m[1].trim() : "";
+      };
+      const htmlIdx = cleaned.search(/^HTML:\s*/im);
+      const bodyHtml = (htmlIdx >= 0 ? cleaned.slice(htmlIdx).replace(/^HTML:\s*/i, "") : cleaned)
+        .replace(/^```html\s*/i, "")
+        .replace(/```\s*$/, "")
+        .replace(/<script[\s\S]*?<\/script>/gi, "")
+        .trim();
+
+      if (!bodyHtml || bodyHtml.length < 120) {
+        lastErr = `Empty article body from ${model}`;
+        continue;
+      }
+
+      return {
+        title: pick("TITLE") || topic,
+        slug: slugify(pick("SLUG") || topic),
+        meta_description: pick("META") || pick("TITLE") || topic,
+        keywords: pick("KEYWORDS") || keywords || topic,
+        language: ar ? "ar" : "en",
+        body_html: bodyHtml
+      };
+    } catch (err) {
+      lastErr = err.name === "AbortError" ? `Timed out waiting for ${model}` : err.message;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw new Error(lastErr);
 }

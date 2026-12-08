@@ -766,6 +766,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (isDemoMode) generateReport();
       else if (authUser && userCredits > 0) generateWithCredit();
+      else if (!authUser) signInWithGoogle();
+      else if (cardPaymentsEnabled) startCardCheckout();
     };
 
     window.compareSingleWithAnother = function(personObj) {

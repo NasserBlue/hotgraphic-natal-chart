@@ -96,7 +96,7 @@ const FACILITATOR_URL =
     : "https://x402.org/facilitator";
 const CHAT_PRICE = process.env.NATAL_CHAT_PRICE || "$0.10";
 
-const LAUNCH_MODE = process.env.FORCE_PAID === "true" ? "paid" : "free";
+const LAUNCH_MODE = process.env.DEMO_MODE === "true" ? "free" : "paid";
 
 const ADMIN_KEY = String(process.env.ADMIN_KEY || "hotgraphic-admin-2026").trim();
 
@@ -1036,6 +1036,18 @@ app.get("/.well-known/agent.json", (req, res) => {
         name: "AI Character & Communication Advisor",
         description: "Ask specific relationship, communication, or career questions grounded in a character profile ($0.10 USDC via POST /paid/natal-chat).",
         tags: ["zodiac", "advisor", "relationships", "communication", "arabic", "ai-agent"]
+      },
+      {
+        id: "compatibility",
+        name: "Two-Person Zodiac & Character Compatibility Guide",
+        description: "Positive, zero-score two-person compatibility guide in Arabic or English covering Sun+Moon chemistry, balance, challenges, rare mutual strengths & protective guidance ($0.50 USDC via POST /paid/compatibility).",
+        tags: ["compatibility", "zodiac", "relationships", "marriage", "family", "arabic", "ai-agent"]
+      },
+      {
+        id: "compatibility-chat",
+        name: "Two-Person Relationship AI Advisor",
+        description: "Ask practical follow-up questions about two people's relationship grounded in their compatibility report ($0.10 USDC via POST /paid/compatibility-chat).",
+        tags: ["compatibility", "advisor", "relationships", "communication", "arabic"]
       }
     ]
   });
@@ -1071,7 +1083,9 @@ app.get("/.well-known/x402.json", (req, res) => {
     openapi: `${baseUrl}/openapi.json`,
     resources: [
       `${baseUrl}/paid/natal-chart`,
-      `${baseUrl}/paid/natal-chat`
+      `${baseUrl}/paid/natal-chat`,
+      `${baseUrl}/paid/compatibility`,
+      `${baseUrl}/paid/compatibility-chat`
     ],
     endpoints: [
       {
@@ -1089,6 +1103,22 @@ app.get("/.well-known/x402.json", (req, res) => {
         asset: "USDC",
         description: "Ask follow-up questions to the live AI Character Advisor grounded in a profile",
         inputSchema: spec.paths["/paid/natal-chat"].post.requestBody.content["application/json"].schema
+      },
+      {
+        method: "POST",
+        url: `${baseUrl}/paid/compatibility`,
+        price: process.env.COMPATIBILITY_X402_PRICE || "$0.50",
+        asset: "USDC",
+        description: "Generate full Two-Person Positive Compatibility & Understanding Guide (EN/AR, Male/Female, 7 practical sections)",
+        inputSchema: spec.paths["/paid/compatibility"].post.requestBody.content["application/json"].schema
+      },
+      {
+        method: "POST",
+        url: `${baseUrl}/paid/compatibility-chat`,
+        price: CHAT_PRICE,
+        asset: "USDC",
+        description: "Ask follow-up questions to the live Relationship AI Advisor grounded in a two-person compatibility guide",
+        inputSchema: spec.paths["/paid/compatibility-chat"].post.requestBody.content["application/json"].schema
       }
     ]
   });

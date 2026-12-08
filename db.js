@@ -183,6 +183,7 @@ export async function grantUserCredits({ userId, userEmail = "", amount = 1 }) {
       user_id: userId,
       user_email: userEmail,
       credits: next,
+      match_credits: current.matchCredits,
       updated_at: new Date().toISOString()
     });
   if (error) {

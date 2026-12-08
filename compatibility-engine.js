@@ -49,11 +49,46 @@ const ELEMENT_META = {
 };
 
 const REL_LABELS = {
-  love: { en: "Marriage & Romantic Partnership", ar: "الزواج والعلاقة العاطفية", ctxAr: "في الحياة الزوجية والعاطفية", ctxEn: "in romantic & married life" },
-  family: { en: "Family Bond", ar: "العلاقة العائلية", ctxAr: "في المحيط العائلي", ctxEn: "within family life" },
-  friendship: { en: "Friendship", ar: "الصداقة", ctxAr: "في الصداقة والأنشطة المشتركة", ctxEn: "in friendship and hanging out" },
-  work: { en: "Work & Business Partnership", ar: "العمل والشراكة المهنية", ctxAr: "في العمل والمشاريع المشتركة", ctxEn: "at work and in business projects" },
-  general: { en: "General Understanding", ar: "فهم عام للعلاقة", ctxAr: "في التعامل اليومي", ctxEn: "in everyday interaction" }
+  love: {
+    en: "Marriage & Romantic Partnership",
+    ar: "الزواج والعلاقة العاطفية",
+    ctxAr: "في الحياة الزوجية والعاطفية (البيت، المودة، القرارات المشتركة، التخطيط للمستقبل)",
+    ctxEn: "in romantic & married life (home life, affection, joint decisions, future plans)",
+    gainsAr: "اختر 5 فرص مكسب مشترك حقيقية تناسب خريطتيهما في الزواج (مثل: الأهداف المالية أو المشاريع، تبادل العطاء والاهتمام، القرارات الأسرية، التطور الشخصي، أو الحوار الصادق).",
+    gainsEn: "Choose 5 authentic mutual-gain opportunities tailored to their charts in marriage/romance (e.g., shared goals/finances, receiving care, family decisions, mutual growth, honest dialogue)."
+  },
+  family: {
+    en: "Family Bond",
+    ar: "العلاقة العائلية",
+    ctxAr: "في العلاقة العائلية (الاجتماعات الأسرية، المساندة في القرارات العائلية، احترام الخصوصية والحدود، تبادل النصيحة والمودة العائلية)",
+    ctxEn: "in family life (family gatherings, backing each other in family decisions, personal boundaries, sharing advice & family warmth)",
+    gainsAr: "اختر 5 فرص مكسب مشترك عائلية حقيقية تناسب خريطتيهما (مثل: تماسك الأسرة وتخفيف التوتر، تبادل الحكمة والمشورة، تنظيم المسؤوليات والمناسبات العائلية، تشجيع نجاح كل فرد، أو السند النفسي وقت الأزمات — بدون تكرار أفكار الزواج!).",
+    gainsEn: "Choose 5 authentic family-specific mutual gains tailored to their charts (e.g., family harmony, sharing wisdom & advice, organizing family responsibilities, cheering personal milestones, reliable emotional backing — NOT romantic clichés!)."
+  },
+  friendship: {
+    en: "Friendship",
+    ar: "الصداقة",
+    ctxAr: "في الصداقة (الطلعات والهوايات، الفضفضة الصادقة، السفر والأنشطة، تبادل النصيحة، والوقوف معاً في الأوقات الصعبة)",
+    ctxEn: "in friendship (hanging out, hobbies, road trips, honest venting, practical advice, showing up in tough moments)",
+    gainsAr: "اختر 5 فرص مكسب مشترك للصداقة تناسب خريطتيهما (مثل: تجارب وهوايات جديدة، العصف الذهني وحل المشكلات، توسيع دائرة العلاقات، الوفاء والمساندة المعنوية، أو تحفيز الطموح الشخصي).",
+    gainsEn: "Choose 5 authentic friendship mutual gains tailored to their charts (e.g., new hobbies & adventures, honest brainstorming, expanding opportunities, loyal moral support, motivating personal goals)."
+  },
+  work: {
+    en: "Work & Business Partnership",
+    ar: "العمل والشراكة المهنية",
+    ctxAr: "في العمل والشراكة المهنية (الاجتماعات، توزيع المهام، ضغط المواعيد، التفاوض مع العملاء، وحل مشكلات العمل)",
+    ctxEn: "at work & in business (meetings, delegating roles, deadlines, client pitches, solving operational challenges)",
+    gainsAr: "اختر 5 فرص مكسب مهني وتجاري تناسب خريطتيهما (مثل: توزيع القيادة والتنفيذ، تطوير المنتجات أو الأفكار، كسب العملاء والتواصل، اتخاذ قرارات تجارية أذكى، أو إدارة ضغط المشاريع بنجاح).",
+    gainsEn: "Choose 5 authentic work/business mutual gains tailored to their charts (e.g., splitting strategy vs execution, product innovation, client communication, smarter business decisions, calm crisis handling)."
+  },
+  general: {
+    en: "General Understanding",
+    ar: "فهم عام للعلاقة",
+    ctxAr: "في التعامل اليومي والمواقف الاجتماعية المشتركة",
+    ctxEn: "in everyday interactions and shared social settings",
+    gainsAr: "اختر 5 فرص مكسب مشترك عملية تناسب خريطتيهما في الحياة اليومية والتعاون وتبادل الخبرات.",
+    gainsEn: "Choose 5 practical mutual-gain opportunities tailored to their charts in everyday life and collaboration."
+  }
 };
 
 function angleDiff(a, b) {
@@ -404,45 +439,43 @@ function buildDeterministicCoreBlueprint(reportA, reportB, signals, rel, ar) {
     crossResonance: exactCross.map((l) => `${l.pair} (${l.relation})`)
   };
 
-  // Build 5 varied, deeply human Balance & Flow pillars — ALWAYS reserving Pillar #2 for the Inner-Heart / Emotional Containment Bridge!
+  // Build 4-5 chart-driven Balance & Flow signals purely from THESE TWO SPECIFIC CHARTS (zero generic scenarios!)
   const flowAnchors = [];
-  // Pillar 1: Dialogue, Mental Spark & Lively Chemistry (Sun/Mercury or top same-page link)
-  flowAnchors.push(`Pillar 1 [Lively Dialogue & Mental Spark]: How ${nA}'s ${sunA?.signName}/${mercA?.signName} curiosity sparks immediate warmth & excitement with ${nB}'s ${sunB?.signName}/${moonB?.signName}`);
-  // Pillar 2 (ALWAYS LOCKED!): Deep Quiet Emotional Understanding Without Over-Questioning (Moon A <-> Moon B & Outer/Inner bridge!)
-  const crossNote = exactCross.length ? ` (cross-match: ${exactCross[0].pair})` : "";
-  flowAnchors.push(`Pillar 2 [Quiet Emotional Support & Preparing the Atmosphere Without Too Many Questions]: How ${nA}'s inner side (${moonA?.signName}/${moonA?.elementKey}) senses ${nB}'s state (${sunB?.signName}/${moonB?.signName})${crossNote} — knowing how to read ${nB} quietly and prepare a calm, comfortable environment without overwhelming ${nB} with questions, while ${nB}'s warmth brings genuine emotional life to daily routine.`);
-  // Pillar 3: Top 180° Complementary Balance (or practical/vision complement)
-  if (signals.groupedBalances.length) {
-    const b0 = signals.groupedBalances[0];
-    flowAnchors.push(`Pillar 3 [Complementary 180° Life Balance]: ${nA}[${b0.aPlanets.join("+")}] naturally balances ${nB}[${b0.bPlanets.join("+")}] in real decisions and daily rhythm`);
-  } else {
-    flowAnchors.push(`Pillar 3 [Practical Planning Meets Inspired Vision]: How ${nA}'s practical clarity and ${nB}'s deep intuition turn plans into something both grounded and soulful`);
+  for (const b of signals.groupedBalances.slice(0, 3)) {
+    flowAnchors.push(`180° Complementary Balance: ${nA}[${b.aPlanets.join("+")}] balances ${nB}[${b.bPlanets.join("+")}] — explain how these exact real traits complete each other in ${rel.en}`);
   }
-  // Pillar 4: Spontaneous Joy, Ease & Authentic Self-Expression (Venus/same-page)
-  const sp0 = signals.samePage[0] || `${nA} Venus(${venA?.signName}) + ${nB} Venus(${venB?.signName})`;
-  flowAnchors.push(`Pillar 4 [Spontaneous Joy & Natural Ease]: ${sp0} — the effortless humor, lightness, and emotional honesty that fills the room when they relax together`);
-  // Pillar 5: Stability vs Renewal Rhythm (2nd 180° balance or Mars/Jupiter/Saturn)
-  if (signals.groupedBalances.length > 1) {
-    const b1 = signals.groupedBalances[1];
-    flowAnchors.push(`Pillar 5 [Balancing Order & Freshness]: ${nA}[${b1.aPlanets.join("+")}] complements ${nB}[${b1.bPlanets.join("+")}] so life stays neither rigid/boring nor chaotic`);
-  } else {
-    flowAnchors.push(`Pillar 5 [Balancing Stability & Renewal]: Combining ${nA}'s ${marsA?.signName}/${satA?.signName} grounding with ${nB}'s ${marsB?.signName}/${jupB?.signName} freshness so life never feels dull or chaotic`);
+  if (exactCross.length) {
+    const c = exactCross[0];
+    const hasWaterMoonOrSun = [sunA, moonA, sunB, moonB].some((p) => p?.elementKey === "Water");
+    const extraHint = hasWaterMoonOrSun
+      ? " (subtle unspoken emotional intuition — sensing each other's mood calmly without over-questioning)"
+      : " (natural core alignment between one person's outward style and the other's inner world)";
+    flowAnchors.push(`Core Outer-Inner Bridge: ${c.pair} [${c.relation}]${extraHint}`);
+  }
+  for (const sp of signals.samePage.slice(0, 2)) {
+    if (flowAnchors.length < 5) flowAnchors.push(`Natural Same-Page Element Flow: ${sp}`);
+  }
+  if (flowAnchors.length < 4) {
+    flowAnchors.push(`Communication & Perspective Synergy: ${nA} Mercury(${mercA?.signName}: ${mercA?.balanced}) + ${nB} Mercury(${mercB?.signName}: ${mercB?.balanced})`);
+  }
+  if (flowAnchors.length < 5) {
+    flowAnchors.push(`Appreciation & Enjoyment Synergy: ${nA} Venus(${venA?.signName}: ${venA?.houseShort}) + ${nB} Venus(${venB?.signName}: ${venB?.houseShort})`);
   }
 
   const challengeAnchors = [];
   const aThinker = ["Air", "Earth"].includes(sunA?.elementKey);
   const bThinker = ["Air", "Earth"].includes(sunB?.elementKey);
-  const aFeeler = ["Water", "Fire"].includes(sunA?.elementKey);
-  const bFeeler = ["Water", "Fire"].includes(sunB?.elementKey);
-  if ((aThinker && bFeeler) || (bThinker && aFeeler)) {
+  const aWater = sunA?.elementKey === "Water" || moonA?.elementKey === "Water";
+  const bWater = sunB?.elementKey === "Water" || moonB?.elementKey === "Water";
+  if ((aThinker && bWater && !aWater) || (bThinker && aWater && !bWater) || (aThinker && sunB?.elementKey === "Water") || (bThinker && sunA?.elementKey === "Water")) {
     const logicP = aThinker ? nA : nB;
     const feelP = aThinker ? nB : nA;
-    challengeAnchors.push(`Logic Solutions vs Emotional Reassurance First: ${logicP} may jump straight to logical/practical solutions without emotions first, while ${feelP} needs warmth and emotional reassurance BEFORE discussing details or numbers.`);
+    challengeAnchors.push(`Logic Solutions vs Emotional Warmth First: ${logicP}(${(aThinker ? sunA : sunB)?.signName}) may jump straight to logical/practical fixes while ${feelP}(${(aThinker ? sunB : sunA)?.signName}) needs emotional reassurance FIRST.`);
   }
   for (const ch of signals.challenges.slice(0, 2)) {
-    if (challengeAnchors.length < 2) challengeAnchors.push(`~90° Pace/Interest Difference: ${ch}`);
+    if (challengeAnchors.length < 2) challengeAnchors.push(`~90° Natural Difference in Interests or Pace: ${ch}`);
   }
-  challengeAnchors.push(`Mars Drive Moment (do NOT block or argue head-on when heated): ${nA} Mars(${marsA?.signName}) vs ${nB} Mars(${marsB?.signName})`);
+  challengeAnchors.push(`Mars Action/Stress Style (never block or force-change in the heat of the moment): ${nA} Mars(${marsA?.signName}/${marsA?.elementKey}) vs ${nB} Mars(${marsB?.signName}/${marsB?.elementKey})`);
 
   const keysAAnchors = [
     `Outer mind & expression (${sunA?.signName} / ${mercA?.signName}): ${sunA?.balanced}`,
@@ -517,8 +550,8 @@ function normalizeNarrative(raw, fallback) {
     keysForA: cleanFlexible(raw.tipsToWinA || raw.keysForA, fallback.keysForA, 3, 3),
     keysForB: cleanFlexible(raw.tipsToWinB || raw.keysForB, fallback.keysForB, 3, 3),
     mutualGains: cleanGains(raw.mutualGains, fallback.mutualGains),
-    giftsFromAToB: cleanFlexible(raw.giftsFromAToB, fallback.giftsFromAToB, 3, 2),
-    giftsFromBToA: cleanFlexible(raw.giftsFromBToA, fallback.giftsFromBToA, 3, 2),
+    giftsFromAToB: cleanFlexible(raw.giftsFromAToB, fallback.giftsFromAToB, 3, 3),
+    giftsFromBToA: cleanFlexible(raw.giftsFromBToA, fallback.giftsFromBToA, 3, 3),
     avoidByAForB: cleanFlexible(raw.avoidByAForB, fallback.avoidByAForB, 3, 2),
     avoidByBForA: cleanFlexible(raw.avoidByBForA, fallback.avoidByBForA, 3, 2)
   };
@@ -536,9 +569,9 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
   // Fast, proven models ONLY (zero 48s-240s thinking models!)
   const primaryModel = process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const attempts = [
-    { model: primaryModel, temp: 0.55, useSeed: true },
-    { model: "gemini-flash-lite-latest", temp: 0.55, useSeed: true },
-    { model: primaryModel, temp: 0.5, useSeed: false }
+    { model: primaryModel, temp: 0.65, useSeed: true },
+    { model: "gemini-flash-lite-latest", temp: 0.65, useSeed: true },
+    { model: primaryModel, temp: 0.6, useSeed: false }
   ];
 
   const nA = reportA.subject.name;
@@ -563,20 +596,21 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
 4) مفاتيح كسب قلب وتقدير كل طرف:
    - كيف يكسب ${nB} قلب وتقدير ${nA} (tipsToWinA): ${JSON.stringify(bp.keysAAnchors)}
    - كيف يكسب ${nA} قلب وتقدير ${nB} (tipsToWinB): ${JSON.stringify(bp.keysBAnchors)}
-5) فرص المكسب المشترك الـ 5: المشاريع والدخل، حل المشكلات والقرارات، التطور الشخصي والدعم، الحوار والإنصات، تقبّل العطاء والاهتمام.
-6) نقاط القوة النادرة التي يستفيد منها كل طرف في الآخر (ميزات فريدة لا يجدها بسهولة في غيره):
-   - نقاط قوة نادرة في ${nA} تخدم احتياجات ${nB} (giftsFromAToB): ${JSON.stringify(bp.rareStrengthsAToB)}
-   - نقاط قوة نادرة في ${nB} تخدم احتياجات ${nA} (giftsFromBToA): ${JSON.stringify(bp.rareStrengthsBToA)}
-7) تصرفات يجب تجنّبها حتى لا يخسر أو يؤذي الطرف الآخر (2 إلى 3 نقاط فقط حسب ما هو مهم فعلاً بدون حشو!):
-   - ما قد يفعله ${nA} بطبعه ويجب تجنّبه حتى لا يخسر ${nB} (avoidByAForB): ${JSON.stringify(bp.avoidAToBAnchors)}
-   - ما قد يفعله ${nB} بطبعه ويجب تجنّبه حتى لا يخسر ${nA} (avoidByBForA): ${JSON.stringify(bp.avoidBToAAnchors)}
+5) فرص المكسب المشترك الـ 5 (مخصصة 100% لنوع العلاقة "${rel.ar}"!): ${rel.gainsAr}
+6) نقاط القوة النادرة (3 نقاط بالضبط لكل طرف! — ميزات فريدة لا يجدها بسهولة في غيره):
+   - 3 نقاط قوة نادرة في ${nA} تخدم احتياجات ${nB} (giftsFromAToB — يجب أن تكون 3 عناصر بالضبط!): ${JSON.stringify(bp.rareStrengthsAToB)}
+   - 3 نقاط قوة نادرة في ${nB} تخدم احتياجات ${nA} (giftsFromBToA — يجب أن تكون 3 عناصر بالضبط!): ${JSON.stringify(bp.rareStrengthsBToA)}
+7) إرشادات وقائية لما يتجنّبه كل طرف ليحافظ على الآخر (2 إلى 3 نقاط فقط حسب الأهمية بدون حشو!):
+   - إرشادات لـ ${nA} للحفاظ على ${nB} (avoidByAForB): ${JSON.stringify(bp.avoidAToBAnchors)}
+   - إرشادات لـ ${nB} للحفاظ على ${nA} (avoidByBForA): ${JSON.stringify(bp.avoidBToAAnchors)}
 
 قواعد الأسلوب الصارمة (مهم جداً!):
-- **ممنوع تماماً** الأسلوب الرومانسي المبالغ فيه أو الاستعارات الأدبية الساذجة (مثل: "رمادية الأيام"، "رياح التعب"، "المرفأ الدافئ"، "يستنشق طازج الحياة"، "سفينة الأسرة"، "يضحكان كطفلين"). الناس يريدون **فهماً نفسياً وعملياً حقيقياً** لا رواية عاطفية!
-- في القسم الثاني (balanceAndFlow): اشرح **بوضوح ومباشرة كيف ولماذا** يتكامل الطرفان في الواقع العملي، مع تنويع الأسلوب بين البطاقات وتجنّب تكرار قالب "أسلوب فلان يقابل طريقة فلان". في البطاقة الثانية تحديداً: اشرح الاحتواء الهادئ والدعم النفسي العملي عندما يمر أحدهما بضغط أو تعب.
+- **التخصيص الكامل لنوع العلاقة والشخصيتين:** كل موقف ومثال في التقرير يجب أن ينبع حصراً من طبيعة خريطة "${nA}" وخريطة "${nB}" وسياق **"${rel.ar}"** (${rel.ctxAr})! ممنوع استخدام قوالب أو أمثلة محفوظة جاهزة (لا تكرر مثلاً "العودة من العمل وكوب قهوة" أو "تأسيس مشروع منزلي" إلا إذا كانا يناسبان فعلاً خريطة هذين الشخصين ونوع علاقتهما!).
+- **ممنوع تماماً** الأسلوب الرومانسي المبالغ فيه أو الاستعارات الأدبية الساذجة (مثل: "رمادية الأيام"، "رياح التعب"، "المرفأ الدافئ"، "سفينة الأسرة"). الناس يريدون **فهماً نفسياً وعملياً حقيقياً** لا رواية عاطفية!
+- في القسم الثاني (balanceAndFlow): اشرح **بوضوح ومباشرة كيف ولماذا** يتكامل هذان الشخصان تحديداً، ونوّع أسلوب الكتابة بين البطاقات (لا تكرر صيغة "تفكير فلان يقابل نظرة فلان"!).
 - في القسم الأول (coreChemistry): أبرز فوراً أي تقاطع مهم بين الشخصية الخارجية لأحدهما والداخلية للآخر.
-- في القسم الرابع (tipsToWinA و tipsToWinB): التزم بالاتجاه الصحيح 100% واكتب detail من جملتين واضحتين + example عملي.
-- في القسم السادس (giftsFromAToB و giftsFromBToA): ركّز بدقة على القوة النادرة وكيف تشبع حاجة حقيقية ومحددة لدى الطرف الآخر.
+- في القسم الرابع (tipsToWinA و tipsToWinB): التزم بالاتجاه الصحيح 100% واجعل كل نصيحة مبنية على خريطة هذا الشخص الفريدة (3 نقاط لكل طرف، كل نقطة لها detail من جملتين واضحتين + example حقيقي مناسب لـ "${rel.ar}").
+- في القسم السادس (giftsFromAToB و giftsFromBToA): اكتب **3 نقاط بالضبط** لكل طرف، وركّز بدقة على القوة النادرة وكيف تشبع حاجة حقيقية ومحددة لدى الطرف الآخر.
 - في القسم السابع (avoidByAForB و avoidByBForA — **مهم جداً: بدون أي نقد أو تجريح للشخص!**):
   اعتمد سراً على ميول شخصية كل طرف المذكورة أعلاه لتعرف الخطأ المحتمل، **لكن ممنوع تماماً انتقاد الشخص أو وصفه بصفة سلبية** (مثل: "أنت تتكلم كثيراً" أو "أنت متسرع" أو "أنت متشتت").
   بدلاً من ذلك، وجّه له **إرشاداً إيجابياً مباشراً ومحترماً** يشرح **ما يفعله وما يتجنّبه ليحافظ على شريكه ولا يفقده** (مثال للأسلوب المطلوب: *"كن أكثر ثقة وطمأنة وقت الضغوط، وتجنّب زيادة توتر ${nB} عبر تقليل الكلام وخفض نبرة الصوت"*). اكتب 2 إلى 3 نقاط فقط حسب الأهمية بدون حشو، مع البديل العملي الأذكى (instead).
@@ -592,8 +626,8 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
   "mutualGains": [ { "area": "المجال", "title": "عنوان واضح ومؤثر", "detail": "شرح عملي مباشر من جملتين", "example": "مثال واقعي ملموس يوضح التطبيق معاً" } ],
   "giftsFromAToB": [ { "title": "ميزة نادرة في ${nA}", "detail": "لماذا هذه القوة نادرة في ${nA} وكيف تخدم حاجة محددة لدى ${nB}", "example": "موقف عملي يستفيد فيه ${nB} من هذه القوة في ${nA}" } ],
   "giftsFromBToA": [ { "title": "ميزة نادرة في ${nB}", "detail": "لماذا هذه القوة نادرة في ${nB} وكيف تخدم حاجة محددة لدى ${nA}", "example": "موقف عملي يستفيد فيه ${nA} من هذه القوة في ${nB}" } ],
-  "avoidByAForB": [ { "title": "إرشاد إيجابي لـ ${nA} للحفاظ على ${nB}", "detail": "توجيه محترم بدون نقد يخاطب ${nA} بصيغة ${reportA.subject.gender === "female" ? "المؤنث (احرصي / تجنّبي / كوني)" : "المذكر (احرص / تجنّب / كن)"} يشرح كيف يحافظ على ${nB} ولا يوتره", "instead": "خطوة عملية سريعة بصيغة ${reportA.subject.gender === "female" ? "المؤنث (امنحي / ابدئي)" : "المذكر (امنح / ابدأ)"}" } ],
-  "avoidByBForA": [ { "title": "إرشاد إيجابي لـ ${nB} للحفاظ على ${nA}", "detail": "توجيه محترم بدون نقد يخاطب ${nB} بصيغة ${reportB.subject.gender === "female" ? "المؤنث (احرصي / تجنّبي / كوني)" : "المذكر (احرص / تجنّب / كن)"} يشرح كيف يحافظ على ${nA} ولا يوتره", "instead": "خطوة عملية سريعة بصيغة ${reportB.subject.gender === "female" ? "المؤنث (امنحي / ابدئي / شجعي)" : "المذكر (امنح / ابدأ / شجع)"}" } ]
+  "avoidByAForB": [ { "title": "عنوان إرشادي إيجابي لـ ${nA} بصيغة ${reportA.subject.gender === "female" ? "المؤنث (احرصي / تجنّبي)" : "المذكر (احرص / تجنّب)"} أو بصيغة المصدر", "detail": "توجيه محترم بدون نقد يخاطب ${nA} بصيغة ${reportA.subject.gender === "female" ? "المؤنث (احرصي / تجنّبي / كوني)" : "المذكر (احرص / تجنّب / كن)"} يشرح كيف يحافظ على ${nB} ولا يوتره", "instead": "خطوة عملية سريعة بصيغة ${reportA.subject.gender === "female" ? "المؤنث (امنحي / ابدئي)" : "المذكر (امنح / ابدأ)"}" } ],
+  "avoidByBForA": [ { "title": "عنوان إرشادي إيجابي لـ ${nB} بصيغة ${reportB.subject.gender === "female" ? "المؤنث (احرصي / تجنّبي)" : "المذكر (احرص / تجنّب)"} أو بصيغة المصدر", "detail": "توجيه محترم بدون نقد يخاطب ${nB} بصيغة ${reportB.subject.gender === "female" ? "المؤنث (احرصي / تجنّبي / كوني)" : "المذكر (احرص / تجنّب / كن)"} يشرح كيف يحافظ على ${nA} ولا يوتره", "instead": "خطوة عملية سريعة بصيغة ${reportB.subject.gender === "female" ? "المؤنث (امنحي / ابدئي / شجعي)" : "المذكر (امنح / ابدأ / شجع)"}" } ]
 }`
     : `You are a sharp, practical, deeply perceptive HotGraphic character & relationship psychologist.
 Your goal is real psychological clarity and practical understanding for "${rel.en}" — NOT a flowery romance novel!
@@ -609,18 +643,20 @@ Locked Core Anchors (preserve exact core takeaways across regenerations, written
 4) Essential Keys:
    - How ${nB} wins ${nA}'s heart & appreciation (tipsToWinA): ${JSON.stringify(bp.keysAAnchors)}
    - How ${nA} wins ${nB}'s heart & appreciation (tipsToWinB): ${JSON.stringify(bp.keysBAnchors)}
-5) 5 Mutual-Gain Opportunities: Projects & Income, Balanced Decisions, Personal Growth & Support, Deep Dialogue, Receiving Care & Warmth.
-6) Rare Unique Strengths Each Person Brings to the Other:
-   - Rare strengths in ${nA} serving ${nB}'s needs (giftsFromAToB): ${JSON.stringify(bp.rareStrengthsAToB)}
-   - Rare strengths in ${nB} serving ${nA}'s needs (giftsFromBToA): ${JSON.stringify(bp.rareStrengthsBToA)}
-7) Habits to Avoid So You Don't Hurt or Lose Each Other (2 to 3 natural points per person — flexible, zero filler!):
-   - What ${nA} naturally tends to do that should be avoided to keep ${nB} close (avoidByAForB): ${JSON.stringify(bp.avoidAToBAnchors)}
-   - What ${nB} naturally tends to do that should be avoided to keep ${nA} close (avoidByBForA): ${JSON.stringify(bp.avoidBToAAnchors)}
+5) 5 Mutual-Gain Opportunities (100% tailored to "${rel.en}"!): ${rel.gainsEn}
+6) Rare Unique Strengths Each Person Brings to the Other (EXACTLY 3 points each!):
+   - 3 rare strengths in ${nA} serving ${nB}'s needs (giftsFromAToB — MUST be 3 items!): ${JSON.stringify(bp.rareStrengthsAToB)}
+   - 3 rare strengths in ${nB} serving ${nA}'s needs (giftsFromBToA — MUST be 3 items!): ${JSON.stringify(bp.rareStrengthsBToA)}
+7) Protective Guidance to Keep Each Other Close (2 to 3 flexible points per person — zero filler!):
+   - Guidance for ${nA} to protect ${nB} (avoidByAForB): ${JSON.stringify(bp.avoidAToBAnchors)}
+   - Guidance for ${nB} to protect ${nA} (avoidByBForA): ${JSON.stringify(bp.avoidBToAAnchors)}
 
 Style Rules:
+- **100% TAILORED TO THESE TWO CHARTS & "${rel.en}":** Every insight, example, and mutual gain MUST stem directly from ${nA}'s & ${nB}'s unique chart signals and the exact context of "${rel.en}" (${rel.ctxEn})! NEVER reuse generic templates like "making tea after work" or "starting a home business" unless they genuinely fit this exact chart & relationship type!
 - ZERO melodramatic romance metaphors ("grey days", "winds of fatigue", "warm harbor", "laughing like children"). Deliver sharp, grounded, practical insight so people genuinely understand how their personalities work together!
-- In Section 2 (balanceAndFlow): Vary structure across cards (do NOT repeat "${nA}'s way vs ${nB}'s method"). Make Card 2 explain practical quiet emotional support under real stress.
+- In Section 2 (balanceAndFlow): Vary writing structure across cards (do NOT repeat "${nA}'s way vs ${nB}'s method").
 - Highlight Outer-to-Inner cross-resonance right away in coreChemistry.
+- In Section 6 (giftsFromAToB & giftsFromBToA): Always write **EXACTLY 3** distinct rare strengths per person!
 - In Section 7 (avoidByAForB & avoidByBForA — **ZERO CRITICISM!**): Silently use each person's chart tendencies to spot the risk, **but NEVER criticize or label the person** (never say "you talk too much" or "you are impatient"). Instead, give warm, dignified, protective guidance on how to act and what to avoid so they never push the other away (e.g., "Stay confident and reassuring during tough moments, and avoid making ${nB} feel more nervous by keeping your words calmer, fewer, and in a softer tone"). Write 2–3 points flexibly with a practical "instead" step.
 - Zero compatibility percentages/scores, do NOT say "this report is 100% positive", never advise breaking up.
 
@@ -715,7 +751,7 @@ export async function generateCompatibilityReport(input = {}) {
   }
 
   const cacheKey = [
-    "v8",
+    "v9",
     ar ? "ar" : "en",
     relKey,
     String(pA.full_name).trim().toLowerCase(),
@@ -780,7 +816,7 @@ export async function generateCompatibilityReport(input = {}) {
 
   const result = {
     type: "compatibility",
-    version: 8,
+    version: 9,
     language: ar ? "ar" : "en",
     relationshipType: relKey,
     relationshipLabel: ar ? rel.ar : rel.en,

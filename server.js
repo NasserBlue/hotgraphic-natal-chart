@@ -31,6 +31,7 @@ import {
   trackVisit
 } from "./analytics.js";
 import {
+  adminSetUserBalances,
   consumeMatchCredit,
   consumeUserCredit,
   deleteSeoArticle,
@@ -45,6 +46,7 @@ import {
   isSupabaseConfigured,
   listSeoArticles,
   listSupportMessages,
+  listUserCreditsAdmin,
   listUserReports,
   recordPaymentOrder,
   saveSeoArticle,
@@ -394,6 +396,26 @@ app.patch("/api/admin/support/:id", requireAdmin, async (req, res) => {
   try {
     const ok = await updateSupportMessageStatus(req.params.id, req.body?.status || "resolved");
     res.json({ ok });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin User Points & Free Trial Control
+app.get("/api/admin/users/credits", requireAdmin, async (_req, res) => {
+  try {
+    const users = await listUserCreditsAdmin(100);
+    res.json({ users });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/admin/users/credits", requireAdmin, async (req, res) => {
+  try {
+    const { email, credits, matchCredits, addCredits } = req.body || {};
+    const updated = await adminSetUserBalances({ email, credits, matchCredits, addCredits });
+    res.json({ ok: true, user: updated });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

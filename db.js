@@ -500,3 +500,53 @@ export async function updateSupportMessageStatus(id, status = "resolved") {
   if (changed) writeLocalSupport(local);
   return changed;
 }
+
+// --- Admin User Points & Free Trial Manager ---
+export async function listUserCreditsAdmin(limit = 100) {
+  if (!supabaseAdmin) return [];
+  const { data, error } = await supabaseAdmin
+    .from("user_credits")
+    .select("user_id, user_email, credits, match_credits, updated_at")
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+  if (error) {
+    console.warn("listUserCreditsAdmin error:", error.message);
+    return [];
+  }
+  return data || [];
+}
+
+export async function adminSetUserBalances({ email, credits, matchCredits, addCredits = 0 }) {
+  if (!supabaseAdmin) throw new Error("Supabase admin not configured.");
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  if (!cleanEmail) throw new Error("Missing user email.");
+
+  const { data: rows, error: findErr } = await supabaseAdmin
+    .from("user_credits")
+    .select("user_id, user_email, credits, match_credits")
+    .ilike("user_email", cleanEmail)
+    .limit(1);
+  if (findErr) throw new Error(findErr.message);
+  const existing = rows?.[0];
+  if (!existing) throw new Error(`User "${cleanEmail}" not found in user_credits yet (user must sign in with Google once first).`);
+
+  const nextCredits = addCredits
+    ? Math.max(0, Number(existing.credits || 0) + Number(addCredits))
+    : Math.max(0, Number(credits ?? existing.credits ?? 0));
+  const nextMatch = matchCredits !== undefined && matchCredits !== null
+    ? Math.max(0, Number(matchCredits))
+    : Number(existing.match_credits ?? 0);
+
+  const { data, error } = await supabaseAdmin
+    .from("user_credits")
+    .update({
+      credits: nextCredits,
+      match_credits: nextMatch,
+      updated_at: new Date().toISOString()
+    })
+    .eq("user_id", existing.user_id)
+    .select("user_id, user_email, credits, match_credits, updated_at")
+    .single();
+  if (error) throw new Error(error.message);
+  return data;
+}

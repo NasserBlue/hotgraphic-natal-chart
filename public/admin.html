@@ -238,6 +238,21 @@
             </div>
           </div>
 
+          <div class="panel" style="border-top:4px solid #F24F26;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+              <h3 style="margin:0;">💎 User Points &amp; Free Trials Manager</h3>
+              <button class="btn-dark" style="padding:6px 12px;font-size:0.8rem;" onclick="loadUserCreditsAdmin()">↻ Refresh Users</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+              <input id="adm-u-email" placeholder="User Google Email (e.g. hotGraphic.KSA@gmail.com)" style="flex:2;min-width:220px;margin:0;" />
+              <input id="adm-u-pts" type="number" min="0" placeholder="Points (e.g. 5)" style="width:120px;margin:0;" />
+              <input id="adm-u-match" type="number" min="0" placeholder="Free Match (e.g. 1)" style="width:140px;margin:0;" />
+              <button class="btn-orange" style="padding:8px 14px;" onclick="saveUserCreditsFromForm()">Save Balance</button>
+            </div>
+            <div id="adm-u-status" style="font-size:0.84rem;font-weight:700;margin-bottom:8px;"></div>
+            <div id="user-credits-list" style="overflow-x:auto;font-size:0.86rem;color:var(--grey-dark);">Loading users...</div>
+          </div>
+
           <div class="panel" style="border-top:4px solid #16a34a;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
               <h3 style="margin:0;">💬 Client Support Messages, Payment Issues &amp; Feedback</h3>
@@ -273,12 +288,76 @@
         loadAgentState();
         loadSeoArticles();
         loadSupportInbox();
+        loadUserCreditsAdmin();
       } catch (err) {
         if (errEl) errEl.textContent = 'Connection error: ' + err.message + ' — wait a few seconds and try again.';
       } finally {
         if (statusEl) statusEl.textContent = '';
         if (btn) { btn.disabled = false; btn.textContent = 'Open Dashboard'; }
       }
+    };
+
+    window.loadUserCreditsAdmin = async function() {
+      const box = document.getElementById('user-credits-list');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/admin/users/credits', { headers: { 'x-admin-key': savedKey } });
+        const data = await res.json();
+        const users = data.users || [];
+        if (!users.length) {
+          box.innerHTML = '<p style="margin:6px 0;color:#737373;">No signed-in users yet.</p>';
+          return;
+        }
+        box.innerHTML = `
+          <table>
+            <thead><tr><th>User Email</th><th>Universal Points</th><th>Free Match</th><th>Updated</th><th>Quick Actions</th></tr></thead>
+            <tbody>
+              ${users.map(u => `
+                <tr>
+                  <td><strong>${esc(u.user_email)}</strong></td>
+                  <td><strong style="color:#F24F26;">${u.credits ?? 0}</strong></td>
+                  <td><strong>${u.match_credits ?? 0}</strong></td>
+                  <td style="font-size:0.78rem;color:#737373;">${u.updated_at ? new Date(u.updated_at).toLocaleString() : '-'}</td>
+                  <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn-dark" style="padding:4px 9px;font-size:0.76rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { addCredits: 1 })">+1 Pt</button>
+                    <button class="btn-dark" style="padding:4px 9px;font-size:0.76rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { addCredits: 5 })">+5 Pts</button>
+                    <button class="btn-orange" style="padding:4px 9px;font-size:0.76rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { credits: 2, matchCredits: 1 })">Reset Trial (2+1)</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (err) {
+        box.innerHTML = '<span style="color:#F24F26;">Error loading users: ' + esc(err.message) + '</span>';
+      }
+    };
+
+    window.quickUpdateUserCredits = async function(email, body) {
+      const st = document.getElementById('adm-u-status');
+      try {
+        const res = await fetch('/api/admin/users/credits', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
+          body: JSON.stringify({ email, ...body })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+        if (st) { st.style.color = '#16a34a'; st.textContent = `✓ Updated ${data.user.user_email} → ${data.user.credits} Points · ${data.user.match_credits} Free Match`; }
+        loadUserCreditsAdmin();
+      } catch (err) {
+        if (st) { st.style.color = '#F24F26'; st.textContent = err.message; }
+      }
+    };
+
+    window.saveUserCreditsFromForm = async function() {
+      const email = document.getElementById('adm-u-email')?.value.trim();
+      const ptsRaw = document.getElementById('adm-u-pts')?.value;
+      const matchRaw = document.getElementById('adm-u-match')?.value;
+      const payload = {};
+      if (ptsRaw !== '') payload.credits = Number(ptsRaw);
+      if (matchRaw !== '') payload.matchCredits = Number(matchRaw);
+      await quickUpdateUserCredits(email, payload);
     };
 
     window.loadSupportInbox = async function() {

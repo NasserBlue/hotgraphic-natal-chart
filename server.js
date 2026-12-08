@@ -645,6 +645,27 @@ app.post("/api/compatibility/generate-with-credit", async (req, res) => {
     const user = await getUserFromRequest(req);
     if (!user) return res.status(401).json({ error: "Please sign in with Google first to claim your free compatibility match." });
 
+    const bal = await getUserBalances(user);
+    if ((bal.matchCredits || 0) <= 0 && (bal.credits || 0) <= 0) {
+      return res.status(402).json({
+        error: "No compatibility credits remaining. Purchase a credit ($1.35) to unlock another match guide.",
+        credits: bal.credits,
+        matchCredits: bal.matchCredits
+      });
+    }
+
+    // Generate full AI report BEFORE charging credit so a paying user NEVER loses a credit on a brief AI spike!
+    const report = await generateCompatibilityReport(req.body || {});
+    if (!report.aiLive) {
+      const ar = String(req.body?.language || "ar").toLowerCase() !== "en";
+      return res.status(503).json({
+        retryable: true,
+        error: ar
+          ? "خادم الذكاء الاصطناعي مزدحم للحظات — لم يُخصم من رصيدك أي شيء! اضغط إعادة المحاولة الآن."
+          : "AI advisor is momentarily busy — zero credits were charged! Please click Retry now."
+      });
+    }
+
     const spent = await consumeMatchCredit(user);
     if (!spent.ok) {
       return res.status(402).json({
@@ -654,7 +675,6 @@ app.post("/api/compatibility/generate-with-credit", async (req, res) => {
       });
     }
 
-    const report = await generateCompatibilityReport(req.body || {});
     const saved = await saveUserReport(user, report);
     trackProfile(req, { mode: "compatibility", report, revenueUsd: 0, user });
 
@@ -1190,6 +1210,15 @@ app.post("/demo/compatibility", async (req, res) => {
   try {
     const user = await getUserFromRequest(req);
     const report = await generateCompatibilityReport(req.body || {});
+    if (!report.aiLive) {
+      const ar = String(req.body?.language || "ar").toLowerCase() !== "en";
+      return res.status(503).json({
+        retryable: true,
+        error: ar
+          ? "خادم الذكاء الاصطناعي مزدحم للحظات — يرجى الضغط على إعادة المحاولة الآن للحصول على التقرير الكامل."
+          : "AI advisor is momentarily busy — please click Retry now for your full custom report."
+      });
+    }
     const saved = user ? await saveUserReport(user, report) : null;
     trackProfile(req, { mode: "compatibility", report, revenueUsd: 0, user });
     res.json({ mode: "free-compatibility", savedId: saved?.id || null, report });

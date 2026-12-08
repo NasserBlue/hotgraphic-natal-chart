@@ -597,12 +597,12 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return { narrative: fallback, aiLive: false, aiError: "GEMINI_API_KEY missing" };
 
-  // Fast, proven models ONLY (zero 48s-240s thinking models!)
-  const primaryModel = process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+  // 4 attempts across 3 SEPARATE Google model pools (full 3.5-flash w/ thinkingBudget:0 -> 3.5-flash-lite -> 3.1-flash-lite -> backoff retry)
   const attempts = [
-    { model: primaryModel, temp: 0.65, useSeed: true },
-    { model: "gemini-flash-lite-latest", temp: 0.65, useSeed: true },
-    { model: primaryModel, temp: 0.6, useSeed: false }
+    { model: "gemini-3.5-flash", temp: 0.65, useSeed: true, disableThinking: true, delayMs: 0 },
+    { model: "gemini-3.5-flash-lite", temp: 0.65, useSeed: true, disableThinking: false, delayMs: 0 },
+    { model: "gemini-3.1-flash-lite", temp: 0.65, useSeed: true, disableThinking: false, delayMs: 0 },
+    { model: "gemini-3.5-flash", temp: 0.6, useSeed: false, disableThinking: true, delayMs: 1500 }
   ];
 
   const nA = reportA.subject.name;
@@ -710,14 +710,18 @@ Return ONLY valid JSON:
 
   let lastErr = "";
   for (const attempt of attempts) {
+    if (attempt.delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, attempt.delayMs));
+    }
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 45000);
+    const timer = setTimeout(() => ac.abort(), 35000);
     try {
       const generationConfig = {
         responseMimeType: "application/json",
         temperature: attempt.temp
       };
       if (attempt.useSeed) generationConfig.seed = seed;
+      if (attempt.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attempt.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,

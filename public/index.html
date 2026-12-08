@@ -951,7 +951,7 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        root.innerHTML = `<div class="report" style="color:#F24F26;">${data.error}</div>`;
+        root.innerHTML = `<div class="report" dir="${ar ? 'rtl' : 'ltr'}" style="color:#F24F26;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>${data.error}</span>${data.retryable ? `<button type="button" class="btn-orange" onclick="generateMatchWithCredit()">↻ ${ar ? 'إعادة المحاولة الآن' : 'Retry Now'}</button>` : ''}</div>`;
         return;
       }
       if (data.remainingCredits !== undefined) userCredits = Number(data.remainingCredits);

@@ -222,6 +222,7 @@ export async function runSeoAutopilotStep() {
     ({ state } = await getSeoAgentState());
   }
 
+  const existingArticles = await listSeoArticles(30);
   const doneSet = new Set(state.processedUrls || []);
   const nextSalla = (state.sallaQueue || []).find((item) => !doneSet.has(item.url));
 
@@ -233,7 +234,8 @@ export async function runSeoAutopilotStep() {
       topic,
       language: "ar",
       keywords: `${topic}, تحليل الشخصية, الأبراج, الخريطة الفلكية`,
-      sourceNotes: notes
+      sourceNotes: notes,
+      existingArticles
     });
     const savedArticle = await saveSeoArticle(generated);
 
@@ -287,7 +289,8 @@ export async function runSeoAutopilotStep() {
     topic: nextIdea.topic,
     language: "ar",
     keywords: nextIdea.keywords || nextIdea.topic,
-    sourceNotes: profileSummary
+    sourceNotes: profileSummary,
+    existingArticles
   });
   const savedArticle = await saveSeoArticle(generated);
 

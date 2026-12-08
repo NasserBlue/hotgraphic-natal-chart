@@ -314,7 +314,8 @@ app.post("/api/admin/seo/generate", requireAdmin, async (req, res) => {
     const sourceNotes = String(req.body?.sourceNotes || "").trim();
     if (!topic) return res.status(400).json({ error: "Please enter a topic." });
 
-    const generated = await generateSeoArticleWithGemini({ topic, language, keywords, sourceNotes });
+    const existingArticles = await listSeoArticles(30);
+    const generated = await generateSeoArticleWithGemini({ topic, language, keywords, sourceNotes, existingArticles });
     const saved = await saveSeoArticle(generated);
     res.json({
       ok: true,
@@ -450,9 +451,12 @@ app.get("/articles", async (req, res) => {
 
 app.get("/articles/:slug", async (req, res) => {
   const baseUrl = getPublicBaseUrl(req);
-  const article = await getSeoArticleBySlug(req.params.slug);
+  const [article, allArticles] = await Promise.all([
+    getSeoArticleBySlug(req.params.slug),
+    listSeoArticles(30)
+  ]);
   if (!article) return res.status(404).send("Article not found");
-  res.type("text/html; charset=utf-8").send(renderSingleArticlePage(article, baseUrl));
+  res.type("text/html; charset=utf-8").send(renderSingleArticlePage(article, baseUrl, allArticles));
 });
 
 // Public Auth Config (safe anon key only)

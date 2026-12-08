@@ -1519,7 +1519,11 @@
     };
 
     async function init() {
-      applyUiLanguage();
+      if (new URLSearchParams(location.search).get('tab') === 'match') {
+        switchAppMode('match');
+      } else {
+        applyUiLanguage();
+      }
       await initAuth();
       // Track page visit for owner analytics
       fetch('/api/track', {

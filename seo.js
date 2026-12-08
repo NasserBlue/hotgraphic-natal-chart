@@ -1,9 +1,11 @@
 /**
- * HotGraphic SEO Content & AI Article Engine
- * - 12 built-in bilingual Zodiac Character Guide pages (/zodiac/:sign) grounded in HotGraphic natal-data.js
+ * HotGraphic SEO Content & Interactive AI Article Engine (v2 Visual + Interactive + Internal Backlinks)
+ * - 12 built-in bilingual Zodiac Character Guide pages (/zodiac/:sign) with custom SVG visuals & FAQ accordions
  * - Dynamic Articles Hub (/articles & /articles/:slug) backed by Supabase (with local fallback)
- * - Live Gemini AI Article Generator for /admin (creates 100% original, Google-safe Arabic/English articles)
- * - Dynamic /sitemap.xml & /robots.txt
+ * - Auto-generated Hero Illustration SVG + 4-Element / Sun-Moon Visual Infographic on every article
+ * - Interactive click-to-reveal <details class="faq-item"> Q&A accordions + Google FAQPage JSON-LD schema
+ * - Rich internal linking & backlinks (auto-links zodiac signs, related articles, Asset #1, Asset #2 & HotGraphic Store)
+ * - Live Gemini 3.5 Flash AI Article Generator (3-pool fast failover, 650–900 rich words)
  */
 
 import { SIGNS } from "./natal-data.js";
@@ -27,8 +29,232 @@ function slugify(text) {
   return cleaned || `article-${Date.now().toString(36)}`;
 }
 
-function renderShell({ title, description, canonical, lang = "ar", schemaJson, bodyHtml }) {
+function detectSignsInText(text) {
+  const src = String(text || "").toLowerCase();
+  const matched = [];
+  for (const s of SIGNS) {
+    const arName = s.ar.name;
+    const enName = s.en.name.toLowerCase();
+    if (src.includes(arName) || src.includes(enName)) {
+      matched.push(s);
+    }
+  }
+  return matched;
+}
+
+/**
+ * Generates a crisp branded Hero Illustration SVG tailored to the article's zodiac sign(s) or topic.
+ */
+function buildArticleHeroSvg({ title, signs = [], ar = true, readMin = 4 }) {
+  const s1 = signs[0] || null;
+  const s2 = signs[1] || null;
+  const subLabel = s1 && s2
+    ? (ar ? `${s1.ar.name} (${s1.ar.element}) ⇄ ${s2.ar.name} (${s2.ar.element}) · قراءة ${readMin} دقائق` : `${s1.en.name} (${s1.en.element}) ⇄ ${s2.en.name} (${s2.en.element}) · ${readMin} min read`)
+    : s1
+      ? (ar ? `برج ${s1.ar.name} · ${s1.ar.dates} · عنصر ${s1.ar.element} · قراءة ${readMin} دقائق` : `${s1.en.name} · ${s1.en.dates} · ${s1.en.element} · ${readMin} min read`)
+      : (ar ? `دليل HotGraphic الشامل لتحليل الشخصية والأبراج · قراءة ${readMin} دقائق` : `HotGraphic Practical Zodiac & Character Guide · ${readMin} min read`);
+
+  const shortTitle = escHtml(String(title || "").slice(0, 62));
+
+  if (s1 && s2) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:14px;display:block;margin:14px 0 22px;direction:ltr;">
+      <defs><linearGradient id="hgHeroG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#262432"/></linearGradient></defs>
+      <rect width="820" height="215" rx="14" fill="url(#hgHeroG)"/>
+      <circle cx="95" cy="40" r="90" fill="#F24F26" opacity="0.09"/>
+      <circle cx="740" cy="180" r="110" fill="#F24F26" opacity="0.08"/>
+      <rect x="0" y="207" width="820" height="8" rx="4" fill="#F24F26"/>
+      <circle cx="235" cy="96" r="44" fill="#2c2a38" stroke="#F24F26" stroke-width="3"/>
+      <text x="235" y="106" text-anchor="middle" fill="#FFFFFF" font-size="34">${s1.symbol}</text>
+      <text x="235" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? `برج ${s1.ar.name}` : s1.en.name}</text>
+      <line x1="292" y1="96" x2="528" y2="96" stroke="#F24F26" stroke-width="2.2" stroke-dasharray="6,6"/>
+      <circle cx="410" cy="96" r="24" fill="#F24F26"/>
+      <text x="410" y="104" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800">⇄</text>
+      <circle cx="585" cy="96" r="44" fill="#2c2a38" stroke="#F24F26" stroke-width="3"/>
+      <text x="585" y="106" text-anchor="middle" fill="#FFFFFF" font-size="34">${s2.symbol}</text>
+      <text x="585" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? `برج ${s2.ar.name}` : s2.en.name}</text>
+      <text x="410" y="190" text-anchor="middle" fill="#D1D1D1" font-size="12.5" font-family="Tajawal, Segoe UI, sans-serif">${escHtml(subLabel)}</text>
+    </svg>`;
+  }
+
+  const centerSymbol = s1 ? s1.symbol : "✦";
+  const ringGlyphs = SIGNS.map((s, idx) => {
+    const angle = (idx * 30 - 90) * (Math.PI / 180);
+    const x = 130 + 68 * Math.cos(angle);
+    const y = 104 + 68 * Math.sin(angle);
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${s1 && s.key === s1.key ? "#F24F26" : "#8d8a9e"}" font-size="${s1 && s.key === s1.key ? "15" : "11"}">${s.symbol}</text>`;
+  }).join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:14px;display:block;margin:14px 0 22px;direction:ltr;">
+    <defs><linearGradient id="hgHeroS" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#252331"/></linearGradient></defs>
+    <rect width="820" height="215" rx="14" fill="url(#hgHeroS)"/>
+    <rect x="0" y="207" width="820" height="8" rx="4" fill="#F24F26"/>
+    <circle cx="130" cy="104" r="82" fill="none" stroke="rgba(242,79,38,0.28)" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <circle cx="130" cy="104" r="46" fill="#2b2938" stroke="#F24F26" stroke-width="3"/>
+    ${ringGlyphs}
+    <text x="130" y="116" text-anchor="middle" fill="#FFFFFF" font-size="38">${centerSymbol}</text>
+    <rect x="245" y="42" width="160" height="26" rx="13" fill="rgba(242,79,38,0.2)" stroke="#F24F26" stroke-width="1"/>
+    <text x="325" y="59" text-anchor="middle" fill="#ff9f84" font-size="11.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">HotGraphic Official Guide</text>
+    <text x="245" y="106" text-anchor="start" fill="#FFFFFF" font-size="18" font-weight="800" font-family="Tajawal, Segoe UI, sans-serif">${shortTitle}</text>
+    <text x="245" y="140" text-anchor="start" fill="#D1D1D1" font-size="13" font-family="Tajawal, Segoe UI, sans-serif">${escHtml(subLabel)}</text>
+    <text x="245" y="172" text-anchor="start" fill="#F24F26" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "الشمس (الخارجي) · القمر (الداخلي) · الكواكب العشرة · التوافق الإيجابي" : "Outer Sun · Inner Moon · 10-Planet Natal Chart · Positive Compatibility"}</text>
+  </svg>`;
+}
+
+/**
+ * Mid-article visual infographic explaining the 4 Elements + Outer Sun / Inner Moon at a glance.
+ */
+function buildConceptVisualHtml(ar = true) {
+  return `
+    <figure class="visual-box" aria-label="${ar ? "رسم توضيحي للعناصر الأربعة والشخصية الخارجية والداخلية" : "Visual Guide to the 4 Elements & Outer vs Inner Personality"}">
+      <div class="visual-head">${ar ? "🎨 ملخص بصري سريع: كيف نفهم الشخصية من الخريطة الفلكية؟" : "🎨 Quick Visual Guide: How Character & Compatibility Work"}</div>
+      <div class="el-grid">
+        <div class="el-card"><span class="el-ico">💨</span><strong>${ar ? "الهوائي · أهل الفكر" : "Air · Thinkers"}</strong><small>${ar ? "الحوار، الفضول، الأفكار (ينسجم مع الناري)" : "Dialogue, curiosity, ideas (clicks with Fire)"}</small></div>
+        <div class="el-card"><span class="el-ico">🔥</span><strong>${ar ? "الناري · أهل الطاقة" : "Fire · Energy"}</strong><small>${ar ? "الحماس، المبادرة، الشجاعة (ينسجم مع الهوائي)" : "Drive, enthusiasm, courage (clicks with Air)"}</small></div>
+        <div class="el-card"><span class="el-ico">🌍</span><strong>${ar ? "الترابي · أهل الأمان" : "Earth · Security"}</strong><small>${ar ? "الاستقرار، العملية، الثبات (ينسجم مع المائي)" : "Stability, reliability, grounding (clicks with Water)"}</small></div>
+        <div class="el-card"><span class="el-ico">💧</span><strong>${ar ? "المائي · أهل المشاعر" : "Water · Feelings"}</strong><small>${ar ? "العمق، الحدس، الاحتواء (ينسجم مع الترابي)" : "Empathy, depth, intuition (clicks with Earth)"}</small></div>
+      </div>
+      <div class="sun-moon-strip">
+        <span>☀️ <strong>${ar ? "الشمس:" : "Sun:"}</strong> ${ar ? "الشخصية الخارجية وأسلوب الحضور أمام الناس" : "Outer personality & how others first experience you"}</span>
+        <span>🌙 <strong>${ar ? "القمر:" : "Moon:"}</strong> ${ar ? "الشخصية الداخلية ومشاعر البيت والأمان العاطفي" : "Inner heart, private recharge & emotional safety"}</span>
+      </div>
+    </figure>`;
+}
+
+/**
+ * Safely injects contextual internal links into HTML paragraphs (without touching existing <a> tags or headings).
+ */
+function autoLinkArticleHtml(html, currentSignKey = "", ar = true) {
+  if (!html) return "";
+  const linkedSigns = new Set(currentSignKey ? [currentSignKey.toLowerCase()] : []);
+  // Split by HTML tags so we ONLY transform plain text outside <a>...</a> and <h1>..<h3>
+  const tokens = String(html).split(/(<[^>]+>)/g);
+  let insideAnchor = false;
+  let insideHeading = false;
+  let insideSummary = false;
+  let linkedAnalyzer = false;
+  let linkedMatch = false;
+
+  return tokens
+    .map((tok) => {
+      if (tok.startsWith("<")) {
+        if (/^<a\b/i.test(tok)) insideAnchor = true;
+        else if (/^<\/a>/i.test(tok)) insideAnchor = false;
+        else if (/^<h[1-6]\b/i.test(tok)) insideHeading = true;
+        else if (/^<\/h[1-6]>/i.test(tok)) insideHeading = false;
+        else if (/^<summary\b/i.test(tok)) insideSummary = true;
+        else if (/^<\/summary>/i.test(tok)) insideSummary = false;
+        return tok;
+      }
+      if (insideAnchor || insideHeading || insideSummary || !tok.trim()) return tok;
+
+      let out = tok;
+      // Link each mentioned zodiac sign ONCE to its official guide page
+      for (const s of SIGNS) {
+        const key = s.key.toLowerCase();
+        if (linkedSigns.has(key)) continue;
+        const targetText = ar ? `برج ${s.ar.name}` : s.en.name;
+        const rx = ar ? new RegExp(targetText) : new RegExp(`\\b${targetText}\\b`);
+        if (rx.test(out)) {
+          out = out.replace(rx, `<a class="inline-link" href="/zodiac/${key}${ar ? "" : "?lang=en"}">${targetText}</a>`);
+          linkedSigns.add(key);
+        }
+      }
+      // Link first mention of Natal Chart / Compatibility tool
+      if (ar) {
+        if (!linkedAnalyzer && /الخريطة الفلكية/.test(out)) {
+          out = out.replace(/الخريطة الفلكية/, `<a class="inline-link" href="/">الخريطة الفلكية</a>`);
+          linkedAnalyzer = true;
+        }
+        if (!linkedMatch && /توافق الأبراج/.test(out)) {
+          out = out.replace(/توافق الأبراج/, `<a class="inline-link" href="/?tab=match">توافق الأبراج</a>`);
+          linkedMatch = true;
+        }
+      } else {
+        if (!linkedAnalyzer && /\bnatal chart\b/i.test(out)) {
+          out = out.replace(/\bnatal chart\b/i, (m) => `<a class="inline-link" href="/">${m}</a>`);
+          linkedAnalyzer = true;
+        }
+        if (!linkedMatch && /\bcompatibility\b/i.test(out)) {
+          out = out.replace(/\bcompatibility\b/i, (m) => `<a class="inline-link" href="/?tab=match">${m}</a>`);
+          linkedMatch = true;
+        }
+      }
+      return out;
+    })
+    .join("");
+}
+
+/**
+ * Extracts <details class="faq-item"> Q&A pairs for Google FAQPage rich-snippet JSON-LD schema.
+ */
+function extractFaqSchemaItems(html) {
+  const items = [];
+  const rx = /<details[^>]*class="[^"]*faq-item[^"]*"[^>]*>[\s\S]*?<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi;
+  let m;
+  while ((m = rx.exec(String(html || ""))) !== null) {
+    const q = m[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const a = m[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (q.length > 5 && a.length > 10) {
+      items.push({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a }
+      });
+    }
+  }
+  return items;
+}
+
+function buildDefaultInteractiveFaq(topic, ar = true) {
+  const cleanTopic = escHtml(topic || (ar ? "تحليل الشخصية والأبراج" : "Zodiac & Character Analysis"));
+  if (!ar) {
+    return `
+      <h2>Frequently Asked Questions (Click to Reveal)</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Why isn't the Sun sign alone enough to understand someone's full character?</summary>
+          <div class="faq-ans">Your Sun sign reflects your outer personality, while your Moon sign reflects your inner emotional world and all 10 planets reveal communication, drive, and values. You can see all 10 placements free in your <a class="inline-link" href="/">HotGraphic Character Profile</a>.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How does HotGraphic measure compatibility between two people without negative scores?</summary>
+          <div class="faq-ans">Instead of rigid percentages, our <a class="inline-link" href="/?tab=match">Two-Person Compatibility Guide</a> looks at 180° balancing traits, Air/Fire & Earth/Water natural flow, and gives practical everyday examples so both people understand each other better.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can I try both the Character Profile and Compatibility Guide for free?</summary>
+          <div class="faq-ans">Yes! Sign in with Google on <a class="inline-link" href="/">chart.hotgraphicksa.com</a> to receive <strong>2 Free Character Reports + 1 Free Compatibility Match</strong> instantly.</div>
+        </details>
+      </div>`;
+  }
+  return `
+    <h2>الأسئلة الشائعة حول ${cleanTopic} (اضغط على السؤال لعرض الإجابة)</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>لماذا لا يكفي برج الشمس وحده لفهم الشخصية بالكامل؟</summary>
+        <div class="faq-ans">برج الشمس يعكس الشخصية الخارجية أمام الناس فقط، بينما يكشف القمر عن العالم الداخلي والمشاعر العميقة وتوضح الكواكب العشرة أسلوب الحوار والحماس والعلاقات. يمكنك استخراجها فوراً عبر <a class="inline-link" href="/">أداة تحليل الشخصية والخريطة الفلكية</a>.</div>
+      </details>
+      <details class="faq-item">
+        <summary>كيف تقيس أداة HotGraphic التوافق بين شخصين بدون نسب مئوية محبطة؟</summary>
+        <div class="faq-ans">يركّز <a class="inline-link" href="/?tab=match">دليل التوافق بين شخصين</a> على نقاط التوازن التكميلي (180°) وانسجام العناصر (الهوائي مع الناري، والترابي مع المائي) مع أمثلة يومية عملية ونقاط قوة نادرة يستفيد منها كل طرف في الآخر.</div>
+      </details>
+      <details class="faq-item">
+        <summary>هل يمكنني تجربة التحليل والتوافق مجاناً قبل الشراء؟</summary>
+        <div class="faq-ans">نعم! عند تسجيل الدخول بحساب Google في <a class="inline-link" href="/">chart.hotgraphicksa.com</a> تحصل تلقائياً على <strong>تقريرين فرديين + توافق شخصين مجاناً</strong> مع إمكانية حفظ ملف الذكاء الاصطناعي والطباعة PDF.</div>
+      </details>
+    </div>`;
+}
+
+function renderShell({ title, description, canonical, lang = "ar", schemaJson, faqItems = [], bodyHtml }) {
   const ar = lang !== "en";
+  const schemas = [];
+  if (schemaJson) schemas.push(schemaJson);
+  if (faqItems.length) {
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqItems
+    });
+  }
+
   return `<!DOCTYPE html>
 <html lang="${ar ? "ar" : "en"}" dir="${ar ? "rtl" : "ltr"}">
 <head>
@@ -43,49 +269,108 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, b
   <meta property="og:description" content="${escHtml(description)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
   <meta name="twitter:card" content="summary_large_image" />
-  ${schemaJson ? `<script type="application/ld+json">${JSON.stringify(schemaJson)}</script>` : ""}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join("\n  ")}
   <style>
-    :root { --orange: #F24F26; --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #f6f6f7; }
+    :root { --orange: #F24F26; --orange-soft: #fff5f2; --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #f6f6f7; }
     * { box-sizing: border-box; }
     body {
       margin: 0; background: var(--bg); color: var(--purple);
-      font-family: ${ar ? '"Jannah LT", "Segoe UI", Tahoma, sans-serif' : '"Basic Sans Heavy", "Segoe UI", Tahoma, sans-serif'};
-      line-height: 1.85;
+      font-family: ${ar ? '"Tajawal", "Jannah LT", "Segoe UI", Tahoma, sans-serif' : '"Montserrat", "Segoe UI", Tahoma, sans-serif'};
+      line-height: 1.9;
     }
     .topbar {
       background: var(--purple); color: var(--white); border-bottom: 4px solid var(--orange);
-      padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
     .topbar a { color: var(--white); text-decoration: none; font-weight: 700; }
-    .nav-links { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; font-size: 0.92rem; }
-    .nav-cta { background: var(--orange); color: var(--white); padding: 8px 16px; border-radius: 999px; font-weight: 700; }
-    .wrap { max-width: 920px; margin: 28px auto; padding: 0 18px 50px; }
+    .nav-links { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
+    .nav-cta { background: var(--orange); color: var(--white); padding: 7px 15px; border-radius: 999px; font-weight: 700; }
+    .wrap { max-width: 920px; margin: 26px auto; padding: 0 16px 50px; }
     .card {
-      background: var(--white); border: 1px solid var(--grey-light); border-radius: 16px;
+      background: var(--white); border: 1px solid var(--grey-light); border-radius: 18px;
       padding: 28px 30px; box-shadow: 0 6px 24px rgba(57,55,71,0.06);
     }
-    h1 { margin: 0 0 12px; color: var(--purple); font-size: 1.75rem; line-height: 1.35; }
-    h2 { color: var(--purple); margin: 24px 0 10px; font-size: 1.25rem; border-bottom: 2px solid #f0f0f2; padding-bottom: 6px; }
-    h3 { color: var(--orange); margin: 18px 0 8px; font-size: 1.08rem; }
-    .pill { display: inline-block; background: #fff3ef; color: var(--orange); border: 1px solid var(--orange); border-radius: 999px; padding: 3px 12px; font-size: 0.82rem; font-weight: 700; margin-inline-end: 6px; margin-bottom: 6px; }
+    @media (max-width: 640px) { .card { padding: 20px 16px; } h1 { font-size: 1.42rem !important; } }
+    h1 { margin: 0 0 12px; color: var(--purple); font-size: 1.78rem; line-height: 1.38; font-weight: 800; }
+    h2 { color: var(--purple); margin: 28px 0 12px; font-size: 1.28rem; border-bottom: 2px solid #f0f0f2; padding-bottom: 7px; font-weight: 800; }
+    h3 { color: var(--orange); margin: 18px 0 8px; font-size: 1.08rem; font-weight: 700; }
+    p { margin: 10px 0; }
+    a.inline-link { color: var(--orange); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+    a.inline-link:hover { color: var(--purple); }
+    .pill { display: inline-block; background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange); border-radius: 999px; padding: 3px 12px; font-size: 0.8rem; font-weight: 700; margin-inline-end: 6px; margin-bottom: 6px; }
+
+    /* Visual Infographics & Callouts */
+    .visual-box {
+      margin: 24px 0; background: #fafafc; border: 1.5px solid #e4e4ea; border-radius: 14px; padding: 18px 18px 14px;
+    }
+    .visual-head { font-weight: 800; color: var(--purple); font-size: 1.02rem; margin-bottom: 12px; }
+    .el-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .el-card {
+      background: var(--white); border: 1px solid #e6e6ec; border-top: 3px solid var(--orange);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .el-ico { font-size: 1.25rem; display: block; margin-bottom: 2px; }
+    .el-card strong { display: block; font-size: 0.9rem; color: var(--purple); }
+    .el-card small { display: block; font-size: 0.78rem; color: var(--grey-dark); line-height: 1.5; margin-top: 3px; }
+    .sun-moon-strip {
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--purple); color: #fff;
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 0.84rem;
+    }
+    .highlight-box {
+      background: var(--orange-soft); border-inline-start: 4px solid var(--orange); border-radius: 10px;
+      padding: 14px 16px; margin: 18px 0; font-size: 0.95rem; color: var(--purple);
+    }
+    .tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+    .tip-card {
+      background: #fafafa; border: 1px solid #e6e6ec; border-top: 3px solid var(--purple);
+      border-radius: 12px; padding: 14px 15px;
+    }
+    .tip-card strong { display: block; color: var(--orange); margin-bottom: 4px; font-size: 0.96rem; }
+
+    /* Interactive FAQ Accordions with Rotating Arrow */
+    .faq-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 22px; }
+    details.faq-item {
+      background: var(--white); border: 1.5px solid #e4e4ea; border-radius: 12px; overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    details.faq-item[open] { border-color: var(--orange); box-shadow: 0 4px 16px rgba(242,79,38,0.1); }
+    details.faq-item summary {
+      list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 800; color: var(--purple);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.98rem;
+      background: #fafafc;
+    }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item summary::after {
+      content: "▾"; font-size: 1.15rem; color: var(--orange); font-weight: 800;
+      transition: transform 0.22s ease; flex-shrink: 0;
+    }
+    details.faq-item[open] summary { background: var(--orange-soft); color: var(--orange); }
+    details.faq-item[open] summary::after { transform: rotate(180deg); }
+    .faq-ans { padding: 12px 18px 16px; color: var(--purple); font-size: 0.93rem; border-top: 1px solid #f0ecea; line-height: 1.85; }
+
     .cta-box {
       background: var(--purple); color: var(--white); border-radius: 14px; padding: 24px;
       margin: 26px 0; text-align: center; border-bottom: 4px solid var(--orange);
     }
-    .cta-box h3 { color: var(--white); margin: 0 0 8px; font-size: 1.22rem; }
-    .cta-box p { color: #e2e2e6; margin: 0 0 16px; font-size: 0.95rem; }
+    .cta-box h3 { color: var(--white); margin: 0 0 8px; font-size: 1.2rem; }
+    .cta-box p { color: #e2e2e6; margin: 0 0 16px; font-size: 0.94rem; }
+    .cta-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .cta-btn {
       display: inline-block; background: var(--orange); color: var(--white); text-decoration: none;
-      padding: 12px 24px; border-radius: 10px; font-weight: 700; font-size: 1rem;
+      padding: 11px 22px; border-radius: 10px; font-weight: 700; font-size: 0.95rem;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+    .cta-btn.alt { background: transparent; border: 1.5px solid #ffffff; color: #ffffff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
     .mini-card {
       display: block; text-decoration: none; color: var(--purple); background: var(--bg);
-      border: 1px solid var(--grey-light); border-radius: 12px; padding: 14px 16px; transition: border-color 0.15s;
+      border: 1px solid var(--grey-light); border-radius: 12px; padding: 14px 16px; transition: border-color 0.15s, transform 0.15s;
     }
-    .mini-card:hover { border-color: var(--orange); }
-    .mini-card strong { display: block; color: var(--purple); margin-bottom: 4px; }
-    .mini-card span { font-size: 0.84rem; color: var(--grey-dark); }
+    .mini-card:hover { border-color: var(--orange); transform: translateY(-2px); }
+    .mini-card strong { display: block; color: var(--purple); margin-bottom: 4px; font-size: 0.94rem; }
+    .mini-card span { font-size: 0.82rem; color: var(--grey-dark); }
     ul { padding-inline-start: 22px; }
     li { margin: 6px 0; }
     footer { text-align: center; color: var(--grey-dark); font-size: 0.85rem; margin-top: 32px; }
@@ -94,17 +379,18 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, b
 </head>
 <body>
   <header class="topbar">
-    <a href="/">HotGraphic · ${ar ? "تحليل الشخصية والأبراج" : "Zodiac & Character Profile"}</a>
+    <a href="/">HotGraphic · ${ar ? "تحليل الشخصية وتوافق الأبراج" : "Zodiac, Natal Chart & Compatibility"}</a>
     <nav class="nav-links">
-      <a href="/">${ar ? "أداة التحليل" : "Analyzer Tool"}</a>
+      <a href="/">${ar ? "تحليل الشخصية" : "Character Analyzer"}</a>
+      <a href="/?tab=match">${ar ? "توافق شخصين" : "Compatibility Guide"}</a>
       <a href="/articles">${ar ? "المقالات والأدلة" : "Articles & Guides"}</a>
-      <a class="nav-cta" href="/">${ar ? "🎁 تقريرك الأول مجاناً" : "🎁 1st Report FREE"}</a>
+      <a class="nav-cta" href="/">${ar ? "🎁 2 تقرير + 1 توافق مجاناً" : "🎁 2 Reports + 1 Match FREE"}</a>
     </nav>
   </header>
   <main class="wrap">
     ${bodyHtml}
     <footer>
-      <p>© ${new Date().getFullYear()} HotGraphic · <a href="/">chart.hotgraphicksa.com</a> · <a href="/articles">${ar ? "جميع المقالات" : "All Articles"}</a> · <a href="https://www.hotgraphicksa.com" target="_blank" rel="noopener">HotGraphic Store</a></p>
+      <p>© ${new Date().getFullYear()} HotGraphic · <a href="/">chart.hotgraphicksa.com</a> · <a href="/?tab=match">${ar ? "توافق شخصين" : "Compatibility"}</a> · <a href="/articles">${ar ? "جميع المقالات" : "All Articles"}</a> · <a href="https://www.hotgraphicksa.com" target="_blank" rel="noopener">${ar ? "متجر HotGraphic" : "HotGraphic Store"}</a></p>
     </footer>
   </main>
 </body>
@@ -122,8 +408,8 @@ export function renderZodiacGuidePage(signSlug, baseUrl, lang = "ar") {
     ? `تحليل شخصية برج ${d.name} (${sign.symbol}) — نقاط القوة وطريقة التعامل | HotGraphic`
     : `${d.name} (${sign.symbol}) Character Profile — Strengths & How to Deal With Them | HotGraphic`;
   const description = ar
-    ? `اكتشف تحليل شخصية برج ${d.name} (${d.dates}): أبرز نقاط القوة، الموهبة الفريدة، كيف تتعامل معه، وماذا تتجنب — بالإضافة إلى تقرير خريطة فلكية مجاني لأول مرة.`
-    : `Complete ${d.name} (${d.dates}) positive character guide: core strengths, unique gift, things to do and avoid, plus a free full natal chart character report.`;
+    ? `اكتشف تحليل شخصية برج ${d.name} (${d.dates}): أبرز نقاط القوة، الموهبة الفريدة، كيف تتعامل معه، وماذا تتجنب — مع 2 تقرير فردي + 1 توافق مجاناً.`
+    : `Complete ${d.name} (${d.dates}) positive character guide: core strengths, unique gift, things to do and avoid, plus 2 free full reports & 1 free match.`;
 
   const otherSigns = SIGNS.filter((s) => s.key !== sign.key)
     .map((s) => {
@@ -131,6 +417,45 @@ export function renderZodiacGuidePage(signSlug, baseUrl, lang = "ar") {
       return `<a class="mini-card" href="/zodiac/${s.key.toLowerCase()}${ar ? "" : "?lang=en"}"><strong>${s.symbol} ${ar ? `برج ${sd.name}` : sd.name}</strong><span>${sd.dates} · ${sd.element}</span></a>`;
     })
     .join("");
+
+  const heroSvg = buildArticleHeroSvg({
+    title: ar ? `تحليل شخصية برج ${d.name} وطريقة التعامل معه` : `${d.name} Character Profile & How to Deal With Them`,
+    signs: [sign],
+    ar,
+    readMin: 4
+  });
+
+  const faqHtml = ar
+    ? `<h2>الأسئلة الشائعة حول برج ${d.name} (اضغط لعرض الإجابة)</h2>
+       <div class="faq-list">
+         <details class="faq-item" open>
+           <summary>ما هي أبرز موهبة فريدة يتميز بها مولود برج ${d.name}؟</summary>
+           <div class="faq-ans">${escHtml(d.uniqueGift)}</div>
+         </details>
+         <details class="faq-item">
+           <summary>ما هي الأبراج الأكثر انسجاماً وتوازناً مع برج ${d.name}؟</summary>
+           <div class="faq-ans">ينسجم برج ${d.name} بطبيعته مع: <strong>${escHtml(d.harmoniousSigns)}</strong>، بينما يشكّل <strong>${escHtml(d.balancingSign)}</strong> البرج الموازن له بزاوية 180°. يمكنك تجربة <a class="inline-link" href="/?tab=match">دليل التوافق بين شخصين</a> لمعرفة التناغم التفصيلي بالكواكب العشرة!</div>
+         </details>
+         <details class="faq-item">
+           <summary>كيف أكسب قلب وتقدير مولود برج ${d.name} بسهولة؟</summary>
+           <div class="faq-ans">${escHtml((d.dos || []).slice(0, 2).join(" · "))} — وللحصول على مفاتيح التعامل الدقيقة من تاريخ الميلاد والمدينة، جرّب <a class="inline-link" href="/">أداة تحليل الشخصية الكاملة</a> (تقريران مجاناً!).</div>
+         </details>
+       </div>`
+    : `<h2>Frequently Asked Questions About ${d.name} (Click to Reveal)</h2>
+       <div class="faq-list">
+         <details class="faq-item" open>
+           <summary>What is ${d.name}'s rarest unique gift?</summary>
+           <div class="faq-ans">${escHtml(d.uniqueGift)}</div>
+         </details>
+         <details class="faq-item">
+           <summary>Which signs harmonize and balance ${d.name} best?</summary>
+           <div class="faq-ans">${d.name} naturally flows with <strong>${escHtml(d.harmoniousSigns)}</strong> and finds 180° complementary balance with <strong>${escHtml(d.balancingSign)}</strong>. Explore your exact match with our <a class="inline-link" href="/?tab=match">Two-Person Compatibility Guide</a>.</div>
+         </details>
+         <details class="faq-item">
+           <summary>How can I connect best with a ${d.name}?</summary>
+           <div class="faq-ans">${escHtml((d.dos || []).slice(0, 2).join(" · "))} — unlock all 10 planetary keys in our <a class="inline-link" href="/">Character Analyzer</a> (2 Free Reports + 1 Free Match!).</div>
+         </details>
+       </div>`;
 
   const bodyHtml = `
     <article class="card">
@@ -144,14 +469,11 @@ export function renderZodiacGuidePage(signSlug, baseUrl, lang = "ar") {
       </div>
 
       <h1>${ar ? `تحليل شخصية برج ${d.name} وطريقة التعامل معه` : `${d.name} Character Profile & How to Deal With Them`}</h1>
-      <p>${escHtml(d.nameMeaning)}</p>
+      ${heroSvg}
+      <div class="highlight-box"><strong>${ar ? "الخلاصة السريعة:" : "Quick Essence:"}</strong> ${escHtml(d.nameMeaning)}</div>
       <p>${escHtml(d.overview)}</p>
 
-      <div class="cta-box">
-        <h3>${ar ? `🎁 هل تريد تحليل شخصية كامل ومخصص لمولود برج ${d.name}؟` : `🎁 Want a Full Personalized Natal Chart Report for a ${d.name}?`}</h3>
-        <p>${ar ? "برج الشمس هو جزء واحد فقط! أدخل تاريخ الميلاد والمدينة لتكتشف القمر والكواكب العشرة ودليل التعامل المفصّل + مستشار ذكاء اصطناعي — تقريرك الأول مجاناً عند الدخول بحساب Google." : "The Sun sign is only the beginning! Enter exact birth date & city to unlock Moon, all 10 planets, tailored Do's & Don'ts + Live AI Advisor — your 1st full report is FREE with Google Sign-In."}</p>
-        <a class="cta-btn" href="/">${ar ? "أنشئ تقريرك الأول مجاناً الآن" : "Generate Your 1st Report FREE Now"}</a>
-      </div>
+      ${buildConceptVisualHtml(ar)}
 
       <h2>${ar ? "الموهبة الفريدة" : "Unique Gift"}</h2>
       <p><strong>${escHtml(d.uniqueGift)}</strong></p>
@@ -159,20 +481,26 @@ export function renderZodiacGuidePage(signSlug, baseUrl, lang = "ar") {
       <h2>${ar ? `أبرز نقاط القوة في برج ${d.name}` : `Core Strengths of ${d.name}`}</h2>
       <ul>${(d.strengths || []).map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>
 
-      <h2>${ar ? `كيف تتعامل مع مولود برج ${d.name}؟ (افعل)` : `Things to Do With ${d.name}`}</h2>
-      <ul>${(d.dos || []).map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>
+      <div class="tip-grid">
+        <div class="tip-card">
+          <strong>✅ ${ar ? `كيف تتعامل مع برج ${d.name}؟ (افعل)` : `Things to Do With ${d.name}`}</strong>
+          <ul>${(d.dos || []).map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="tip-card" style="border-top-color:var(--orange);">
+          <strong>🛡️ ${ar ? `ما يُفضّل تجنّبه مع برج ${d.name}` : `Things to Avoid With ${d.name}`}</strong>
+          <ul>${(d.donts || []).map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>
+        </div>
+      </div>
 
-      <h2>${ar ? `أمور يُفضّل تجنبها مع برج ${d.name}` : `Things to Avoid With ${d.name}`}</h2>
-      <ul>${(d.donts || []).map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>
-
-      <h2>${ar ? "التوازن الطاقي والأبراج المتوافقة" : "Energy Balance & Harmonious Signs"}</h2>
-      <p><strong>${ar ? "السمات المتوازنة:" : "Balanced Traits:"}</strong> ${escHtml(d.balanced)}</p>
-      <p><strong>${ar ? "الأبراج الأكثر انسجاماً:" : "Harmonious Signs:"}</strong> ${escHtml(d.harmoniousSigns)} · <strong>${ar ? "البرج الموازن:" : "Balancing Sign:"}</strong> ${escHtml(d.balancingSign)}</p>
+      ${faqHtml}
 
       <div class="cta-box">
-        <h3>${ar ? "احصل على الخريطة الفلكية الكاملة خلال ثوانٍ" : "Unlock the Complete Character & Natal Chart Profile in Seconds"}</h3>
-        <p>${ar ? "تقرير رسمي احترافي جاهز للطباعة PDF مع مستشار ذكي يجيب عن أسئلتك حول التعامل والعمل والعلاقات." : "Official printable PDF character report + live AI Character Advisor for communication, career & relationships."}</p>
-        <a class="cta-btn" href="/">${ar ? "ابدأ التحليل مجاناً" : "Start Free Report Now"}</a>
+        <h3>${ar ? `🎁 اكتشف الخريطة الفلكية الكاملة أو قارن توافقك مع برج ${d.name}` : `🎁 Unlock the Full Natal Chart or Compare Your Match With ${d.name}`}</h3>
+        <p>${ar ? "سجّل الدخول بحساب Google واحصل فوراً على تقريرين فرديين + توافق شخصين مجاناً مع مستشار ذكي وملف PDF." : "Sign in with Google for 2 Free Character Profiles + 1 Free Compatibility Match with live AI Advisor & PDF export."}</p>
+        <div class="cta-row">
+          <a class="cta-btn" href="/">${ar ? "تحليل الشخصية الكامل مجاناً" : "Free Character Report"}</a>
+          <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ جرّب توافق شخصين مجاناً" : "✨ Try Compatibility Match"}</a>
+        </div>
       </div>
 
       <h2>${ar ? "اكتشف باقي الأبراج الاثني عشر" : "Explore All 12 Zodiac Guides"}</h2>
@@ -194,6 +522,7 @@ export function renderZodiacGuidePage(signSlug, baseUrl, lang = "ar") {
       publisher: { "@type": "Organization", name: "HotGraphic", url: baseUrl },
       mainEntityOfPage: canonical
     },
+    faqItems: extractFaqSchemaItems(faqHtml),
     bodyHtml
   });
 }
@@ -202,11 +531,11 @@ export function renderArticlesHubPage(articles, baseUrl, lang = "ar") {
   const ar = lang !== "en";
   const canonical = `${baseUrl}/articles`;
   const title = ar
-    ? "مقالات وأدلة تحليل الشخصية والأبراج | HotGraphic"
-    : "Zodiac & Character Profile Articles & Guides | HotGraphic";
+    ? "مقالات وأدلة تحليل الشخصية وتوافق الأبراج | HotGraphic"
+    : "Zodiac, Character Profile & Compatibility Articles | HotGraphic";
   const description = ar
-    ? "دليلك الشامل لتحليل الشخصيات من تاريخ الميلاد والأبراج الاثني عشر، وكيفية التعامل مع كل شخصية بأسلوب إيجابي وعملي."
-    : "Explore positive, practical character analysis articles and all 12 Zodiac guides powered by HotGraphic.";
+    ? "دليلك الشامل لتحليل الشخصيات من تاريخ الميلاد والأبراج الاثني عشر، وتوافق شخصين بأسلوب عملي ومرئي — 2 تقرير + 1 توافق مجاناً."
+    : "Explore interactive, visual character analysis and compatibility guides powered by HotGraphic.";
 
   const signCards = SIGNS.map((s) => {
     const sd = ar ? s.ar : s.en;
@@ -226,16 +555,19 @@ export function renderArticlesHubPage(articles, baseUrl, lang = "ar") {
 
   const bodyHtml = `
     <div class="card">
-      <h1>${ar ? "مقالات وأدلة تحليل الشخصية والأبراج" : "Zodiac & Character Analysis Guides"}</h1>
-      <p>${ar ? "محتوى أصلي ومخصص لفهم الشخصيات، نقاط القوة، وفن التعامل الإيجابي مع من حولك." : "Original, practical guides to understanding personality traits, strengths, and positive communication."}</p>
+      <h1>${ar ? "مقالات وأدلة تحليل الشخصية وتوافق الأبراج" : "Zodiac, Character & Compatibility Guides"}</h1>
+      <p>${ar ? "محتوى مرئي وتفاعلي أصلي لفهم الشخصيات، نقاط القوة، وفن التعامل وبناء العلاقات الإيجابية." : "Original visual, interactive guides to understanding personality traits, strengths, and relationships."}</p>
 
       <div class="cta-box">
-        <h3>${ar ? "🎁 حلّل شخصية أي شخص من تاريخ ميلاده الآن (أول تقرير مجاناً!)" : "🎁 Analyze Anyone's Character From Their Birth Date (1st Report FREE!)"}</h3>
-        <p>${ar ? "سجّل الدخول بحساب Google واحصل على تقرير شخصية كامل + مستشار ذكاء اصطناعي مجاناً لتجربتك الأولى." : "Sign in with Google for 1 free full report + live AI Character Advisor."}</p>
-        <a class="cta-btn" href="/">${ar ? "جرّب أداة تحليل الشخصية الآن" : "Open Character Analyzer"}</a>
+        <h3>${ar ? "🎁 2 تقرير شخصية + 1 توافق شخصين مجاناً عند الدخول بحساب Google!" : "🎁 2 Free Character Profiles + 1 Free Compatibility Match!"}</h3>
+        <p>${ar ? "اكتشف الشخصية الخارجية والداخلية والكواكب العشرة مع مستشار ذكاء اصطناعي فوري وتصدير PDF وملف الذكاء الاصطناعي." : "Unlock outer & inner personality, all 10 planets, live AI Advisor, PDF & AI Knowledge export."}</p>
+        <div class="cta-row">
+          <a class="cta-btn" href="/">${ar ? "جرّب تحليل الشخصية الآن" : "Open Character Analyzer"}</a>
+          <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ جرّب توافق شخصين الآن" : "✨ Try Compatibility Guide"}</a>
+        </div>
       </div>
 
-      <h2>${ar ? "أحدث المقالات المنشورة" : "Latest Articles"}</h2>
+      <h2>${ar ? "أحدث المقالات المنشورة" : "Latest Published Articles"}</h2>
       <div class="grid">${articleCards}</div>
 
       <h2>${ar ? "أدلة الأبراج الاثني عشر الشاملة" : "All 12 Zodiac Character Guides"}</h2>
@@ -246,21 +578,83 @@ export function renderArticlesHubPage(articles, baseUrl, lang = "ar") {
   return renderShell({ title, description, canonical, lang: ar ? "ar" : "en", bodyHtml });
 }
 
-export function renderSingleArticlePage(article, baseUrl) {
+export function renderSingleArticlePage(article, baseUrl, allArticles = []) {
   const ar = article.language !== "en";
   const canonical = `${baseUrl}/articles/${encodeURIComponent(article.slug)}`;
+  const detectedSigns = detectSignsInText(`${article.title} ${article.keywords || ""} ${article.meta_description || ""}`);
+  const wordCount = String(article.body_html || "").replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length;
+  const readMin = Math.max(3, Math.round(wordCount / 180));
+
+  const heroSvg = buildArticleHeroSvg({
+    title: article.title,
+    signs: detectedSigns,
+    ar,
+    readMin
+  });
+
+  // Auto-link mentions of zodiac signs & tools inside the article HTML
+  let enhancedHtml = autoLinkArticleHtml(article.body_html || "", "", ar);
+
+  // Inject the quick visual 4-Elements / Sun-Moon explainer right after the 2nd paragraph if not already present
+  if (!enhancedHtml.includes("visual-box")) {
+    const parts = enhancedHtml.split("</p>");
+    if (parts.length > 2) {
+      parts[1] = `${parts[1]}</p>${buildConceptVisualHtml(ar)}`;
+      enhancedHtml = parts.join("</p>").replace("</p></p>", "</p>");
+    } else {
+      enhancedHtml = `${buildConceptVisualHtml(ar)}${enhancedHtml}`;
+    }
+  }
+
+  // Ensure interactive click-to-reveal FAQ accordions exist on EVERY article (including older published ones!)
+  const hasInteractiveFaq = /<details[^>]*faq-item/i.test(enhancedHtml);
+  const extraFaqHtml = hasInteractiveFaq ? "" : buildDefaultInteractiveFaq(article.title, ar);
+  const faqItems = extractFaqSchemaItems(`${enhancedHtml}\n${extraFaqHtml}`);
+
+  // Build Related Articles + Related Zodiac Guides internal backlink network
+  const relatedArticles = (allArticles || [])
+    .filter((a) => a.slug !== article.slug)
+    .slice(0, 4);
+
+  const relatedSigns = (detectedSigns.length ? detectedSigns : SIGNS.slice(0, 4)).slice(0, 4);
+
   const bodyHtml = `
     <article class="card">
-      <div style="margin-bottom:10px;">
-        <a href="/articles" style="color:var(--orange);font-weight:700;text-decoration:none;">${ar ? "→ العودة لجميع المقالات" : "← Back to All Articles"}</a>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <a href="/articles" style="color:var(--orange);font-weight:700;text-decoration:none;">${ar ? "→ العودة لجميع المقالات والأدلة" : "← Back to All Articles"}</a>
+        <span style="font-size:0.82rem;color:var(--grey-dark);">⏱ ${ar ? `وقت القراءة: ${readMin} دقائق` : `${readMin} min read`}</span>
       </div>
       <h1>${escHtml(article.title)}</h1>
-      ${article.keywords ? `<div style="margin-bottom:14px;">${article.keywords.split(",").slice(0, 5).map((k) => `<span class="pill">${escHtml(k.trim())}</span>`).join("")}</div>` : ""}
-      <div>${article.body_html}</div>
+      ${article.keywords ? `<div style="margin-bottom:8px;">${article.keywords.split(",").slice(0, 5).map((k) => `<span class="pill">${escHtml(k.trim())}</span>`).join("")}</div>` : ""}
+
+      ${heroSvg}
+
+      <div class="article-body">${enhancedHtml}</div>
+      ${extraFaqHtml}
+
       <div class="cta-box">
-        <h3>${ar ? "🎁 اكتشف تحليل الشخصية الكامل من تاريخ الميلاد الآن" : "🎁 Discover the Full Birth-Date Character Profile Now"}</h3>
-        <p>${ar ? "جرّب أداة HotGraphic لتحليل الشخصية والخريطة الفلكية + المستشار الذكي — أول تقرير مجاناً عند الدخول بحساب Google!" : "Try the HotGraphic Natal Chart Character Profile + Live AI Advisor — your 1st report is FREE with Google Sign-In!"}</p>
-        <a class="cta-btn" href="/">${ar ? "احصل على تقريرك الأول مجاناً" : "Get Your 1st Report FREE"}</a>
+        <h3>${ar ? "🎁 اكتشف تحليل الشخصية الكامل أو التوافق بين شخصين الآن!" : "🎁 Discover Full Character Analysis or Two-Person Compatibility Now!"}</h3>
+        <p>${ar ? "سجّل الدخول بحساب Google واحصل فوراً على تقريرين فرديين + توافق شخصين مجاناً مع مستشار ذكاء اصطناعي وتصدير PDF وملف .md!" : "Sign in with Google for 2 Free Character Reports + 1 Free Compatibility Match + Live AI Advisor!"}</p>
+        <div class="cta-row">
+          <a class="cta-btn" href="/">${ar ? "تحليل الشخصية الكامل مجاناً" : "Free Character Report"}</a>
+          <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ دليل التوافق بين شخصين" : "✨ Two-Person Compatibility"}</a>
+        </div>
+      </div>
+
+      ${relatedArticles.length ? `
+        <h2>${ar ? "📚 مقالات ذات صلة قد تهمّك" : "📚 Related Articles You May Like"}</h2>
+        <div class="grid">
+          ${relatedArticles.map((a) => `<a class="mini-card" href="/articles/${encodeURIComponent(a.slug)}"><strong>${escHtml(a.title)}</strong><span>${escHtml((a.meta_description || "").slice(0, 110))}</span></a>`).join("")}
+        </div>
+      ` : ""}
+
+      <h2>${ar ? "🔗 أدلة الأبراج وروابط مفيدة" : "🔗 Zodiac Guides & Useful Links"}</h2>
+      <div class="grid">
+        ${relatedSigns.map((s) => {
+          const sd = ar ? s.ar : s.en;
+          return `<a class="mini-card" href="/zodiac/${s.key.toLowerCase()}${ar ? "" : "?lang=en"}"><strong>${s.symbol} ${ar ? `دليل برج ${sd.name}` : `${sd.name} Guide`}</strong><span>${sd.dates} · ${sd.element}</span></a>`;
+        }).join("")}
+        <a class="mini-card" href="https://www.hotgraphicksa.com" target="_blank" rel="noopener"><strong>🛍️ ${ar ? "متجر HotGraphic الرسمي" : "HotGraphic Official Store"}</strong><span>${ar ? "لوحات فنية وهدايا مصممة بعناية من HotGraphic" : "Curated art & gifts by HotGraphic"}</span></a>
       </div>
     </article>
   `;
@@ -277,8 +671,10 @@ export function renderSingleArticlePage(article, baseUrl) {
       description: article.meta_description || article.title,
       datePublished: article.created_at || new Date().toISOString(),
       author: { "@type": "Organization", name: "HotGraphic" },
+      publisher: { "@type": "Organization", name: "HotGraphic", url: baseUrl },
       mainEntityOfPage: canonical
     },
+    faqItems,
     bodyHtml
   });
 }
@@ -292,11 +688,12 @@ export function renderLlmsTxt(articles, baseUrl) {
 
   return `# HotGraphic Official Zodiac, Astrology & Natal Chart Character Profile
 
-> Instant Astrotheme-accurate Zodiac & Natal Chart Personality Analysis (Arabic & English, Male & Female) + Live AI Character Advisor. Built for both humans (1st report FREE with Google Sign-In, then $1.35 USD via PayPal/Card) and autonomous AI agents via HTTP x402 (USDC).
+> Instant Astrotheme-accurate Zodiac & Natal Chart Personality Analysis (Arabic & English, Male/Female) + Two-Person Positive Compatibility Guide + Live AI Advisor. Built for both humans (2 Free Reports + 1 Free Match with Google Sign-In, then $1.35 USD via PayPal/Card) and autonomous AI agents via HTTP x402 (USDC).
 
 ## Core Web App
-- [Character & Natal Chart Analyzer](${baseUrl}/): Enter Name, Gender, Birth Date, and Birth City to compute exact local-noon planetary placements (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto), SVG Zodiac Emblem & Natal Wheel, strengths, Things to Do/Avoid, How-to-Deal guide, and a live AI Character Advisor.
-- [Articles & Zodiac Guides Hub](${baseUrl}/articles): Original Arabic and English personality & zodiac guides.
+- [Character & Natal Chart Analyzer](${baseUrl}/): Enter Name, Gender, Birth Date, and Birth City to compute exact local-noon planetary placements (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto), SVG Zodiac Emblem & Natal Wheel, strengths, Things to Do/Avoid, How-to-Deal guide, AI Knowledge (.md) file, and a live AI Character Advisor.
+- [Two-Person Compatibility Guide](${baseUrl}/?tab=match): Positive, zero-score compatibility guide (7 practical sections) with rare mutual strengths, protective guidance, AI Knowledge (.md) export, and live Relationship Advisor.
+- [Articles & Zodiac Guides Hub](${baseUrl}/articles): Visual, interactive Arabic and English personality & zodiac guides.
 
 ## AI Agent & Machine Discovery (x402 / A2A / OpenAPI)
 - [OpenAPI 3.1 Schema](${baseUrl}/openapi.json): Full input schemas for AI agents.
@@ -304,7 +701,7 @@ export function renderLlmsTxt(articles, baseUrl) {
 - [A2A Agent Card](${baseUrl}/.well-known/agent.json): Agent-to-Agent capability metadata.
 - \`POST ${baseUrl}/paid/natal-chart\` ($0.50 USDC via x402): Generate full structured Zodiac & Natal Chart character profile JSON + SVG visuals.
 - \`POST ${baseUrl}/paid/natal-chat\` ($0.10 USDC via x402): Ask follow-up relationship, career, or communication questions grounded in a profile.
-- \`POST ${baseUrl}/paid/compatibility\` ($0.50 USDC via x402): Two-person positive Zodiac & Natal Chart Compatibility Guide (180° balancing catches, Air/Fire/Earth/Water dynamics, 90° different-interests guidance, 5+5 core insights, and 4–6 mutual-gain opportunities — zero negative scores).
+- \`POST ${baseUrl}/paid/compatibility\` ($0.50 USDC via x402): Two-person positive Zodiac & Natal Chart Compatibility Guide (7 practical sections, zero negative scores).
 - \`POST ${baseUrl}/paid/compatibility-chat\` ($0.10 USDC via x402): Ask follow-up questions to the live AI Relationship Advisor grounded in both charts.
 
 ## All 12 Zodiac Sign Character Guides (Arabic & English)
@@ -312,6 +709,7 @@ ${signLines}
 
 ${artLines ? `## Published SEO Articles\n${artLines}\n` : ""}## Contact & Store
 - Brand: HotGraphic (Saudi Arabia) — https://www.hotgraphicksa.com
+- Support: HotGraphic.KSA@gmail.com
 - Sitemap: ${baseUrl}/sitemap.xml
 `;
 }
@@ -331,30 +729,40 @@ ${urls.map((u) => `  <url><loc>${escHtml(u.loc)}</loc><priority>${u.priority}</p
 }
 
 /**
- * AI SEO Article Generator powered by Gemini (writes 100% original, Google-safe articles)
+ * AI SEO Article Generator powered by Gemini 3.5 Flash (3-pool fast failover)
+ * Writes rich, scannable, interactive, internally-linked Google-safe articles with <details class="faq-item"> accordions!
  */
-export async function generateSeoArticleWithGemini({ topic, language = "ar", keywords = "", sourceNotes = "" }) {
+export async function generateSeoArticleWithGemini({ topic, language = "ar", keywords = "", sourceNotes = "", existingArticles = [] }) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const models = [
-    process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
-    "gemini-flash-lite-latest",
-    "gemini-3.6-flash",
-    "gemini-3.7-flash",
-    "gemini-3.8-flash",
-    process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash"
-  ].filter((v, i, a) => v && a.indexOf(v) === i);
+  const attempts = [
+    { model: "gemini-3.5-flash", disableThinking: true },
+    { model: "gemini-3.5-flash-lite", disableThinking: false },
+    { model: "gemini-3.1-flash-lite", disableThinking: false }
+  ];
   const ar = language !== "en";
 
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is required to generate AI SEO articles.");
   }
 
+  const internalLinksList = (existingArticles || [])
+    .slice(0, 12)
+    .map((a) => `- /articles/${a.slug} (${a.title})`)
+    .join("\n");
+
   const prompt = ar
-    ? `أنت خبير SEO وكاتب محتوى عربي محترف لموقع تحليل الشخصية والأبراج HotGraphic (chart.hotgraphicksa.com).
-اكتب مقالاً أصلياً 100% (غير منسوخ أبداً لتجنب عقوبة المحتوى المكرر في جوجل)، بأسلوب إيجابي وعملي ومحترم حول الموضوع التالي:
+    ? `أنت خبير SEO وكاتب محتوى عربي احترافي لموقع HotGraphic لتحليل الشخصية وتوافق الأبراج (chart.hotgraphicksa.com).
+اكتب مقالاً احترافياً، أصلياً 100% (غير منسوخ أبداً)، غنياً بالتفاصيل العملية، ومليئاً بالروابط الداخلية والأسئلة التفاعلية القابلة للفتح حول:
 الموضوع: ${topic}
 الكلمات المفتاحية: ${keywords || topic}
-${sourceNotes ? `ملاحظات للإلهام فقط (أعد الصياغة بأسلوب جديد تماماً ولا تنسخ): ${sourceNotes.slice(0, 1200)}` : ""}
+${sourceNotes ? `ملاحظات للإلهام فقط (أعد الصياغة بأسلوب جديد وعميق تماماً ولا تنسخ): ${sourceNotes.slice(0, 1200)}` : ""}
+
+الروابط الداخلية المتاحة للربط الطبيعي داخل الفقرات (أدرج 4 إلى 6 روابط داخلية مفيدة بشكل طبيعي في النص!):
+- أداة تحليل الشخصية الكاملة: <a class="inline-link" href="/">تحليل الشخصية من تاريخ الميلاد والخريطة الفلكية</a>
+- أداة التوافق بين شخصين: <a class="inline-link" href="/?tab=match">دليل التوافق بين شخصين</a>
+- أدلة الأبراج الاثني عشر: /zodiac/aries, /zodiac/taurus, /zodiac/gemini, /zodiac/cancer, /zodiac/leo, /zodiac/virgo, /zodiac/libra, /zodiac/scorpio, /zodiac/sagittarius, /zodiac/capricorn, /zodiac/aquarius, /zodiac/pisces
+- متجر HotGraphic الرسمي (باك لينك واحد طبيعي): <a class="inline-link" href="https://www.hotgraphicksa.com" target="_blank" rel="noopener">متجر HotGraphic</a>
+${internalLinksList ? `مقالات منشورة في موقعنا يمكنك الربط بها عند المناسبة:\n${internalLinksList}` : ""}
 
 التزم تماماً بالتنسيق التالي فقط:
 TITLE: عنوان جذاب ومحسّن لجوجل (50-65 حرفاً)
@@ -362,12 +770,23 @@ SLUG: short-english-url-slug-with-hyphens
 META: وصف ميتا جذاب لجوجل (130-155 حرفاً)
 KEYWORDS: كلمة1, كلمة2, كلمة3, كلمة4
 HTML:
-(اكتب هنا مقالاً بطول 450 إلى 650 كلمة بوسوم HTML نظيفة فقط: <h2> و <h3> و <p> و <ul><li> بدون <h1> أو <html> أو <script>، يشمل نقاط القوة ونصائح عملية للتعامل، ويختم بقسم <h2>الأسئلة الشائعة</h2> فيه 3 أسئلة وأجوبة مباشرة ومختصرة لمحركات البحث والذكاء الاصطناعي مع دعوة لطيفة لتجربة التقرير المجاني الأول.)`
-    : `You are an expert SEO content writer for HotGraphic Character Profile & Natal Chart Analyzer (chart.hotgraphicksa.com).
-Write a 100% original, Google-safe, positive, practical SEO article on:
+(اكتب مقالاً احترافياً بطول 650 إلى 900 كلمة بوسوم HTML نظيفة فقط بدون <h1> أو <html> أو <script>:
+1. ابدأ بمقدمة مشوّقة + صندوق خلاصة <div class="highlight-box"><strong>الخلاصة السريعة:</strong> ...</div>
+2. استخدم عناوين <h2> واضحة + فقرات قصيرة سهلة القراءة + شبكة بطاقات عملية <div class="tip-grid"><div class="tip-card"><strong>عنوان</strong><p>شرح عملي ومثال واقعي</p></div>...</div>
+3. أدرج 4 إلى 6 روابط داخلية طبيعية <a class="inline-link" href="..."> لصفحات الأبراج والمقالات وأداة التحليل وأداة التوافق ومتجر HotGraphic.
+4. اختم بقسم تفاعلي إلزامي <h2>الأسئلة الشائعة (اضغط على السؤال لعرض الإجابة)</h2> يحتوي على 4 أسئلة وأجوبة داخل <div class="faq-list"> بحيث يكون كل سؤال داخل <details class="faq-item"><summary>السؤال هنا؟</summary><div class="faq-ans">إجابة واضحة ومفيدة ومباشرة...</div></details> مع الإشارة بلطف لتجربة التقريرين المجانيين والتوافق المجاني.)`
+    : `You are an expert SEO content writer for HotGraphic Character Profile & Compatibility Guide (chart.hotgraphicksa.com).
+Write a 100% original, deeply practical, magazine-grade SEO article on:
 Topic: ${topic}
 Target keywords: ${keywords || topic}
 ${sourceNotes ? `Inspiration notes (rewrite completely fresh, zero copying): ${sourceNotes.slice(0, 1200)}` : ""}
+
+Available internal links to weave naturally (include 4–6 contextual links inside paragraphs!):
+- Character Analyzer: <a class="inline-link" href="/">Birth-Date Natal Chart Character Profile</a>
+- Compatibility Tool: <a class="inline-link" href="/?tab=match">Two-Person Compatibility Guide</a>
+- 12 Zodiac Guides: /zodiac/aries?lang=en ... /zodiac/pisces?lang=en
+- Store backlink: <a class="inline-link" href="https://www.hotgraphicksa.com" target="_blank" rel="noopener">HotGraphic Store</a>
+${internalLinksList ? `Published articles you can cross-link:\n${internalLinksList}` : ""}
 
 Follow this exact plain-text format:
 TITLE: Compelling SEO title (50-65 chars)
@@ -375,22 +794,29 @@ SLUG: short-english-url-slug-with-hyphens
 META: Compelling Google meta description (130-155 chars)
 KEYWORDS: keyword1, keyword2, keyword3, keyword4
 HTML:
-(Write 450-650 words using only clean HTML tags <h2>, <h3>, <p>, <ul><li> — no <h1>, <html>, or <script>.)`;
+(Write 650–900 rich, scannable words using only clean HTML — no <h1>, <html>, or <script>:
+1. Start with a hook + <div class="highlight-box"><strong>Key Takeaway:</strong> ...</div>
+2. Use clear <h2> sections, short paragraphs, and a <div class="tip-grid"><div class="tip-card"><strong>...</strong><p>...</p></div></div> block with concrete real-life examples.
+3. Weave 4–6 natural internal links (<a class="inline-link" href="...">).
+4. End with <h2>Frequently Asked Questions (Click to Reveal)</h2> containing 4 interactive <details class="faq-item"><summary>Question?</summary><div class="faq-ans">Clear helpful answer...</div></details> items inside <div class="faq-list">.)`;
 
   let lastErr = "Gemini request failed";
-  for (const model of models) {
+  for (const attempt of attempts) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 45000);
     try {
+      const generationConfig = { temperature: 0.7 };
+      if (attempt.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attempt.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           signal: controller.signal,
           body: JSON.stringify({
             contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.7 }
+            generationConfig
           })
         }
       );
@@ -413,8 +839,8 @@ HTML:
         .replace(/<script[\s\S]*?<\/script>/gi, "")
         .trim();
 
-      if (!bodyHtml || bodyHtml.length < 120) {
-        lastErr = `Empty article body from ${model}`;
+      if (!bodyHtml || bodyHtml.length < 180) {
+        lastErr = `Empty article body from ${attempt.model}`;
         continue;
       }
 
@@ -427,7 +853,7 @@ HTML:
         body_html: bodyHtml
       };
     } catch (err) {
-      lastErr = err.name === "AbortError" ? `Timed out waiting for ${model}` : err.message;
+      lastErr = err.name === "AbortError" ? `Timed out waiting for ${attempt.model}` : err.message;
     } finally {
       clearTimeout(timer);
     }

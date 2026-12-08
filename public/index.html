@@ -527,7 +527,7 @@
 
     let currentReport = null;
     let chatHistory = [];
-    let isDemoMode = true;
+    let isDemoMode = false;
     let paidOrderMemo = null;
     let vipSessionToken = null;
     let creditChatToken = null;
@@ -1101,12 +1101,21 @@
           </p>
         </div>
       `;
-      const endpoint = isDemoMode ? '/demo/compatibility' : '/api/compatibility/generate-with-credit';
-      const res = await fetch(endpoint, {
+      let endpoint = isDemoMode ? '/demo/compatibility' : '/api/compatibility/generate-with-credit';
+      let res = await fetch(endpoint, {
         method: 'POST',
         headers: authHeaders(),
         body: JSON.stringify(payload)
       });
+      if (res.status === 402 && isDemoMode && authToken) {
+        isDemoMode = false;
+        updateActionButtons();
+        res = await fetch('/api/compatibility/generate-with-credit', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+      }
       const data = await res.json();
       if (!res.ok) {
         root.innerHTML = `<div class="report" dir="${ar ? 'rtl' : 'ltr'}" style="color:#F24F26;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>${data.error}</span><div style="display:flex;gap:8px;flex-wrap:wrap;">${data.retryable ? `<button type="button" class="btn-orange" onclick="generateMatchWithCredit()">↻ ${ar ? 'إعادة المحاولة الآن' : 'Retry Now'}</button>` : ''}<button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openSupportModal('report')">💬 ${ar ? 'تواصل مع الدعم' : 'Contact Support'}</button></div></div>`;

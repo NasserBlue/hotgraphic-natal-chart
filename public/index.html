@@ -1110,25 +1110,25 @@
 
           ${((d.avoidByAForB || []).length || (d.avoidByBForA || []).length) ? `
           <section class="section">
-            <div class="section-title"><span class="section-num">7</span>${ar ? '⚠️ تصرفات يجب تجنّبها حتى لا تخسر أو تؤذي الطرف الآخر' : '⚠️ Habits to Avoid So You Don’t Hurt or Lose Each Other'}</div>
+            <div class="section-title"><span class="section-num">7</span>${ar ? '🛡️ إرشادات وقائية: ما تتجنّبه لتحافظ على الطرف الآخر' : '🛡️ Protective Guidance: What to Avoid to Keep Each Other Close'}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="donts-card">
-                <h3>${ar ? `ما يجب على ${esc(d.personA?.name)} تجنّبه حتى لا ${d.personA?.gender === 'female' ? 'تخسر' : 'يخسر'} ${esc(d.personB?.name)}` : `What ${esc(d.personA?.name)} Should Avoid With ${esc(d.personB?.name)}`}</h3>
+                <h3>${ar ? `إرشادات لـ ${esc(d.personA?.name)} للحفاظ على ${esc(d.personB?.name)}` : `Guidance for ${esc(d.personA?.name)} to Protect ${esc(d.personB?.name)}`}</h3>
                 ${(d.avoidByAForB || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5d2c8;">
-                    <strong style="color:#393747;">✕ ${esc(x.title)}</strong>
+                    <strong style="color:#393747;">🛡️ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
-                    ${(x.instead || x.example) ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:7px 10px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#15803d;">${ar ? 'البديل الأذكى:' : 'Do this instead:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
+                    ${(x.instead || x.example) ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:7px 10px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#15803d;">${ar ? 'الخطوة الأذكى:' : 'Practical step:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
                   </div>
                 `).join('')}
               </div>
               <div class="donts-card">
-                <h3>${ar ? `ما يجب على ${esc(d.personB?.name)} تجنّبه حتى لا ${d.personB?.gender === 'female' ? 'تخسر' : 'يخسر'} ${esc(d.personA?.name)}` : `What ${esc(d.personB?.name)} Should Avoid With ${esc(d.personA?.name)}`}</h3>
+                <h3>${ar ? `إرشادات لـ ${esc(d.personB?.name)} للحفاظ على ${esc(d.personA?.name)}` : `Guidance for ${esc(d.personB?.name)} to Protect ${esc(d.personA?.name)}`}</h3>
                 ${(d.avoidByBForA || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5d2c8;">
-                    <strong style="color:#393747;">✕ ${esc(x.title)}</strong>
+                    <strong style="color:#393747;">🛡️ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
-                    ${(x.instead || x.example) ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:7px 10px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#15803d;">${ar ? 'البديل الأذكى:' : 'Do this instead:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
+                    ${(x.instead || x.example) ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:7px 10px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#15803d;">${ar ? 'الخطوة الأذكى:' : 'Practical step:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
                   </div>
                 `).join('')}
               </div>

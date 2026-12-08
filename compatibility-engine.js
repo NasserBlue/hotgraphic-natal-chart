@@ -408,9 +408,9 @@ function buildDeterministicCoreBlueprint(reportA, reportB, signals, rel, ar) {
   const flowAnchors = [];
   // Pillar 1: Dialogue, Mental Spark & Lively Chemistry (Sun/Mercury or top same-page link)
   flowAnchors.push(`Pillar 1 [Lively Dialogue & Mental Spark]: How ${nA}'s ${sunA?.signName}/${mercA?.signName} curiosity sparks immediate warmth & excitement with ${nB}'s ${sunB?.signName}/${moonB?.signName}`);
-  // Pillar 2 (ALWAYS LOCKED!): Deep Inner-Heart Containment & Unspoken Emotional Support (Moon A <-> Moon B & Outer/Inner bridge!)
+  // Pillar 2 (ALWAYS LOCKED!): Deep Quiet Emotional Understanding Without Over-Questioning (Moon A <-> Moon B & Outer/Inner bridge!)
   const crossNote = exactCross.length ? ` (cross-match: ${exactCross[0].pair})` : "";
-  flowAnchors.push(`Pillar 2 [Deep Quiet Emotional Containment — MUST feel intimate & real!]: How ${nA}'s inner heart (${moonA?.signName}/${moonA?.elementKey}) creates a safe harbor for ${nB}'s inner emotional intensity (${moonB?.signName}/${moonB?.elementKey})${crossNote}, and how ${nB}'s warmth brings living heart to daily life — describe a tender unspoken micro-moment like returning home exhausted!`);
+  flowAnchors.push(`Pillar 2 [Quiet Emotional Support & Preparing the Atmosphere Without Too Many Questions]: How ${nA}'s inner side (${moonA?.signName}/${moonA?.elementKey}) senses ${nB}'s state (${sunB?.signName}/${moonB?.signName})${crossNote} — knowing how to read ${nB} quietly and prepare a calm, comfortable environment without overwhelming ${nB} with questions, while ${nB}'s warmth brings genuine emotional life to daily routine.`);
   // Pillar 3: Top 180° Complementary Balance (or practical/vision complement)
   if (signals.groupedBalances.length) {
     const b0 = signals.groupedBalances[0];
@@ -430,8 +430,17 @@ function buildDeterministicCoreBlueprint(reportA, reportB, signals, rel, ar) {
   }
 
   const challengeAnchors = [];
+  const aThinker = ["Air", "Earth"].includes(sunA?.elementKey);
+  const bThinker = ["Air", "Earth"].includes(sunB?.elementKey);
+  const aFeeler = ["Water", "Fire"].includes(sunA?.elementKey);
+  const bFeeler = ["Water", "Fire"].includes(sunB?.elementKey);
+  if ((aThinker && bFeeler) || (bThinker && aFeeler)) {
+    const logicP = aThinker ? nA : nB;
+    const feelP = aThinker ? nB : nA;
+    challengeAnchors.push(`Logic Solutions vs Emotional Reassurance First: ${logicP} may jump straight to logical/practical solutions without emotions first, while ${feelP} needs warmth and emotional reassurance BEFORE discussing details or numbers.`);
+  }
   for (const ch of signals.challenges.slice(0, 2)) {
-    challengeAnchors.push(`~90° Pace/Interest Difference: ${ch}`);
+    if (challengeAnchors.length < 2) challengeAnchors.push(`~90° Pace/Interest Difference: ${ch}`);
   }
   challengeAnchors.push(`Mars Drive Moment (do NOT block or argue head-on when heated): ${nA} Mars(${marsA?.signName}) vs ${nB} Mars(${marsB?.signName})`);
 
@@ -568,7 +577,9 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
 - في القسم الأول (coreChemistry): أبرز فوراً أي تقاطع مهم بين الشخصية الخارجية لأحدهما والداخلية للآخر.
 - في القسم الرابع (tipsToWinA و tipsToWinB): التزم بالاتجاه الصحيح 100% واكتب detail من جملتين واضحتين + example عملي.
 - في القسم السادس (giftsFromAToB و giftsFromBToA): ركّز بدقة على القوة النادرة وكيف تشبع حاجة حقيقية ومحددة لدى الطرف الآخر.
-- في القسم السابع (avoidByAForB و avoidByBForA): اكتب 2 إلى 3 سلوكيات حقيقية قد تصدر من شخصية كل طرف بدون قصد لكنها تؤذي أو تبعد الطرف الآخر فعلاً، واشرح السبب النفسي + **البديل العملي الأذكى** (instead).
+- في القسم السابع (avoidByAForB و avoidByBForA — **مهم جداً: بدون أي نقد أو تجريح للشخص!**):
+  اعتمد سراً على ميول شخصية كل طرف المذكورة أعلاه لتعرف الخطأ المحتمل، **لكن ممنوع تماماً انتقاد الشخص أو وصفه بصفة سلبية** (مثل: "أنت تتكلم كثيراً" أو "أنت متسرع" أو "أنت متشتت").
+  بدلاً من ذلك، وجّه له **إرشاداً إيجابياً مباشراً ومحترماً** يشرح **ما يفعله وما يتجنّبه ليحافظ على شريكه ولا يفقده** (مثال للأسلوب المطلوب: *"كن أكثر ثقة وطمأنة وقت الضغوط، وتجنّب زيادة توتر ${nB} عبر تقليل الكلام وخفض نبرة الصوت"*). اكتب 2 إلى 3 نقاط فقط حسب الأهمية بدون حشو، مع البديل العملي الأذكى (instead).
 - بدون نسب مئوية أو أرقام توافق، وبدون عبارة "هذا التقرير إيجابي 100%"، ولا تنصح بالانفصال أبداً.
 
 أعد النتيجة بصيغة JSON صالحة فقط (تأكد أن كل حقل ممتلئ!):
@@ -581,8 +592,8 @@ async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, 
   "mutualGains": [ { "area": "المجال", "title": "عنوان واضح ومؤثر", "detail": "شرح عملي مباشر من جملتين", "example": "مثال واقعي ملموس يوضح التطبيق معاً" } ],
   "giftsFromAToB": [ { "title": "ميزة نادرة في ${nA}", "detail": "لماذا هذه القوة نادرة في ${nA} وكيف تخدم حاجة محددة لدى ${nB}", "example": "موقف عملي يستفيد فيه ${nB} من هذه القوة في ${nA}" } ],
   "giftsFromBToA": [ { "title": "ميزة نادرة في ${nB}", "detail": "لماذا هذه القوة نادرة في ${nB} وكيف تخدم حاجة محددة لدى ${nA}", "example": "موقف عملي يستفيد فيه ${nA} من هذه القوة في ${nB}" } ],
-  "avoidByAForB": [ { "title": "تصرف يجب على ${nA} تجنّبه", "detail": "لماذا قد يصدر هذا من شخصية ${nA} ولماذا يؤذي أو يبعد ${nB}", "instead": "البديل العملي الأذكى الذي يحافظ على ${nB}" } ],
-  "avoidByBForA": [ { "title": "تصرف يجب على ${nB} تجنّبه", "detail": "لماذا قد يصدر هذا من شخصية ${nB} ولماذا يؤذي أو يبعد ${nA}", "instead": "البديل العملي الأذكى الذي يحافظ على ${nA}" } ]
+  "avoidByAForB": [ { "title": "إرشاد إيجابي لـ ${nA} للحفاظ على ${nB}", "detail": "توجيه محترم بدون نقد يخاطب ${nA} بصيغة ${reportA.subject.gender === "female" ? "المؤنث (احرصي / تجنّبي / كوني)" : "المذكر (احرص / تجنّب / كن)"} يشرح كيف يحافظ على ${nB} ولا يوتره", "instead": "خطوة عملية سريعة بصيغة ${reportA.subject.gender === "female" ? "المؤنث (امنحي / ابدئي)" : "المذكر (امنح / ابدأ)"}" } ],
+  "avoidByBForA": [ { "title": "إرشاد إيجابي لـ ${nB} للحفاظ على ${nA}", "detail": "توجيه محترم بدون نقد يخاطب ${nB} بصيغة ${reportB.subject.gender === "female" ? "المؤنث (احرصي / تجنّبي / كوني)" : "المذكر (احرص / تجنّب / كن)"} يشرح كيف يحافظ على ${nA} ولا يوتره", "instead": "خطوة عملية سريعة بصيغة ${reportB.subject.gender === "female" ? "المؤنث (امنحي / ابدئي / شجعي)" : "المذكر (امنح / ابدأ / شجع)"}" } ]
 }`
     : `You are a sharp, practical, deeply perceptive HotGraphic character & relationship psychologist.
 Your goal is real psychological clarity and practical understanding for "${rel.en}" — NOT a flowery romance novel!
@@ -610,7 +621,7 @@ Style Rules:
 - ZERO melodramatic romance metaphors ("grey days", "winds of fatigue", "warm harbor", "laughing like children"). Deliver sharp, grounded, practical insight so people genuinely understand how their personalities work together!
 - In Section 2 (balanceAndFlow): Vary structure across cards (do NOT repeat "${nA}'s way vs ${nB}'s method"). Make Card 2 explain practical quiet emotional support under real stress.
 - Highlight Outer-to-Inner cross-resonance right away in coreChemistry.
-- In Section 7 (avoidByAForB & avoidByBForA): Write 2-3 honest, recognizable habits each person can unintentionally do that push the other away, plus the smarter practical alternative ("instead").
+- In Section 7 (avoidByAForB & avoidByBForA — **ZERO CRITICISM!**): Silently use each person's chart tendencies to spot the risk, **but NEVER criticize or label the person** (never say "you talk too much" or "you are impatient"). Instead, give warm, dignified, protective guidance on how to act and what to avoid so they never push the other away (e.g., "Stay confident and reassuring during tough moments, and avoid making ${nB} feel more nervous by keeping your words calmer, fewer, and in a softer tone"). Write 2–3 points flexibly with a practical "instead" step.
 - Zero compatibility percentages/scores, do NOT say "this report is 100% positive", never advise breaking up.
 
 Return ONLY valid JSON:
@@ -704,7 +715,7 @@ export async function generateCompatibilityReport(input = {}) {
   }
 
   const cacheKey = [
-    "v7",
+    "v8",
     ar ? "ar" : "en",
     relKey,
     String(pA.full_name).trim().toLowerCase(),
@@ -769,7 +780,7 @@ export async function generateCompatibilityReport(input = {}) {
 
   const result = {
     type: "compatibility",
-    version: 7,
+    version: 8,
     language: ar ? "ar" : "en",
     relationshipType: relKey,
     relationshipLabel: ar ? rel.ar : rel.en,

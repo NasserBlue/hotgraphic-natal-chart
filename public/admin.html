@@ -238,6 +238,14 @@
             </div>
           </div>
 
+          <div class="panel" style="border-top:4px solid #16a34a;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+              <h3 style="margin:0;">💬 Client Support Messages, Payment Issues &amp; Feedback</h3>
+              <button class="btn-dark" style="padding:6px 12px;font-size:0.8rem;" onclick="loadSupportInbox()">↻ Refresh Inbox</button>
+            </div>
+            <div id="support-inbox-list" style="font-size:0.88rem;color:var(--grey-dark);">Loading client messages...</div>
+          </div>
+
           <div class="panel" style="overflow-x:auto;">
             <h3 style="margin-top:0;">Recent Activity &amp; Generation History (${d.recentLogs.length})</h3>
             <table>
@@ -264,12 +272,55 @@
         renderTrendChart(d.timeline);
         loadAgentState();
         loadSeoArticles();
+        loadSupportInbox();
       } catch (err) {
         if (errEl) errEl.textContent = 'Connection error: ' + err.message + ' — wait a few seconds and try again.';
       } finally {
         if (statusEl) statusEl.textContent = '';
         if (btn) { btn.disabled = false; btn.textContent = 'Open Dashboard'; }
       }
+    };
+
+    window.loadSupportInbox = async function() {
+      const box = document.getElementById('support-inbox-list');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/admin/support', { headers: { 'x-admin-key': savedKey } });
+        const data = await res.json();
+        const items = data.items || [];
+        if (!items.length) {
+          box.innerHTML = '<p style="margin:6px 0;color:#737373;">No client messages or issues submitted yet.</p>';
+          return;
+        }
+        box.innerHTML = items.map(m => `
+          <div style="padding:10px 12px;border:1px solid ${m.status === 'open' ? '#F24F26' : '#e5e5e8'};background:${m.status === 'open' ? '#fffaf8' : '#fafafa'};border-radius:10px;margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <span class="tag ${m.status === 'open' ? 'checkout' : 'profile'}">${esc(m.category)} · ${esc(m.status)}</span>
+                <strong style="margin-inline-start:6px;">${esc(m.sender_name || m.user_email || 'Anonymous')}</strong>
+                ${m.user_email ? `<span style="color:#737373;font-size:0.82rem;"> (${esc(m.user_email)})</span>` : ''}
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:0.78rem;color:#737373;">${new Date(m.created_at).toLocaleString()}</span>
+                <button class="btn-dark" style="padding:4px 10px;font-size:0.76rem;" onclick="toggleSupportStatus('${esc(m.id)}','${m.status === 'open' ? 'resolved' : 'open'}')">${m.status === 'open' ? '✓ Mark Resolved' : 'Reopen'}</button>
+              </div>
+            </div>
+            <div style="margin-top:6px;color:#393747;white-space:pre-wrap;line-height:1.6;">${esc(m.message)}</div>
+            ${m.context ? `<div style="margin-top:4px;font-size:0.78rem;color:#737373;">Context: ${esc(m.context)}</div>` : ''}
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = '<span style="color:#F24F26;">Error loading inbox: ' + esc(err.message) + '</span>';
+      }
+    };
+
+    window.toggleSupportStatus = async function(id, nextStatus) {
+      await fetch('/api/admin/support/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      loadSupportInbox();
     };
 
     window.loadAgentState = async function() {

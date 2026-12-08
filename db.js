@@ -412,3 +412,90 @@ export async function saveSeoAgentState(state) {
   } catch {}
   return { storage: "local-file", state: clean };
 }
+
+// --- Client Support Messages, Complaints & Feedback (Cloud Supabase + Local Fallback) ---
+const LOCAL_SUPPORT_FILE = path.join(__dbDir, "data", "support_messages.json");
+
+function readLocalSupport() {
+  try {
+    if (!fs.existsSync(LOCAL_SUPPORT_FILE)) return [];
+    const parsed = JSON.parse(fs.readFileSync(LOCAL_SUPPORT_FILE, "utf8"));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalSupport(items) {
+  try {
+    const dir = path.dirname(LOCAL_SUPPORT_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(LOCAL_SUPPORT_FILE, JSON.stringify(items.slice(0, 500), null, 2), "utf8");
+  } catch {}
+}
+
+export async function saveSupportMessage({ user = null, category = "general", name = "", email = "", message = "", context = "" }) {
+  const cleanMsg = String(message || "").trim();
+  if (!cleanMsg) throw new Error("Please write your message or issue details.");
+  const record = {
+    user_id: user?.id || null,
+    user_email: String(email || user?.email || "").trim().slice(0, 160),
+    sender_name: String(name || "").trim().slice(0, 120),
+    category: String(category || "general").trim().slice(0, 60),
+    message: cleanMsg.slice(0, 3000),
+    context: String(context || "").trim().slice(0, 500),
+    status: "open"
+  };
+
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin
+      .from("support_messages")
+      .insert(record)
+      .select("*")
+      .single();
+    if (!error && data) return { storage: "supabase-cloud", item: data };
+    if (error) console.warn("saveSupportMessage supabase fallback:", error.message);
+  }
+
+  const local = readLocalSupport();
+  const full = { id: `sup-${Date.now()}`, ...record, created_at: new Date().toISOString() };
+  local.unshift(full);
+  writeLocalSupport(local);
+  return { storage: "local-file", item: full };
+}
+
+export async function listSupportMessages(limit = 100) {
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin
+      .from("support_messages")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (!error && data) return { storage: "supabase-cloud", items: data };
+    if (error) console.warn("listSupportMessages supabase fallback:", error.message);
+  }
+  return { storage: "local-file", items: readLocalSupport().slice(0, limit) };
+}
+
+export async function updateSupportMessageStatus(id, status = "resolved") {
+  const cleanId = String(id || "").trim();
+  const cleanStatus = status === "open" ? "open" : "resolved";
+  if (!cleanId) return false;
+  if (supabaseAdmin) {
+    const { error } = await supabaseAdmin
+      .from("support_messages")
+      .update({ status: cleanStatus })
+      .eq("id", cleanId);
+    if (!error) return true;
+  }
+  const local = readLocalSupport();
+  let changed = false;
+  for (const item of local) {
+    if (String(item.id) === cleanId) {
+      item.status = cleanStatus;
+      changed = true;
+    }
+  }
+  if (changed) writeLocalSupport(local);
+  return changed;
+}

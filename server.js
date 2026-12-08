@@ -44,10 +44,13 @@ import {
   grantUserCredits,
   isSupabaseConfigured,
   listSeoArticles,
+  listSupportMessages,
   listUserReports,
   recordPaymentOrder,
   saveSeoArticle,
-  saveUserReport
+  saveSupportMessage,
+  saveUserReport,
+  updateSupportMessageStatus
 } from "./db.js";
 import {
   generateSeoArticleWithGemini,
@@ -361,6 +364,36 @@ app.post("/api/admin/seo/autopilot-step", requireAdmin, async (_req, res) => {
   try {
     const result = await runSeoAutopilotStep();
     res.json(result);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Client Support / Payment Issue / Feedback Inbox APIs
+app.post("/api/support", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    const { category, name, email, message, context } = req.body || {};
+    const saved = await saveSupportMessage({ user, category, name, email, message, context });
+    res.json({ ok: true, id: saved.item.id, storage: saved.storage });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get("/api/admin/support", requireAdmin, async (_req, res) => {
+  try {
+    const data = await listSupportMessages(100);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch("/api/admin/support/:id", requireAdmin, async (req, res) => {
+  try {
+    const ok = await updateSupportMessageStatus(req.params.id, req.body?.status || "resolved");
+    res.json({ ok });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

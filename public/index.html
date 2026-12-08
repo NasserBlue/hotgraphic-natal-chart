@@ -266,9 +266,15 @@
     .btn-google:hover { background: #f0f0f2; }
     .saved-panel {
       background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px;
-      padding: 16px 20px; margin-bottom: 20px; display: none;
+      padding: 12px 18px; margin-bottom: 18px; display: none;
     }
-    .saved-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .saved-toggle {
+      width: 100%; background: transparent; color: var(--purple); padding: 2px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 0.94rem; font-weight: 800; cursor: pointer; text-align: start;
+    }
+    .saved-toggle:hover { color: var(--orange); }
+    .saved-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f0f2; }
     .saved-chip {
       display: inline-flex; align-items: center; gap: 8px; background: var(--grey-bg);
       border: 1px solid var(--grey-light); border-radius: 999px; padding: 6px 12px; font-size: 0.84rem; color: var(--purple);
@@ -276,6 +282,35 @@
     .saved-chip button { background: transparent; padding: 0; font-size: 0.84rem; color: var(--purple); font-weight: 700; }
     .saved-chip .del-btn { color: var(--grey-dark); margin-inline-start: 4px; }
     .saved-chip .del-btn:hover { color: var(--orange); }
+
+    /* Loading Spinner Banner */
+    .loading-card {
+      background: var(--white); border: 1.5px solid var(--orange); border-radius: 16px;
+      padding: 28px 24px; text-align: center; box-shadow: 0 6px 22px rgba(57, 55, 71, 0.08);
+    }
+    .spinner {
+      width: 38px; height: 38px; border: 4px solid #f3dfd9; border-top-color: var(--orange);
+      border-radius: 50%; animation: hgSpin 0.9s linear infinite; margin: 0 auto 14px;
+    }
+    @keyframes hgSpin { to { transform: rotate(360deg); } }
+
+    /* Support Modal Form */
+    .support-modal {
+      background: #FFFFFF; border-radius: 18px; max-width: 480px; width: 100%;
+      padding: 24px 24px; box-shadow: 0 20px 55px rgba(0, 0, 0, 0.28);
+      border-top: 5px solid var(--orange);
+    }
+    .support-modal h3 { margin: 0 0 6px; color: var(--purple); font-size: 1.18rem; }
+    .support-modal p { margin: 0 0 14px; color: var(--grey-dark); font-size: 0.88rem; }
+    .support-modal label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--purple); margin: 10px 0 4px; }
+    .support-modal input, .support-modal select, .support-modal textarea {
+      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--grey-light);
+      font-family: inherit; font-size: 0.9rem; color: var(--purple);
+    }
+    .support-bar {
+      margin-top: 22px; background: #fffaf8; border: 1.5px dashed var(--orange); border-radius: 14px;
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
 
     /* Payment Confirmation Receipt Modal */
     .pay-modal-backdrop {
@@ -320,7 +355,7 @@
 
     @media print {
       body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel { display: none !important; }
+      .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel, .support-bar, #seo-footer { display: none !important; }
       .report { border: 0; box-shadow: none; padding: 0; }
       .core-card, .planet-card, .sum-card, .mars-box, .dos-card, .donts-card, .deal-card { break-inside: avoid; }
     }
@@ -449,7 +484,15 @@
     <div id="report-root"></div>
     <div id="agent-root"></div>
 
-    <footer id="seo-footer" dir="rtl" style="margin-top:34px;padding:18px 20px;background:#fff;border:1px solid #D1D1D1;border-radius:14px;font-size:0.84rem;color:#737373;text-align:center;">
+    <div class="support-bar" id="support-bar" dir="rtl">
+      <div style="font-size:0.9rem;color:#393747;">
+        <strong id="sup-bar-title">💬 هل لديك ملاحظة، استفسار، أو مشكلة في الدفع أو التقرير؟</strong>
+        <div id="sup-bar-sub" style="font-size:0.82rem;color:#737373;margin-top:2px;">نحن هنا لخدمتك ومعالجة أي مشكلة بسرعة — أرسل رسالتك مباشرة من هنا.</div>
+      </div>
+      <button type="button" class="btn-orange" id="sup-bar-btn" onclick="openSupportModal()">تواصل مع الدعم / إرسال ملاحظة</button>
+    </div>
+
+    <footer id="seo-footer" dir="rtl" style="margin-top:22px;padding:18px 20px;background:#fff;border:1px solid #D1D1D1;border-radius:14px;font-size:0.84rem;color:#737373;text-align:center;">
       <div style="margin-bottom:10px;font-weight:700;color:#393747;">
         <a href="/articles" style="color:#F24F26;text-decoration:none;margin:0 8px;">مقالات وأدلة تحليل الشخصية</a> ·
         <a href="/zodiac/aries" style="color:#393747;text-decoration:none;margin:0 4px;">الحمل</a> ·
@@ -465,12 +508,16 @@
         <a href="/zodiac/aquarius" style="color:#393747;text-decoration:none;margin:0 4px;">الدلو</a> ·
         <a href="/zodiac/pisces" style="color:#393747;text-decoration:none;margin:0 4px;">الحوت</a>
       </div>
-      <div>HotGraphic · <a href="https://www.hotgraphicksa.com" target="_blank" rel="noopener" style="color:#737373;">متجر HotGraphic</a> · <a href="/sitemap.xml" style="color:#737373;">Sitemap</a></div>
+      <div>HotGraphic · <a href="https://www.hotgraphicksa.com" target="_blank" rel="noopener" style="color:#737373;">متجر HotGraphic</a> · <a href="mailto:nasserj.6@gmail.com" style="color:#737373;">nasserj.6@gmail.com</a> · <a href="/sitemap.xml" style="color:#737373;">Sitemap</a></div>
     </footer>
   </div>
 
   <div id="pay-modal-backdrop" class="pay-modal-backdrop" onclick="if(event.target===this) closePayModal()">
     <div id="pay-modal" class="pay-modal"></div>
+  </div>
+
+  <div id="support-modal-backdrop" class="pay-modal-backdrop" onclick="if(event.target===this) closeSupportModal()">
+    <div id="support-modal" class="support-modal"></div>
   </div>
 
   <script>
@@ -491,6 +538,7 @@
     let userCredits = 0;
     let userMatchCredits = 0;
     let savedReportsCache = [];
+    let savedReportsExpanded = false;
     let appMode = 'single';
     let cardPaymentsEnabled = false;
     let paypalEnabled = false;
@@ -570,19 +618,119 @@
           return;
         }
         panel.style.display = 'block';
-        panel.innerHTML = `
-          <strong style="color:var(--purple);">${ar ? 'تقاريري المحفوظة' : 'My Saved Reports'} (${data.reports.length})</strong>
+        renderSavedReportsPanel();
+      } catch {}
+    }
+
+    function renderSavedReportsPanel() {
+      const panel = document.getElementById('saved-panel');
+      if (!panel || !savedReportsCache?.length) return;
+      const ar = document.getElementById('language').value === 'ar';
+      panel.setAttribute('dir', ar ? 'rtl' : 'ltr');
+      const count = savedReportsCache.length;
+      panel.innerHTML = `
+        <button type="button" class="saved-toggle" onclick="toggleSavedReports()">
+          <span>📁 ${ar ? `تقاريري المحفوظة (${count})` : `My Saved Reports (${count})`}</span>
+          <span style="font-size:0.82rem;color:#737373;font-weight:700;">${savedReportsExpanded ? (ar ? 'إخفاء ▲' : 'Collapse ▲') : (ar ? 'اضغط للعرض ▾' : 'Click to expand ▾')}</span>
+        </button>
+        ${savedReportsExpanded ? `
           <div class="saved-list">
-            ${data.reports.map(r => `
+            ${savedReportsCache.map(r => `
               <span class="saved-chip">
                 <button onclick="openSavedReport('${r.id}')">${r.person_name} · ${r.sun_sign} (${r.birth_date})</button>
                 <button class="del-btn" title="Delete" onclick="deleteSavedReport('${r.id}')">✕</button>
               </span>
             `).join('')}
           </div>
-        `;
-      } catch {}
+        ` : ''}
+      `;
     }
+
+    window.toggleSavedReports = function() {
+      savedReportsExpanded = !savedReportsExpanded;
+      renderSavedReportsPanel();
+    };
+
+    window.openSupportModal = function(presetCategory = '') {
+      const ar = document.getElementById('language').value === 'ar';
+      const backdrop = document.getElementById('support-modal-backdrop');
+      const modal = document.getElementById('support-modal');
+      if (!backdrop || !modal) return;
+      modal.setAttribute('dir', ar ? 'rtl' : 'ltr');
+      const emailVal = (authUser?.email || '').replace(/"/g, '&quot;');
+      const ctxVal = currentReport?.subject?.name ? `Report: ${currentReport.subject.name}` : `Mode: ${appMode}`;
+      modal.innerHTML = `
+        <h3>${ar ? '💬 تواصل مع الدعم أو أرسل ملاحظتك' : '💬 Contact Support / Send Feedback'}</h3>
+        <p>${ar ? 'إذا واجهت أي مشكلة في الدفع أو الرصيد أو التقرير، أو كان لديك اقتراح أو شكوى، اكتب لنا هنا وسنراجعها ونصلحها فوراً.' : 'Facing a payment, credit, or report issue—or have feedback? Send us a note directly and we will fix it promptly.'}</p>
+        <label>${ar ? 'نوع الرسالة' : 'Topic'}</label>
+        <select id="sup-cat">
+          <option value="payment" ${presetCategory==='payment'?'selected':''}>${ar ? '💳 مشكلة في الدفع أو الرصيد' : '💳 Payment or Credit Issue'}</option>
+          <option value="report" ${presetCategory==='report'?'selected':''}>${ar ? '📄 ملاحظة أو مشكلة في التقرير' : '📄 Report Note or Issue'}</option>
+          <option value="feedback" ${presetCategory==='feedback'?'selected':''}>${ar ? '💡 اقتراح أو تعليق عام' : '💡 Suggestion or Feedback'}</option>
+          <option value="complaint" ${presetCategory==='complaint'?'selected':''}>${ar ? '⚠️ شكوى' : '⚠️ Complaint'}</option>
+        </select>
+        <label>${ar ? 'الاسم (اختياري)' : 'Your Name (optional)'}</label>
+        <input id="sup-name" placeholder="${ar ? 'اسمك' : 'Your name'}" />
+        <label>${ar ? 'البريد الإلكتروني (للتواصل والرد عليك) *' : 'Email (so we can reply & help you) *'}</label>
+        <input id="sup-email" type="email" value="${emailVal}" placeholder="you@example.com" />
+        <label>${ar ? 'تفاصيل الملاحظة أو المشكلة *' : 'Message / Issue Details *'}</label>
+        <textarea id="sup-msg" rows="4" placeholder="${ar ? 'اشرح لنا ما حدث بالتفصيل (أو رقم عملية الدفع إن وجد)...' : 'Tell us what happened (include receipt/order ID if payment-related)...'}"></textarea>
+        <input id="sup-ctx" type="hidden" value="${ctxVal.replace(/"/g, '&quot;')}" />
+        <div id="sup-status" style="margin-top:8px;font-size:0.86rem;font-weight:700;"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          <button type="button" class="btn-orange" id="sup-send-btn" style="flex:1;" onclick="submitSupportMessage()">${ar ? 'إرسال الرسالة الآن' : 'Send Message Now'}</button>
+          <button type="button" class="btn-outline" style="color:#393747;border-color:#D1D1D1;" onclick="closeSupportModal()">${ar ? 'إغلاق' : 'Close'}</button>
+        </div>
+        <div style="margin-top:10px;font-size:0.78rem;color:#737373;text-align:center;">
+          ${ar ? 'أو راسلنا مباشرة عبر البريد:' : 'Or email us directly:'} <a href="mailto:nasserj.6@gmail.com" style="color:#F24F26;">nasserj.6@gmail.com</a>
+        </div>
+      `;
+      backdrop.classList.add('open');
+    };
+
+    window.closeSupportModal = function() {
+      const el = document.getElementById('support-modal-backdrop');
+      if (el) el.classList.remove('open');
+    };
+
+    window.submitSupportMessage = async function() {
+      const ar = document.getElementById('language').value === 'ar';
+      const btn = document.getElementById('sup-send-btn');
+      const status = document.getElementById('sup-status');
+      const payload = {
+        category: document.getElementById('sup-cat')?.value || 'general',
+        name: document.getElementById('sup-name')?.value.trim() || '',
+        email: document.getElementById('sup-email')?.value.trim() || '',
+        message: document.getElementById('sup-msg')?.value.trim() || '',
+        context: document.getElementById('sup-ctx')?.value || ''
+      };
+      if (!payload.message) {
+        status.style.color = '#F24F26';
+        status.textContent = ar ? 'يرجى كتابة تفاصيل رسالتك أولاً.' : 'Please enter your message first.';
+        return;
+      }
+      btn.disabled = true;
+      status.style.color = '#393747';
+      status.textContent = ar ? 'جاري الإرسال...' : 'Sending...';
+      try {
+        const res = await fetch('/api/support', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Error');
+        status.style.color = '#16a34a';
+        status.textContent = ar ? '✓ تم استلام رسالتك بنجاح! سنراجعها ونتواصل معك في أقرب وقت.' : '✓ Message received! We will review it and get back to you shortly.';
+        document.getElementById('sup-msg').value = '';
+        setTimeout(() => closeSupportModal(), 1800);
+      } catch (err) {
+        status.style.color = '#F24F26';
+        status.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
 
     function populateSavedPersonPickers() {
       const ar = document.getElementById('language').value === 'ar';
@@ -942,7 +1090,15 @@
       }
       errEl.style.display = 'none';
       const root = document.getElementById('report-root');
-      root.innerHTML = `<div class="report">${ar ? 'جاري قراءة الشخصيتين (الشمس والقمر والكواكب العشرة) وصياغة دليل التوافق والأمثلة الواقعية...' : 'Reading both charts (Sun, Moon & all 10 planets) and crafting your custom Relationship Guide...'}</div>`;
+      root.innerHTML = `
+        <div class="loading-card" dir="${ar ? 'rtl' : 'ltr'}">
+          <div class="spinner"></div>
+          <h3 style="margin:0 0 8px;color:#393747;">${ar ? 'جاري تحليل الخريطتين الفلكيتين وصياغة دليل التوافق المفصّل...' : 'Reading both natal charts & crafting your detailed Relationship Guide...'}</h3>
+          <p style="margin:0;color:#737373;font-size:0.92rem;line-height:1.7;">
+            ${ar ? '⏳ قد تستغرق القراءة العميقة من 30 ثانية حتى <strong>دقيقتين</strong> لضمان أعلى دقة وتخصيص — يرجى الانتظار وعدم إغلاق الصفحة.' : '⏳ Deep personalized analysis may take 30 seconds up to <strong>2 minutes</strong> for maximum accuracy — please keep this page open.'}
+          </p>
+        </div>
+      `;
       const endpoint = isDemoMode ? '/demo/compatibility' : '/api/compatibility/generate-with-credit';
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -951,7 +1107,7 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        root.innerHTML = `<div class="report" dir="${ar ? 'rtl' : 'ltr'}" style="color:#F24F26;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>${data.error}</span>${data.retryable ? `<button type="button" class="btn-orange" onclick="generateMatchWithCredit()">↻ ${ar ? 'إعادة المحاولة الآن' : 'Retry Now'}</button>` : ''}</div>`;
+        root.innerHTML = `<div class="report" dir="${ar ? 'rtl' : 'ltr'}" style="color:#F24F26;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>${data.error}</span><div style="display:flex;gap:8px;flex-wrap:wrap;">${data.retryable ? `<button type="button" class="btn-orange" onclick="generateMatchWithCredit()">↻ ${ar ? 'إعادة المحاولة الآن' : 'Retry Now'}</button>` : ''}<button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openSupportModal('report')">💬 ${ar ? 'تواصل مع الدعم' : 'Contact Support'}</button></div></div>`;
         return;
       }
       if (data.remainingCredits !== undefined) userCredits = Number(data.remainingCredits);
@@ -1168,6 +1324,14 @@
           : 'Enter a person’s name, birth date, and city & country below to instantly generate an official Zodiac & Natal Chart character report (strengths, outer & inner traits, how to deal with them) — plus a live AI Advisor!';
       }
       populateSavedPersonPickers();
+      renderSavedReportsPanel();
+      const supBar = document.getElementById('support-bar');
+      if (supBar) {
+        supBar.setAttribute('dir', ar ? 'rtl' : 'ltr');
+        document.getElementById('sup-bar-title').textContent = ar ? '💬 هل لديك ملاحظة، استفسار، أو مشكلة في الدفع أو التقرير؟' : '💬 Need help, have feedback, or a payment/report issue?';
+        document.getElementById('sup-bar-sub').textContent = ar ? 'نحن هنا لخدمتك ومعالجة أي مشكلة بسرعة — أرسل رسالتك مباشرة من هنا.' : 'We are here to help and fix any issue quickly — send us a message directly here.';
+        document.getElementById('sup-bar-btn').textContent = ar ? 'تواصل مع الدعم / إرسال ملاحظة' : 'Contact Support / Send Note';
+      }
       document.getElementById('lbl-name').textContent = ar ? 'اسم الشخص *' : 'Person Name *';
       document.getElementById('full_name').placeholder = ar ? 'مثال: ناصر' : 'e.g., Nasser';
       document.getElementById('lbl-gender').textContent = ar ? 'الجنس *' : 'Gender *';

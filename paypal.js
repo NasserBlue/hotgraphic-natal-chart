@@ -43,6 +43,54 @@ export function getPayPalCreditsPerOrder() {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
 }
 
+export function getCreditPacks() {
+  const singlePrice = getPayPalPriceUsd();
+  return [
+    {
+      id: "pack_1",
+      credits: 1,
+      priceUsd: singlePrice,
+      priceLabel: `$${singlePrice}`,
+      titleAr: "1 نقطة (رصيد واحد)",
+      titleEn: "1 Point (1 Credit)",
+      subAr: "تقرير شخصية أو توافق شخصين",
+      subEn: "1 Profile or 1 Compatibility Match",
+      badgeAr: "",
+      badgeEn: ""
+    },
+    {
+      id: "pack_5",
+      credits: 5,
+      priceUsd: "5.00",
+      priceLabel: "$5.00",
+      titleAr: "5 نقاط (وفّر 26%)",
+      titleEn: "5 Points (Save 26%)",
+      subAr: "مثالية للعائلة والأصدقاء والشريك",
+      subEn: "Great for partner, family & friends",
+      badgeAr: "الأكثر طلباً 🔥",
+      badgeEn: "Most Popular 🔥"
+    },
+    {
+      id: "pack_12",
+      credits: 12,
+      priceUsd: "10.00",
+      priceLabel: "$10.00",
+      titleAr: "12 نقطة (وفّر 38%)",
+      titleEn: "12 Points (Save 38%)",
+      subAr: "للعائلة كاملة وفريق العمل — لا تنتهي صلاحيتها",
+      subEn: "Whole family & team — never expires",
+      badgeAr: "أفضل قيمة 💎",
+      badgeEn: "Best Value 💎"
+    }
+  ];
+}
+
+export function resolveCreditPack(packId) {
+  const packs = getCreditPacks();
+  const clean = String(packId || "pack_1").trim().toLowerCase();
+  return packs.find((p) => p.id === clean) || packs[0];
+}
+
 export function getPublicPayPalConfig() {
   return {
     enabled: isPayPalConfigured(),
@@ -51,7 +99,8 @@ export function getPublicPayPalConfig() {
     currency: "USD",
     priceUsd: getPayPalPriceUsd(),
     priceLabel: getPayPalPriceLabel(),
-    creditsPerOrder: getPayPalCreditsPerOrder()
+    creditsPerOrder: getPayPalCreditsPerOrder(),
+    packs: getCreditPacks()
   };
 }
 
@@ -79,11 +128,10 @@ async function getAccessToken() {
   return data.access_token;
 }
 
-export async function createPayPalOrder({ user }) {
+export async function createPayPalOrder({ user, packId = "pack_1" }) {
   if (!user?.id) throw new Error("Sign in with Google first.");
   const accessToken = await getAccessToken();
-  const priceUsd = getPayPalPriceUsd();
-  const credits = getPayPalCreditsPerOrder();
+  const pack = resolveCreditPack(packId);
 
   const res = await fetch(`${getApiBase()}/v2/checkout/orders`, {
     method: "POST",
@@ -95,11 +143,11 @@ export async function createPayPalOrder({ user }) {
       intent: "CAPTURE",
       purchase_units: [
         {
-          custom_id: String(user.id),
-          description: `HotGraphic Character Profile (${credits} Credit${credits > 1 ? "s" : ""})`,
+          custom_id: `${user.id}|${pack.id}`,
+          description: `HotGraphic Universal Points (${pack.credits} Point${pack.credits > 1 ? "s" : ""})`,
           amount: {
             currency_code: "USD",
-            value: priceUsd
+            value: pack.priceUsd
           }
         }
       ],
@@ -115,7 +163,7 @@ export async function createPayPalOrder({ user }) {
   if (!res.ok || !data.id) {
     throw new Error(data.message || `PayPal order creation failed (HTTP ${res.status})`);
   }
-  return { orderId: data.id, status: data.status };
+  return { orderId: data.id, status: data.status, pack };
 }
 
 export async function capturePayPalOrder(orderId) {
@@ -140,7 +188,9 @@ export async function capturePayPalOrder(orderId) {
   const capture = unit.payments?.captures?.[0] || {};
   const status = String(data.status || capture.status || "").toUpperCase();
   const amountUsd = Number.parseFloat(capture.amount?.value || unit.amount?.value || getPayPalPriceUsd()) || 0;
-  const customId = String(capture.custom_id || unit.custom_id || "").trim();
+  const rawCustomId = String(capture.custom_id || unit.custom_id || "").trim();
+  const [customUserId, customPackId] = rawCustomId.includes("|") ? rawCustomId.split("|") : [rawCustomId, "pack_1"];
+  const pack = resolveCreditPack(customPackId);
   const payerEmail = String(data.payer?.email_address || "").trim();
 
   return {
@@ -149,7 +199,10 @@ export async function capturePayPalOrder(orderId) {
     orderId: String(data.id || cleanId),
     captureId: String(capture.id || ""),
     amountUsd,
-    customId,
+    customId: customUserId,
+    packId: pack.id,
+    creditsToGrant: amountUsd >= Number.parseFloat(pack.priceUsd) - 0.02 ? pack.credits : 1,
+    priceLabel: pack.priceLabel,
     payerEmail
   };
 }

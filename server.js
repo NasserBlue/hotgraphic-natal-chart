@@ -449,7 +449,7 @@ app.post("/api/paypal/create-order", async (req, res) => {
     if (!user) {
       return res.status(401).json({ error: "Please sign in with Google first so your purchased credit is saved to your account." });
     }
-    const order = await createPayPalOrder({ user });
+    const order = await createPayPalOrder({ user, packId: req.body?.packId || "pack_1" });
     res.json(order);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -473,7 +473,7 @@ app.post("/api/paypal/capture-order", async (req, res) => {
       return res.status(403).json({ error: "Order does not belong to the signed-in user." });
     }
 
-    const creditsToGrant = getPayPalCreditsPerOrder();
+    const creditsToGrant = Number(cap.creditsToGrant || getPayPalCreditsPerOrder() || 1);
     const isNew = await recordPaymentOrder({
       orderId: cap.orderId,
       provider: "paypal",
@@ -499,13 +499,15 @@ app.post("/api/paypal/capture-order", async (req, res) => {
       });
     }
 
-    const totalCredits = await getUserCredits(user);
+    const balances = await getUserBalances(user);
     res.json({
       ok: true,
       orderId: cap.orderId,
       credited: isNew,
       creditsGranted: isNew ? creditsToGrant : 0,
-      totalCredits
+      totalCredits: balances.credits,
+      matchCredits: balances.matchCredits,
+      priceLabel: cap.priceLabel || `$${cap.amountUsd.toFixed(2)}`
     });
   } catch (err) {
     res.status(400).json({ error: err.message });

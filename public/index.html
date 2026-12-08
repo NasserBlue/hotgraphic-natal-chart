@@ -353,6 +353,30 @@
     .gain-card h4 { margin: 0 0 6px; color: var(--purple); font-size: 1rem; }
     .gain-card p { margin: 0; font-size: 0.9rem; color: var(--purple); }
 
+    /* Universal Wallet Balance Bar + Top-Up Packs */
+    .wallet-bar {
+      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 10px 14px; margin: 0 0 14px;
+    }
+    .wallet-items { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .wallet-chip {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px; padding: 5px 12px; font-size: 0.84rem; color: #FFFFFF; font-weight: 700;
+    }
+    .wallet-chip.highlight { background: rgba(242,79,38,0.22); border-color: #F24F26; }
+    .pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 6px 0 12px; }
+    .pack-card {
+      border: 2px solid var(--grey-light); border-radius: 12px; padding: 12px 14px; background: #fff;
+      cursor: pointer; text-align: start; transition: 0.15s; position: relative;
+    }
+    .pack-card:hover { border-color: var(--orange); }
+    .pack-card.selected { border-color: var(--orange); background: #fff6f3; box-shadow: 0 4px 14px rgba(242,79,38,0.15); }
+    .pack-badge {
+      display: inline-block; background: var(--orange); color: #fff; font-size: 0.7rem;
+      padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-bottom: 4px;
+    }
+
     @media print {
       body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel, .support-bar, #seo-footer { display: none !important; }
@@ -371,6 +395,8 @@
           <button class="btn-outline" id="btn-google-logout" style="display:none;padding:7px 12px;font-size:0.8rem;" onclick="signOutGoogle()">خروج / Sign Out</button>
         </div>
       </div>
+
+      <div class="wallet-bar" id="wallet-bar"></div>
 
       <div class="mode-tabs">
         <button id="tab-single" class="mode-tab active" onclick="switchAppMode('single')">تحليل شخصية فردية</button>
@@ -544,6 +570,8 @@
     let paypalEnabled = false;
     let paypalSdkLoaded = false;
     let cardPriceLabel = '$1.35';
+    let selectedPackId = 'pack_5';
+    let availablePacks = [];
 
     function authHeaders() {
       const h = { 'Content-Type': 'application/json' };
@@ -814,6 +842,24 @@
       const btnStellar = document.getElementById('btn-checkout');
       const meta = document.getElementById('meta');
 
+      // Render clear Universal Points Wallet Bar whenever signed in (in Paid Mode)
+      const walletBar = document.getElementById('wallet-bar');
+      if (walletBar) {
+        if (authUser && !isDemoMode) {
+          walletBar.style.display = 'flex';
+          walletBar.innerHTML = `
+            <div class="wallet-items">
+              <span class="wallet-chip highlight">💎 ${ar ? `رصيد النقاط الشامل: ${userCredits} نقطة` : `Universal Points: ${userCredits}`}</span>
+              <span class="wallet-chip">🎁 ${ar ? `توافق مجاني: ${userMatchCredits}` : `Free Match Trial: ${userMatchCredits}`}</span>
+              <span style="font-size:0.78rem;color:#D1D1D1;">${ar ? '(كل 1 نقطة = تقرير شخصية أو توافق شخصين)' : '(1 Point = 1 Character Profile or 1 Compatibility Match)'}</span>
+            </div>
+            ${cardPaymentsEnabled ? `<button type="button" class="btn-orange" style="padding:6px 14px;font-size:0.82rem;" onclick="startCardCheckout()">+ ${ar ? 'شحن النقاط' : 'Top Up Points'}</button>` : ''}
+          `;
+        } else {
+          walletBar.style.display = 'none';
+        }
+      }
+
       if (appMode === 'match') {
         btnFree.style.display = 'none';
         btnUseCredit.style.display = 'none';
@@ -915,6 +961,21 @@
       });
     }
 
+    window.selectCreditPack = function(packId) {
+      selectedPackId = packId;
+      document.querySelectorAll('.pack-card').forEach(el => {
+        el.classList.toggle('selected', el.getAttribute('data-pack-id') === packId);
+      });
+      const pack = availablePacks.find(p => p.id === packId) || availablePacks[0];
+      const lbl = document.getElementById('checkout-selected-label');
+      const ar = document.getElementById('language').value === 'ar';
+      if (lbl && pack) {
+        lbl.textContent = ar
+          ? `الباقة المختارة: ${pack.titleAr} — ${pack.priceLabel}`
+          : `Selected Pack: ${pack.titleEn} — ${pack.priceLabel}`;
+      }
+    };
+
     window.startCardCheckout = async function() {
       const ar = document.getElementById('language').value === 'ar';
       if (!authUser) {
@@ -926,19 +987,40 @@
 
       const box = document.getElementById('checkout-box');
       if (paypalEnabled) {
-        box.innerHTML = `
-          <div class="checkout-panel" style="flex-direction:column;align-items:stretch;gap:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <strong style="color:#393747;">${ar ? `إتمام الدفع الآمن (${cardPriceLabel}) — PayPal أو البطاقة البنكية` : `Secure In-Site Checkout (${cardPriceLabel}) — PayPal or Card`}</strong>
-              <span style="font-size:0.82rem;color:#737373;">${ar ? 'يُضاف الرصيد لحسابك فوراً بعد الدفع' : 'Credit added instantly to your account'}</span>
-            </div>
-            <div id="paypal-btn-container" style="max-width:420px;width:100%;"></div>
-            <div id="paypal-status" style="font-size:0.86rem;color:#F24F26;"></div>
-          </div>
-        `;
+        box.innerHTML = `<div class="checkout-panel" dir="${ar ? 'rtl' : 'ltr'}">${ar ? 'جاري تحميل باقات شحن النقاط...' : 'Loading point packs...'}</div>`;
         try {
           const cfg = await (await fetch('/api/paypal/config')).json();
           if (!cfg.enabled || !cfg.clientId) throw new Error('PayPal is not configured yet.');
+          availablePacks = Array.isArray(cfg.packs) && cfg.packs.length ? cfg.packs : [
+            { id: 'pack_1', credits: 1, priceUsd: cfg.priceUsd || '1.35', priceLabel: cfg.priceLabel || '$1.35', titleAr: '1 نقطة', titleEn: '1 Point', subAr: 'تقرير أو توافق', subEn: '1 Report or Match', badgeAr: '', badgeEn: '' }
+          ];
+          if (!availablePacks.some(p => p.id === selectedPackId)) selectedPackId = availablePacks[0].id;
+          const activePack = availablePacks.find(p => p.id === selectedPackId) || availablePacks[0];
+
+          box.innerHTML = `
+            <div class="checkout-panel" dir="${ar ? 'rtl' : 'ltr'}" style="display:flex;flex-direction:column;align-items:stretch;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong style="color:#393747;">💎 ${ar ? 'اشحن رصيد النقاط الشامل (تُستخدم لتحليل الشخصية أو توافق شخصين)' : 'Top Up Universal Points (Works for Profiles & Compatibility Matches)'}</strong>
+                <span style="font-size:0.82rem;color:#737373;">${ar ? 'يُضاف الرصيد فوراً ولا تنتهي صلاحيته' : 'Added instantly · never expires'}</span>
+              </div>
+              <div class="pack-grid">
+                ${availablePacks.map(p => `
+                  <div class="pack-card ${p.id === selectedPackId ? 'selected' : ''}" data-pack-id="${p.id}" onclick="selectCreditPack('${p.id}')">
+                    ${(ar ? p.badgeAr : p.badgeEn) ? `<span class="pack-badge">${ar ? p.badgeAr : p.badgeEn}</span><br/>` : ''}
+                    <div style="font-size:1.15rem;font-weight:800;color:#F24F26;">${p.priceLabel}</div>
+                    <div style="font-weight:800;color:#393747;font-size:0.95rem;">${ar ? p.titleAr : p.titleEn}</div>
+                    <div style="font-size:0.78rem;color:#737373;margin-top:2px;">${ar ? p.subAr : p.subEn}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div id="checkout-selected-label" style="font-size:0.88rem;font-weight:700;color:#393747;">
+                ${ar ? `الباقة المختارة: ${activePack.titleAr} — ${activePack.priceLabel}` : `Selected Pack: ${activePack.titleEn} — ${activePack.priceLabel}`}
+              </div>
+              <div id="paypal-btn-container" style="max-width:420px;width:100%;"></div>
+              <div id="paypal-status" style="font-size:0.86rem;color:#F24F26;"></div>
+            </div>
+          `;
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
           const paypal = await loadPayPalSdk(cfg.clientId);
           paypal.Buttons({
             style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' },
@@ -946,7 +1028,7 @@
               const res = await fetch('/api/paypal/create-order', {
                 method: 'POST',
                 headers: authHeaders(),
-                body: JSON.stringify({})
+                body: JSON.stringify({ packId: selectedPackId })
               });
               const data = await res.json();
               if (!res.ok || !data.orderId) throw new Error(data.error || 'Could not start PayPal order');
@@ -954,7 +1036,7 @@
             },
             onApprove: async (data) => {
               const statusEl = document.getElementById('paypal-status');
-              if (statusEl) { statusEl.style.color = '#393747'; statusEl.textContent = ar ? 'جاري تأكيد الدفع وإضافة الرصيد...' : 'Verifying payment & adding credit...'; }
+              if (statusEl) { statusEl.style.color = '#393747'; statusEl.textContent = ar ? 'جاري تأكيد الدفع وإضافة النقاط...' : 'Verifying payment & adding points...'; }
               const res = await fetch('/api/paypal/capture-order', {
                 method: 'POST',
                 headers: authHeaders(),
@@ -966,16 +1048,18 @@
                 return;
               }
               userCredits = Number(cap.totalCredits || userCredits + 1);
+              if (cap.matchCredits !== undefined) userMatchCredits = Number(cap.matchCredits);
               updateActionButtons();
               const added = Number(cap.creditsGranted || 1);
               const receiptId = cap.orderId || data.orderID || '';
+              const paidLabel = cap.priceLabel || cardPriceLabel;
               box.innerHTML = `
                 <div class="checkout-panel" style="background:#f0fdf4;border-color:#16a34a;" dir="${ar ? 'rtl' : 'ltr'}">
                   <strong style="color:#15803d;">✓ ${ar ? 'تم تأكيد الدفع بنجاح!' : 'Payment Confirmed!'}</strong>
-                  <span style="font-size:0.9rem;color:#393747;"> ${ar ? `تمت إضافة +${added} رصيد — رصيدك الآن ${userCredits} تقرير (رقم العملية: ${receiptId})` : `+${added} credit added — your balance is now ${userCredits} (Receipt: ${receiptId})`}</span>
+                  <span style="font-size:0.9rem;color:#393747;"> ${ar ? `تمت إضافة +${added} نقطة — رصيدك الشامل الآن ${userCredits} نقطة (رقم العملية: ${receiptId})` : `+${added} points added — your universal balance is now ${userCredits} (Receipt: ${receiptId})`}</span>
                 </div>
               `;
-              showPaySuccessModal({ ar, added, total: userCredits, receiptId, price: cardPriceLabel });
+              showPaySuccessModal({ ar, added, total: userCredits, receiptId, price: paidLabel });
             },
             onError: (err) => {
               const statusEl = document.getElementById('paypal-status');

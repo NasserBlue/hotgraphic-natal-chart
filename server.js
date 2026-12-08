@@ -205,7 +205,7 @@ PAID_ROUTES["POST /natal-chat"] = {
 };
 PAID_ROUTES["POST /compatibility"] = {
   accepts: buildAccepts(process.env.COMPATIBILITY_X402_PRICE || "$0.50"),
-  description: "HotGraphic Two-Person Positive Zodiac & Natal Chart Compatibility Guide — 180° balancing catches, Air/Fire/Earth/Water element dynamics, 90° different-interests guidance, 5+5 core insights, and 4–6 mutual-gain opportunities"
+  description: "HotGraphic Two-Person Positive Zodiac & Natal Chart Compatibility Guide (EN/AR, Male/Female) — 7 practical sections covering Sun+Moon chemistry, complementary balance, realistic challenges, essential keys, 5 chart-unique mutual gains, 3+3 rare mutual strengths, and calm protective guidance"
 };
 PAID_ROUTES["POST /compatibility-chat"] = {
   accepts: buildAccepts(CHAT_PRICE),

@@ -12,7 +12,7 @@ Follow these 4 short steps to go live on the internet and receive real USDC 24/7
 - *(Human USDC QR Checkout works immediately even without `OZ_API_KEY`!)*
 
 ## Step 3: Deploy Online Free on Render (3 Minutes)
-1. Push `F:\stellar\skill-factory` to a private or public **GitHub** repo (`.env` is safely ignored by `.gitignore`).
+1. Push `F:\stellar\Zodiac` to a private or public **GitHub** repo (`.env` is safely ignored by `.gitignore`).
 2. Sign in to https://render.com → **New + → Blueprint** → pick your GitHub repo (`render.yaml` configures everything automatically!).
 3. Enter your 3 secret env vars on Render:
    - `STELLAR_RECIPIENT` = your real Mainnet `G...` wallet address

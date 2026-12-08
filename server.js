@@ -413,8 +413,8 @@ app.get("/api/admin/users/credits", requireAdmin, async (_req, res) => {
 
 app.post("/api/admin/users/credits", requireAdmin, async (req, res) => {
   try {
-    const { email, credits, matchCredits, addCredits } = req.body || {};
-    const updated = await adminSetUserBalances({ email, credits, matchCredits, addCredits });
+    const { email, credits, matchCredits, addCredits, isVip, trialDays } = req.body || {};
+    const updated = await adminSetUserBalances({ email, credits, matchCredits, addCredits, isVip, trialDays });
     res.json({ ok: true, user: updated });
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -560,6 +560,9 @@ app.get("/api/credits", async (req, res) => {
     email: user.email,
     credits: balances.credits,
     matchCredits: balances.matchCredits,
+    isVip: balances.isVip,
+    trialUntil: balances.trialUntil,
+    hasUnlimited: balances.hasUnlimited,
     paypalEnabled,
     cardPaymentsEnabled: cardEnabled,
     cardPrice: priceLabel,
@@ -703,7 +706,7 @@ app.post("/api/compatibility/generate-with-credit", async (req, res) => {
     if (!user) return res.status(401).json({ error: "Please sign in with Google first to claim your free compatibility match." });
 
     const bal = await getUserBalances(user);
-    if ((bal.matchCredits || 0) <= 0 && (bal.credits || 0) <= 0) {
+    if (!bal.hasUnlimited && (bal.matchCredits || 0) <= 0 && (bal.credits || 0) <= 0) {
       return res.status(402).json({
         error: "No compatibility credits remaining. Purchase a credit ($1.35) to unlock another match guide.",
         credits: bal.credits,

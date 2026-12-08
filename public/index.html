@@ -597,6 +597,9 @@
     let authUser = null;
     let userCredits = 0;
     let userMatchCredits = 0;
+    let userIsVip = false;
+    let userTrialUntil = null;
+    let userHasUnlimited = false;
     let savedReportsCache = [];
     let savedReportsExpanded = false;
     let appMode = 'single';
@@ -827,7 +830,7 @@
       document.getElementById('birth_city').value = personObj.birthCity || '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (isDemoMode) generateReport();
-      else if (authUser && userCredits > 0) generateWithCredit();
+      else if (authUser && (userHasUnlimited || userCredits > 0)) generateWithCredit();
       else if (!authUser) signInWithGoogle();
       else if (cardPaymentsEnabled) startCardCheckout();
     };
@@ -850,6 +853,9 @@
         const data = await res.json();
         userCredits = Number(data.credits || 0);
         userMatchCredits = Number(data.matchCredits || 0);
+        userIsVip = Boolean(data.isVip);
+        userTrialUntil = data.trialUntil || null;
+        userHasUnlimited = Boolean(data.hasUnlimited);
         paypalEnabled = Boolean(data.paypalEnabled);
         cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
         cardPriceLabel = data.cardPrice || '$1.35';
@@ -876,19 +882,34 @@
       const btnStellar = document.getElementById('btn-checkout');
       const meta = document.getElementById('meta');
 
-      // Render clear Universal Points Wallet Bar whenever signed in (in Paid Mode)
+      // Render clear Universal Points / VIP / 7-Day Trial Wallet Bar whenever signed in (in Paid Mode)
       const walletBar = document.getElementById('wallet-bar');
       if (walletBar) {
         if (authUser && !isDemoMode) {
           walletBar.style.display = 'flex';
-          walletBar.innerHTML = `
-            <div class="wallet-items">
-              <span class="wallet-chip highlight">💎 ${ar ? `رصيد النقاط الشامل: ${userCredits} نقطة` : `Universal Points: ${userCredits}`}</span>
-              <span class="wallet-chip">🎁 ${ar ? `توافق مجاني: ${userMatchCredits}` : `Free Match Trial: ${userMatchCredits}`}</span>
-              <span style="font-size:0.78rem;color:#D1D1D1;">${ar ? '(كل 1 نقطة = تقرير شخصية أو توافق شخصين)' : '(1 Point = 1 Character Profile or 1 Compatibility Match)'}</span>
-            </div>
-            ${cardPaymentsEnabled ? `<button type="button" class="btn-orange" style="padding:6px 14px;font-size:0.82rem;" onclick="startCardCheckout()">+ ${ar ? 'شحن النقاط' : 'Top Up Points'}</button>` : ''}
-          `;
+          if (userIsVip) {
+            walletBar.innerHTML = `
+              <div class="wallet-items">
+                <span class="wallet-chip highlight" style="background:rgba(245,158,11,0.28);border-color:#f59e0b;">👑 ${ar ? 'عضوية VIP مفتوحة بلا حدود — جميع التقارير والتوافق والمستشار الذكي مجاناً!' : 'VIP Unlimited Member — Free Profiles, Matches & AI Advisor!'}</span>
+              </div>
+            `;
+          } else if (userHasUnlimited && userTrialUntil) {
+            const endStr = new Date(userTrialUntil).toLocaleDateString(ar ? 'ar-SA' : 'en-US');
+            walletBar.innerHTML = `
+              <div class="wallet-items">
+                <span class="wallet-chip highlight" style="background:rgba(22,163,74,0.28);border-color:#22c55e;">⏳ ${ar ? `تجربة أسبوع مفتوحة مجاناً حتى ${endStr}` : `Unlimited 1-Week Free Trial until ${endStr}`}</span>
+              </div>
+            `;
+          } else {
+            walletBar.innerHTML = `
+              <div class="wallet-items">
+                <span class="wallet-chip highlight">💎 ${ar ? `رصيد النقاط الشامل: ${userCredits} نقطة` : `Universal Points: ${userCredits}`}</span>
+                <span class="wallet-chip">🎁 ${ar ? `توافق مجاني: ${userMatchCredits}` : `Free Match Trial: ${userMatchCredits}`}</span>
+                <span style="font-size:0.78rem;color:#D1D1D1;">${ar ? '(كل 1 نقطة = تقرير شخصية أو توافق شخصين)' : '(1 Point = 1 Character Profile or 1 Compatibility Match)'}</span>
+              </div>
+              ${cardPaymentsEnabled ? `<button type="button" class="btn-orange" style="padding:6px 14px;font-size:0.82rem;" onclick="startCardCheckout()">+ ${ar ? 'شحن النقاط' : 'Top Up Points'}</button>` : ''}
+            `;
+          }
         } else {
           walletBar.style.display = 'none';
         }
@@ -909,7 +930,12 @@
         }
 
         const totalForMatch = userMatchCredits + userCredits;
-        if (authUser && totalForMatch > 0) {
+        if (authUser && userHasUnlimited) {
+          meta.innerHTML = `<span class="pill price">${userIsVip ? (ar ? '👑 عضوية VIP مفتوحة' : '👑 VIP Unlimited') : (ar ? '⏳ تجربة أسبوع مجانية' : '⏳ 1-Week Free Trial')}</span>`;
+          btnUseMatch.style.display = 'inline-block';
+          btnUseMatch.textContent = ar ? 'أنشئ دليل التوافق بين الشخصين الآن (مجاناً — VIP)' : 'Generate Two-Person Compatibility Guide (Free VIP)';
+          btnBuyCard.style.display = 'none';
+        } else if (authUser && totalForMatch > 0) {
           meta.innerHTML = `<span class="pill price">${ar ? `رصيدك: ${userMatchCredits} توافق · ${userCredits} تقرير` : `Credits: ${userMatchCredits} Match · ${userCredits} Report`}</span>`;
           btnUseMatch.style.display = 'inline-block';
           btnUseMatch.textContent = userMatchCredits > 0
@@ -951,7 +977,13 @@
       document.getElementById('vip-row').style.display = 'flex';
       btnStellar.style.display = cardPaymentsEnabled ? 'none' : 'inline-block';
 
-      if (authUser && userCredits > 0) {
+      if (authUser && userHasUnlimited) {
+        meta.innerHTML = `<span class="pill price">${userIsVip ? (ar ? '👑 عضوية VIP مفتوحة' : '👑 VIP Unlimited') : (ar ? '⏳ تجربة أسبوع مجانية' : '⏳ 1-Week Free Trial')}</span>`;
+        btnUseCredit.style.display = 'inline-block';
+        btnUseCredit.textContent = ar ? 'أنشئ تقرير تحليل الشخصية الآن (مجاناً — VIP)' : 'Generate Character Profile Now (Free VIP)';
+        btnBuyCard.style.display = 'none';
+        document.getElementById('vip-row').style.display = 'none';
+      } else if (authUser && userCredits > 0) {
         meta.innerHTML = `<span class="pill price">${ar ? `رصيدك: ${userCredits} تقرير · ${userMatchCredits} توافق` : `Credits: ${userCredits} Report · ${userMatchCredits} Match`}</span>`;
         btnUseCredit.style.display = 'inline-block';
         btnUseCredit.textContent = ar

@@ -129,8 +129,21 @@ const FREE_MATCH_CREDITS = () => {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 1;
 };
 
+function parseBalanceRow(data) {
+  const isVip = Boolean(data?.is_vip);
+  const trialUntil = data?.trial_until || null;
+  const trialActive = Boolean(trialUntil && new Date(trialUntil).getTime() > Date.now());
+  return {
+    credits: Number(data?.credits || 0),
+    matchCredits: Number(data?.match_credits ?? 0),
+    isVip,
+    trialUntil: trialActive ? trialUntil : null,
+    hasUnlimited: isVip || trialActive
+  };
+}
+
 export async function getUserBalances(user) {
-  if (!supabaseAdmin || !user?.id) return { credits: 0, matchCredits: 0 };
+  if (!supabaseAdmin || !user?.id) return { credits: 0, matchCredits: 0, isVip: false, trialUntil: null, hasUnlimited: false };
   const { data, error } = await supabaseAdmin
     .from("user_credits")
     .select("*")
@@ -139,7 +152,7 @@ export async function getUserBalances(user) {
 
   if (error) {
     console.warn("getUserBalances error:", error.message);
-    return { credits: 0, matchCredits: 0 };
+    return { credits: 0, matchCredits: 0, isVip: false, trialUntil: null, hasUnlimited: false };
   }
 
   if (!data) {
@@ -152,20 +165,16 @@ export async function getUserBalances(user) {
       match_credits: initialMatch
     });
     if (ins.error) {
-      // Fallback if match_credits column not added yet
       await supabaseAdmin.from("user_credits").insert({
         user_id: user.id,
         user_email: user.email || "",
         credits: initial
       });
-      return { credits: initial, matchCredits: 0 };
+      return { credits: initial, matchCredits: 0, isVip: false, trialUntil: null, hasUnlimited: false };
     }
-    return { credits: initial, matchCredits: initialMatch };
+    return { credits: initial, matchCredits: initialMatch, isVip: false, trialUntil: null, hasUnlimited: false };
   }
-  return {
-    credits: Number(data.credits || 0),
-    matchCredits: Number(data.match_credits ?? 0)
-  };
+  return parseBalanceRow(data);
 }
 
 export async function getUserCredits(user) {
@@ -195,20 +204,26 @@ export async function grantUserCredits({ userId, userEmail = "", amount = 1 }) {
 
 export async function consumeUserCredit(user) {
   if (!supabaseAdmin || !user?.id) return { ok: false, remaining: 0 };
-  const current = await getUserCredits(user);
-  if (current <= 0) return { ok: false, remaining: 0 };
-  const next = current - 1;
+  const b = await getUserBalances(user);
+  if (b.hasUnlimited) {
+    return { ok: true, used: "vip", remaining: b.credits };
+  }
+  if (b.credits <= 0) return { ok: false, remaining: 0 };
+  const next = b.credits - 1;
   const { error } = await supabaseAdmin
     .from("user_credits")
     .update({ credits: next, updated_at: new Date().toISOString() })
     .eq("user_id", user.id);
-  if (error) return { ok: false, remaining: current };
+  if (error) return { ok: false, remaining: b.credits };
   return { ok: true, remaining: next };
 }
 
 export async function consumeMatchCredit(user) {
   if (!supabaseAdmin || !user?.id) return { ok: false, credits: 0, matchCredits: 0 };
   const b = await getUserBalances(user);
+  if (b.hasUnlimited) {
+    return { ok: true, used: "vip", credits: b.credits, matchCredits: b.matchCredits };
+  }
   if (b.matchCredits > 0) {
     const nextMatch = b.matchCredits - 1;
     const { error } = await supabaseAdmin
@@ -501,12 +516,12 @@ export async function updateSupportMessageStatus(id, status = "resolved") {
   return changed;
 }
 
-// --- Admin User Points & Free Trial Manager ---
+// --- Admin User Points, VIP Unlimited & 7-Day Free Trial Manager ---
 export async function listUserCreditsAdmin(limit = 100) {
   if (!supabaseAdmin) return [];
   const { data, error } = await supabaseAdmin
     .from("user_credits")
-    .select("user_id, user_email, credits, match_credits, updated_at")
+    .select("*")
     .order("updated_at", { ascending: false })
     .limit(limit);
   if (error) {
@@ -516,36 +531,44 @@ export async function listUserCreditsAdmin(limit = 100) {
   return data || [];
 }
 
-export async function adminSetUserBalances({ email, credits, matchCredits, addCredits = 0 }) {
+export async function adminSetUserBalances({ email, credits, matchCredits, addCredits = 0, isVip, trialDays }) {
   if (!supabaseAdmin) throw new Error("Supabase admin not configured.");
   const cleanEmail = String(email || "").trim().toLowerCase();
   if (!cleanEmail) throw new Error("Missing user email.");
 
   const { data: rows, error: findErr } = await supabaseAdmin
     .from("user_credits")
-    .select("user_id, user_email, credits, match_credits")
+    .select("*")
     .ilike("user_email", cleanEmail)
     .limit(1);
   if (findErr) throw new Error(findErr.message);
   const existing = rows?.[0];
-  if (!existing) throw new Error(`User "${cleanEmail}" not found in user_credits yet (user must sign in with Google once first).`);
+  if (!existing) throw new Error(`User "${cleanEmail}" not found yet — ask them to sign in with Google once first.`);
 
-  const nextCredits = addCredits
-    ? Math.max(0, Number(existing.credits || 0) + Number(addCredits))
-    : Math.max(0, Number(credits ?? existing.credits ?? 0));
-  const nextMatch = matchCredits !== undefined && matchCredits !== null
-    ? Math.max(0, Number(matchCredits))
-    : Number(existing.match_credits ?? 0);
+  const patch = {
+    updated_at: new Date().toISOString()
+  };
+  if (addCredits) {
+    patch.credits = Math.max(0, Number(existing.credits || 0) + Number(addCredits));
+  } else if (credits !== undefined && credits !== null && credits !== "") {
+    patch.credits = Math.max(0, Number(credits));
+  }
+  if (matchCredits !== undefined && matchCredits !== null && matchCredits !== "") {
+    patch.match_credits = Math.max(0, Number(matchCredits));
+  }
+  if (typeof isVip === "boolean") {
+    patch.is_vip = isVip;
+  }
+  if (trialDays !== undefined && trialDays !== null) {
+    const days = Number(trialDays);
+    patch.trial_until = days > 0 ? new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString() : null;
+  }
 
   const { data, error } = await supabaseAdmin
     .from("user_credits")
-    .update({
-      credits: nextCredits,
-      match_credits: nextMatch,
-      updated_at: new Date().toISOString()
-    })
+    .update(patch)
     .eq("user_id", existing.user_id)
-    .select("user_id, user_email, credits, match_credits, updated_at")
+    .select("*")
     .single();
   if (error) throw new Error(error.message);
   return data;

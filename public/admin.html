@@ -240,7 +240,7 @@
 
           <div class="panel" style="border-top:4px solid #F24F26;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-              <h3 style="margin:0;">💎 User Points &amp; Free Trials Manager</h3>
+              <h3 style="margin:0;">👑 VIP Members, 1-Week Trials &amp; User Points Manager</h3>
               <button class="btn-dark" style="padding:6px 12px;font-size:0.8rem;" onclick="loadUserCreditsAdmin()">↻ Refresh Users</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
@@ -310,21 +310,32 @@
         }
         box.innerHTML = `
           <table>
-            <thead><tr><th>User Email</th><th>Universal Points</th><th>Free Match</th><th>Updated</th><th>Quick Actions</th></tr></thead>
+            <thead><tr><th>User Email</th><th>Access Tier</th><th>Points</th><th>Free Match</th><th>Quick Controls (VIP · 1-Week Trial · Points)</th></tr></thead>
             <tbody>
-              ${users.map(u => `
+              ${users.map(u => {
+                const isVip = Boolean(u.is_vip);
+                const trialActive = Boolean(u.trial_until && new Date(u.trial_until).getTime() > Date.now());
+                const trialEndStr = trialActive ? new Date(u.trial_until).toLocaleDateString() : '';
+                const badge = isVip
+                  ? '<span class="tag" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">👑 VIP Unlimited</span>'
+                  : trialActive
+                    ? `<span class="tag" style="background:#dcfce7;color:#166534;">⏳ 7-Day Trial (until ${esc(trialEndStr)})</span>`
+                    : '<span class="tag">Standard</span>';
+                return `
                 <tr>
                   <td><strong>${esc(u.user_email)}</strong></td>
+                  <td>${badge}</td>
                   <td><strong style="color:#F24F26;">${u.credits ?? 0}</strong></td>
                   <td><strong>${u.match_credits ?? 0}</strong></td>
-                  <td style="font-size:0.78rem;color:#737373;">${u.updated_at ? new Date(u.updated_at).toLocaleString() : '-'}</td>
                   <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="btn-dark" style="padding:4px 9px;font-size:0.76rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { addCredits: 1 })">+1 Pt</button>
-                    <button class="btn-dark" style="padding:4px 9px;font-size:0.76rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { addCredits: 5 })">+5 Pts</button>
-                    <button class="btn-orange" style="padding:4px 9px;font-size:0.76rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { credits: 2, matchCredits: 1 })">Reset Trial (2+1)</button>
+                    <button class="btn-orange" style="padding:4px 9px;font-size:0.75rem;${isVip ? 'background:#393747;' : ''}" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { isVip: ${!isVip} })">${isVip ? 'Remove VIP' : '👑 Make VIP'}</button>
+                    <button class="btn-dark" style="padding:4px 9px;font-size:0.75rem;background:${trialActive ? '#737373' : '#16a34a'};" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { trialDays: ${trialActive ? 0 : 7} })">${trialActive ? 'End Trial' : '⏳ 1-Week Free'}</button>
+                    <button class="btn-dark" style="padding:4px 9px;font-size:0.75rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { addCredits: 1 })">+1 Pt</button>
+                    <button class="btn-dark" style="padding:4px 9px;font-size:0.75rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { addCredits: 5 })">+5 Pts</button>
+                    <button class="btn-dark" style="padding:4px 9px;font-size:0.75rem;background:#5b5870;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { credits: 2, matchCredits: 1 })">Reset (2+1)</button>
                   </td>
-                </tr>
-              `).join('')}
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
         `;
@@ -343,7 +354,11 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed');
-        if (st) { st.style.color = '#16a34a'; st.textContent = `✓ Updated ${data.user.user_email} → ${data.user.credits} Points · ${data.user.match_credits} Free Match`; }
+        if (st) {
+          st.style.color = '#16a34a';
+          const vipTxt = data.user.is_vip ? ' · 👑 VIP Unlimited' : (data.user.trial_until ? ` · ⏳ Trial until ${new Date(data.user.trial_until).toLocaleDateString()}` : '');
+          st.textContent = `✓ Updated ${data.user.user_email} → ${data.user.credits} Points · ${data.user.match_credits} Free Match${vipTxt}`;
+        }
         loadUserCreditsAdmin();
       } catch (err) {
         if (st) { st.style.color = '#F24F26'; st.textContent = err.message; }

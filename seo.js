@@ -729,10 +729,38 @@ ${urls.map((u) => `  <url><loc>${escHtml(u.loc)}</loc><priority>${u.priority}</p
 }
 
 /**
- * AI SEO Article Generator powered by Gemini 3.5 Flash (3-pool fast failover)
- * Writes rich, scannable, interactive, internally-linked Google-safe articles with <details class="faq-item"> accordions!
+ * Checks if a generated article started listing zodiac signs (e.g. #1..#4) or promised a 12-sign guide
+ * but stopped halfway instead of completing all 12 signs.
  */
-export async function generateSeoArticleWithGemini({ topic, language = "ar", keywords = "", sourceNotes = "", existingArticles = [] }) {
+function countMentionedSigns(html) {
+  const src = String(html || "").toLowerCase();
+  let count = 0;
+  for (const s of SIGNS) {
+    if (src.includes(s.ar.name) || src.includes(s.en.name.toLowerCase())) count += 1;
+  }
+  return count;
+}
+
+function isMultiSignGuideTopic(topic, sourceNotes = "", slug = "") {
+  const txt = `${topic || ""} ${slug || ""} ${sourceNotes || ""}`.toLowerCase();
+  if (/(12|اثني عشر|اثنا عشر|جميع الأبراج|كل الأبراج|دليل الأبراج|الأبراج المختصرة|المختصرة للأبراج|الصفحة المختصرة|الابراج المختصرة|دليل الابراج|all zodiac signs|12 zodiac|short-zodiac|short zodiac|zodiac-signs-guide)/i.test(txt)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * AI SEO Article Generator powered by Gemini 3.5 Flash (3-pool fast failover)
+ * Writes complete, rich, scannable, interactive, internally-linked Google-safe articles with <details class="faq-item"> accordions!
+ */
+export async function generateSeoArticleWithGemini({
+  topic,
+  language = "ar",
+  keywords = "",
+  sourceNotes = "",
+  existingArticles = [],
+  preserveSlug = ""
+}) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   const attempts = [
     { model: "gemini-3.5-flash", disableThinking: true },
@@ -740,24 +768,34 @@ export async function generateSeoArticleWithGemini({ topic, language = "ar", key
     { model: "gemini-3.1-flash-lite", disableThinking: false }
   ];
   const ar = language !== "en";
+  const requiresAll12 = isMultiSignGuideTopic(topic, sourceNotes, preserveSlug);
 
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is required to generate AI SEO articles.");
   }
 
   const internalLinksList = (existingArticles || [])
+    .filter((a) => !preserveSlug || a.slug !== preserveSlug)
     .slice(0, 12)
     .map((a) => `- /articles/${a.slug} (${a.title})`)
     .join("\n");
 
+  const all12RuleAr = requiresAll12
+    ? `\nقاعدة إكمال إلزامية (لا يُسمح بأي نقص!): هذا الموضوع دليل شامل للأبراج الاثني عشر. يجب عليك كتابة جميع الأبراج الـ 12 كاملة من (1) برج الحمل حتى (12) برج الحوت بدون استثناء وبدون التوقف عند البرج الرابع أو السادس أبداً! الأبراج الـ 12 الإلزامية هي: 1. الحمل، 2. الثور، 3. الجوزاء، 4. السرطان، 5. الأسد، 6. العذراء، 7. الميزان، 8. العقرب، 9. القوس، 10. الجدي، 11. الدلو، 12. الحوت — مع ذكر سمات كل برج (متزن / مبالغ فيه / محبط أو أبرز نقاط القوة والتعامل) ورابط لصفحة البرج (/zodiac/...).`
+    : `\nقاعدة إكمال إلزامية: إذا بدأت قائمة مرقمة أو ذكرت عدة أبراج أو نقاط، يجب إكمالها حتى آخر عنصر بالكامل وعدم التوقف في المنتصف أبداً.`;
+
+  const all12RuleEn = requiresAll12
+    ? `\nSTRICT COMPLETENESS RULE: This topic is a multi-sign guide. You MUST cover ALL 12 ZODIAC SIGNS completely from #1 Aries through #12 Pisces (Aries, Taurus, Gemini, Cancer, Leo, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, Pisces) — NEVER stop partway! Include balanced/overdone/underdone or core traits and link each sign to /zodiac/<sign>?lang=en.`
+    : `\nSTRICT COMPLETENESS RULE: If you start any numbered list or multi-item breakdown, complete 100% of every item cleanly before the conclusion and FAQ.`;
+
   const prompt = ar
     ? `أنت خبير SEO وكاتب محتوى عربي احترافي لموقع HotGraphic لتحليل الشخصية وتوافق الأبراج (chart.hotgraphicksa.com).
-اكتب مقالاً احترافياً، أصلياً 100% (غير منسوخ أبداً)، غنياً بالتفاصيل العملية، ومليئاً بالروابط الداخلية والأسئلة التفاعلية القابلة للفتح حول:
+اكتب مقالاً احترافياً، كاملاً 100%، أصلياً 100% (غير منسوخ أبداً)، غنياً بالتفاصيل العملية، ومليئاً بالروابط الداخلية والأسئلة التفاعلية القابلة للفتح حول:
 الموضوع: ${topic}
 الكلمات المفتاحية: ${keywords || topic}
-${sourceNotes ? `ملاحظات للإلهام فقط (أعد الصياغة بأسلوب جديد وعميق تماماً ولا تنسخ): ${sourceNotes.slice(0, 1200)}` : ""}
+${sourceNotes ? `ملاحظات للإلهام فقط (أعد الصياغة بأسلوب جديد وعميق تماماً ولا تنسخ): ${sourceNotes.slice(0, 4500)}` : ""}${all12RuleAr}
 
-الروابط الداخلية المتاحة للربط الطبيعي داخل الفقرات (أدرج 4 إلى 6 روابط داخلية مفيدة بشكل طبيعي في النص!):
+الروابط الداخلية المتاحة للربط الطبيعي داخل الفقرات (أدرج 4 إلى 8 روابط داخلية مفيدة بشكل طبيعي في النص!):
 - أداة تحليل الشخصية الكاملة: <a class="inline-link" href="/">تحليل الشخصية من تاريخ الميلاد والخريطة الفلكية</a>
 - أداة التوافق بين شخصين: <a class="inline-link" href="/?tab=match">دليل التوافق بين شخصين</a>
 - أدلة الأبراج الاثني عشر: /zodiac/aries, /zodiac/taurus, /zodiac/gemini, /zodiac/cancer, /zodiac/leo, /zodiac/virgo, /zodiac/libra, /zodiac/scorpio, /zodiac/sagittarius, /zodiac/capricorn, /zodiac/aquarius, /zodiac/pisces
@@ -766,22 +804,22 @@ ${internalLinksList ? `مقالات منشورة في موقعنا يمكنك ا
 
 التزم تماماً بالتنسيق التالي فقط:
 TITLE: عنوان جذاب ومحسّن لجوجل (50-65 حرفاً)
-SLUG: short-english-url-slug-with-hyphens
+SLUG: ${preserveSlug || "short-english-url-slug-with-hyphens"}
 META: وصف ميتا جذاب لجوجل (130-155 حرفاً)
 KEYWORDS: كلمة1, كلمة2, كلمة3, كلمة4
 HTML:
-(اكتب مقالاً احترافياً بطول 650 إلى 900 كلمة بوسوم HTML نظيفة فقط بدون <h1> أو <html> أو <script>:
+(اكتب مقالاً احترافياً كاملاً بطول ${requiresAll12 ? "1100 إلى 1800" : "750 إلى 1100"} كلمة بوسوم HTML نظيفة فقط بدون <h1> أو <html> أو <script>:
 1. ابدأ بمقدمة مشوّقة + صندوق خلاصة <div class="highlight-box"><strong>الخلاصة السريعة:</strong> ...</div>
-2. استخدم عناوين <h2> واضحة + فقرات قصيرة سهلة القراءة + شبكة بطاقات عملية <div class="tip-grid"><div class="tip-card"><strong>عنوان</strong><p>شرح عملي ومثال واقعي</p></div>...</div>
-3. أدرج 4 إلى 6 روابط داخلية طبيعية <a class="inline-link" href="..."> لصفحات الأبراج والمقالات وأداة التحليل وأداة التوافق ومتجر HotGraphic.
+2. استخدم عناوين <h2> و <h3> واضحة + فقرات قصيرة سهلة القراءة + شبكة بطاقات عملية <div class="tip-grid"><div class="tip-card"><strong>عنوان</strong><p>شرح عملي ومثال واقعي</p></div>...</div>
+3. أدرج 4 إلى 8 روابط داخلية طبيعية <a class="inline-link" href="..."> لصفحات الأبراج والمقالات وأداة التحليل وأداة التوافق ومتجر HotGraphic.
 4. اختم بقسم تفاعلي إلزامي <h2>الأسئلة الشائعة (اضغط على السؤال لعرض الإجابة)</h2> يحتوي على 4 أسئلة وأجوبة داخل <div class="faq-list"> بحيث يكون كل سؤال داخل <details class="faq-item"><summary>السؤال هنا؟</summary><div class="faq-ans">إجابة واضحة ومفيدة ومباشرة...</div></details> مع الإشارة بلطف لتجربة التقريرين المجانيين والتوافق المجاني.)`
     : `You are an expert SEO content writer for HotGraphic Character Profile & Compatibility Guide (chart.hotgraphicksa.com).
-Write a 100% original, deeply practical, magazine-grade SEO article on:
+Write a 100% complete, 100% original, deeply practical, magazine-grade SEO article on:
 Topic: ${topic}
 Target keywords: ${keywords || topic}
-${sourceNotes ? `Inspiration notes (rewrite completely fresh, zero copying): ${sourceNotes.slice(0, 1200)}` : ""}
+${sourceNotes ? `Inspiration notes (rewrite completely fresh, zero copying): ${sourceNotes.slice(0, 4500)}` : ""}${all12RuleEn}
 
-Available internal links to weave naturally (include 4–6 contextual links inside paragraphs!):
+Available internal links to weave naturally (include 4–8 contextual links inside paragraphs!):
 - Character Analyzer: <a class="inline-link" href="/">Birth-Date Natal Chart Character Profile</a>
 - Compatibility Tool: <a class="inline-link" href="/?tab=match">Two-Person Compatibility Guide</a>
 - 12 Zodiac Guides: /zodiac/aries?lang=en ... /zodiac/pisces?lang=en
@@ -790,22 +828,22 @@ ${internalLinksList ? `Published articles you can cross-link:\n${internalLinksLi
 
 Follow this exact plain-text format:
 TITLE: Compelling SEO title (50-65 chars)
-SLUG: short-english-url-slug-with-hyphens
+SLUG: ${preserveSlug || "short-english-url-slug-with-hyphens"}
 META: Compelling Google meta description (130-155 chars)
 KEYWORDS: keyword1, keyword2, keyword3, keyword4
 HTML:
-(Write 650–900 rich, scannable words using only clean HTML — no <h1>, <html>, or <script>:
+(Write ${requiresAll12 ? "1100–1800" : "750–1100"} complete, rich, scannable words using only clean HTML — no <h1>, <html>, or <script>:
 1. Start with a hook + <div class="highlight-box"><strong>Key Takeaway:</strong> ...</div>
-2. Use clear <h2> sections, short paragraphs, and a <div class="tip-grid"><div class="tip-card"><strong>...</strong><p>...</p></div></div> block with concrete real-life examples.
-3. Weave 4–6 natural internal links (<a class="inline-link" href="...">).
+2. Use clear <h2>/<h3> sections, short paragraphs, and a <div class="tip-grid"><div class="tip-card"><strong>...</strong><p>...</p></div></div> block with concrete real-life examples.
+3. Weave 4–8 natural internal links (<a class="inline-link" href="...">).
 4. End with <h2>Frequently Asked Questions (Click to Reveal)</h2> containing 4 interactive <details class="faq-item"><summary>Question?</summary><div class="faq-ans">Clear helpful answer...</div></details> items inside <div class="faq-list">.)`;
 
   let lastErr = "Gemini request failed";
   for (const attempt of attempts) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 45000);
+    const timer = setTimeout(() => controller.abort(), 55000);
     try {
-      const generationConfig = { temperature: 0.7 };
+      const generationConfig = { temperature: 0.7, maxOutputTokens: 8192 };
       if (attempt.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
       const res = await fetch(
@@ -844,9 +882,16 @@ HTML:
         continue;
       }
 
+      // Guard: reject half-finished 12-zodiac guides (e.g. stopping at sign #4) so we never publish an incomplete listicle
+      const signCount = countMentionedSigns(bodyHtml);
+      if (requiresAll12 && signCount < 12) {
+        lastErr = `Incomplete 12-sign guide from ${attempt.model} (only ${signCount}/12 signs included)`;
+        continue;
+      }
+
       return {
         title: pick("TITLE") || topic,
-        slug: slugify(pick("SLUG") || topic),
+        slug: preserveSlug ? slugify(preserveSlug) : slugify(pick("SLUG") || topic),
         meta_description: pick("META") || pick("TITLE") || topic,
         keywords: pick("KEYWORDS") || keywords || topic,
         language: ar ? "ar" : "en",

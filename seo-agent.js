@@ -73,7 +73,7 @@ export async function scanSallaZodiacBlogs() {
   };
 }
 
-async function fetchSallaPostNotes(url) {
+export async function fetchSallaPostNotes(url) {
   try {
     const controller = new AbortController();
     const t = setTimeout(() => controller.abort(), 12000);
@@ -87,7 +87,7 @@ async function fetchSallaPostNotes(url) {
     const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const mainMatch = html.match(/<article[\s\S]*?<\/article>/i) || html.match(/<main[\s\S]*?<\/main>/i);
     const title = titleMatch ? stripHtmlToText(titleMatch[1]) : "";
-    const body = stripHtmlToText(mainMatch ? mainMatch[0] : html).slice(0, 1400);
+    const body = stripHtmlToText(mainMatch ? mainMatch[0] : html).slice(0, 5000);
     return `${title}\n${body}`.trim();
   } catch {
     return "";

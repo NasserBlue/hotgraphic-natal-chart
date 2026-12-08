@@ -546,14 +546,20 @@
           return;
         }
         box.innerHTML = `
-          <strong style="font-size:0.9rem;">Published SEO Articles (${list.length})</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <strong style="font-size:0.9rem;">Published SEO Articles (${list.length})</strong>
+            <span id="seo-upgrade-status" style="font-size:0.82rem;font-weight:700;"></span>
+          </div>
           ${list.map(a => `
             <div class="article-row">
               <div>
                 <a href="/articles/${encodeURIComponent(a.slug)}" target="_blank" style="font-weight:700;color:var(--purple);text-decoration:none;">${esc(a.title)} ↗</a>
                 <div style="font-size:0.78rem;color:var(--grey-dark);">/articles/${esc(a.slug)} · ${esc(a.language)}</div>
               </div>
-              <button class="btn-white" style="border:1px solid var(--grey-light);padding:5px 10px;font-size:0.78rem;color:var(--orange);" onclick="deleteSeoArticle('${esc(a.id || a.slug)}')">Delete</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-white" style="border:1px solid var(--purple);padding:5px 10px;font-size:0.78rem;color:var(--purple);" onclick="upgradeSeoArticle('${esc(a.slug)}', this)">↻ Upgrade</button>
+                <button class="btn-white" style="border:1px solid var(--grey-light);padding:5px 10px;font-size:0.78rem;color:var(--orange);" onclick="deleteSeoArticle('${esc(a.id || a.slug)}')">Delete</button>
+              </div>
             </div>
           `).join('')}
         `;
@@ -593,6 +599,40 @@
         status.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
+      }
+    };
+
+    window.upgradeSeoArticle = async function(slug, btnEl) {
+      const status = document.getElementById('seo-upgrade-status');
+      const prevText = btnEl ? btnEl.textContent : '↻ Upgrade';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Upgrading...'; }
+      if (status) {
+        status.style.color = '#393747';
+        status.textContent = `Upgrading /articles/${slug} with complete text, visuals & interactive FAQs (15–30s)...`;
+      }
+      try {
+        const res = await fetch('/api/admin/seo/upgrade/' + encodeURIComponent(slug), {
+          method: 'POST',
+          headers: { 'x-admin-key': savedKey }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upgrade failed');
+        if (status) {
+          status.style.color = '#15803d';
+          status.innerHTML = `Upgraded! <a href="${esc(data.url)}" target="_blank" style="color:#F24F26;font-weight:700;">Open Updated Article ↗</a>`;
+        }
+        await loadSeoArticles();
+        const st2 = document.getElementById('seo-upgrade-status');
+        if (st2) {
+          st2.style.color = '#15803d';
+          st2.innerHTML = `Upgraded! <a href="${esc(data.url)}" target="_blank" style="color:#F24F26;font-weight:700;">Open Updated Article ↗</a>`;
+        }
+      } catch (err) {
+        if (status) {
+          status.style.color = '#F24F26';
+          status.textContent = 'Upgrade error: ' + err.message;
+        }
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = prevText; }
       }
     };
 

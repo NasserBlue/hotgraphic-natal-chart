@@ -63,6 +63,7 @@ import {
   renderZodiacGuidePage
 } from "./seo.js";
 import {
+  fetchSallaPostNotes,
   refreshCustomerProfile,
   runSeoAutopilotStep,
   scanSallaZodiacBlogs
@@ -316,6 +317,42 @@ app.post("/api/admin/seo/generate", requireAdmin, async (req, res) => {
 
     const existingArticles = await listSeoArticles(30);
     const generated = await generateSeoArticleWithGemini({ topic, language, keywords, sourceNotes, existingArticles });
+    const saved = await saveSeoArticle(generated);
+    res.json({
+      ok: true,
+      storage: saved.storage,
+      url: `/articles/${encodeURIComponent(saved.article.slug)}`,
+      article: saved.article
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/admin/seo/upgrade/:slug", requireAdmin, async (req, res) => {
+  try {
+    const slug = String(req.params.slug || "").trim().toLowerCase();
+    const existing = await getSeoArticleBySlug(slug);
+    if (!existing) return res.status(404).json({ error: "Article not found." });
+
+    const existingArticles = await listSeoArticles(30);
+    let sourceNotes = "";
+    try {
+      const { state } = await getSeoAgentState();
+      const matchRun = (state?.runHistory || []).find((r) => r.slug === slug && r.sourceUrl);
+      if (matchRun?.sourceUrl) {
+        sourceNotes = await fetchSallaPostNotes(matchRun.sourceUrl);
+      }
+    } catch {}
+
+    const generated = await generateSeoArticleWithGemini({
+      topic: existing.title,
+      language: existing.language === "en" ? "en" : "ar",
+      keywords: existing.keywords || existing.title,
+      sourceNotes,
+      existingArticles,
+      preserveSlug: existing.slug
+    });
     const saved = await saveSeoArticle(generated);
     res.json({
       ok: true,

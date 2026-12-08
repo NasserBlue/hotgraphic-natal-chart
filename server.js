@@ -795,7 +795,7 @@ function buildOpenApiSpec(baseUrl) {
       description: "Pay-per-use x402 Zodiac, Horoscope, Astrology & Natal Chart API (Solana Mainnet USDC) for generating Astrotheme-accurate birth-chart personality analysis (Arabic & English, Male/Female, 10 planets, SVG chart, strengths, Do's/Don'ts, How-to-Deal guide) and querying a live AI Character Advisor.",
       contact: {
         name: "HotGraphic",
-        email: "nasserj.6@gmail.com",
+        email: "HotGraphic.KSA@gmail.com",
         url: "https://chart.hotgraphicksa.com"
       }
     },

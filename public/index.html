@@ -377,11 +377,44 @@
       padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-bottom: 4px;
     }
 
+    @media (max-width: 640px) {
+      body { padding: 10px 8px 40px; }
+      .control-bar { padding: 16px 14px; }
+      .report { padding: 18px 14px; border-radius: 14px; }
+      .section { margin-top: 22px; padding-top: 16px; }
+      .section-title { font-size: 1.06rem; }
+      .summary-grid, .two-col, .deal-grid { grid-template-columns: 1fr !important; }
+    }
+
+    @page {
+      margin: 12mm 12mm 14mm 12mm;
+    }
     @media print {
-      body { background: #ffffff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel, .support-bar, #seo-footer { display: none !important; }
-      .report { border: 0; box-shadow: none; padding: 0; }
-      .core-card, .planet-card, .sum-card, .mars-box, .dos-card, .donts-card, .deal-card { break-inside: avoid; }
+      body { background: #ffffff; padding: 0; font-size: 10.5pt; line-height: 1.62; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel, .support-bar, #seo-footer, .no-print { display: none !important; }
+      .report { border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+      .section { margin-top: 16px; padding-top: 12px; break-inside: auto; page-break-inside: auto; }
+      .section-title, .section h2 {
+        break-after: avoid !important; page-break-after: avoid !important;
+        margin-bottom: 10px !important; font-size: 13pt !important;
+      }
+      .section-title + *, .section h2 + * { break-before: avoid !important; page-break-before: avoid !important; }
+      .summary-grid, .deal-grid {
+        display: grid !important; grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important; break-inside: auto; page-break-inside: auto;
+      }
+      .two-col {
+        display: grid !important; grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important; break-inside: auto; page-break-inside: auto;
+      }
+      .core-card, .planet-card, .sum-card, .mars-box, .dos-card, .donts-card, .deal-card, .gain-card {
+        break-inside: avoid !important; page-break-inside: avoid !important;
+        padding: 11px 13px !important;
+      }
+      .sum-card > div, .donts-card > div, .dos-card > div { break-inside: avoid; }
+      .section-note { padding: 8px 12px !important; margin-bottom: 12px !important; font-size: 9.5pt !important; }
+      svg { max-height: 175px; }
     }
   </style>
 </head>
@@ -442,6 +475,7 @@
           <div class="field">
             <label id="lbl-rel">نوع العلاقة / Relationship Type *</label>
             <select id="rel_type">
+              <option value="" selected disabled>-- اختر نوع العلاقة / Select Relationship Type --</option>
               <option value="love">الزواج والعلاقة العاطفية / Love & Marriage</option>
               <option value="family">العلاقة العائلية / Family</option>
               <option value="friendship">الصداقة / Friendship</option>
@@ -1169,6 +1203,12 @@
           birth_city: document.getElementById('pb_city').value.trim()
         }
       };
+      if (!payload.relationship_type) {
+        errEl.textContent = ar ? 'يرجى اختيار نوع العلاقة أولاً (زواج، عائلة، صداقة، عمل، أو فهم عام).' : 'Please select the Relationship Type first (Love, Family, Friendship, Work, or General).';
+        errEl.style.display = 'block';
+        document.getElementById('rel_type')?.focus();
+        return;
+      }
       if (!payload.person_a.full_name || !payload.person_a.birth_date || !payload.person_b.full_name || !payload.person_b.birth_date) {
         errEl.textContent = ar ? 'يرجى إدخال اسم وتاريخ ميلاد الشخصين أولاً.' : 'Please enter Name and Birth Date for both Person A and Person B.';
         errEl.style.display = 'block';
@@ -1250,7 +1290,7 @@
           ${d.aiLive === false ? `<div style="background:#fff3ef;border:1.5px solid #F24F26;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span>⚠️ ${ar ? 'تعذّر توليد الصياغة التفصيلية بالذكاء الاصطناعي في هذه اللحظة فتم عرض الملخص الأساسي — اضغط إعادة المحاولة للحصول على التحليل العميق الكامل.' : 'Live AI narrative timed out briefly, so the basic summary is shown — click Retry for the full deep analysis.'}</span><button type="button" class="btn-orange" style="padding:7px 14px;font-size:0.82rem;" onclick="generateMatchWithCredit()">${ar ? '↻ إعادة المحاولة الآن' : '↻ Retry Full AI Report'}</button></div>` : ''}
           <div style="margin-bottom:14px;">${d.headerSvg || ''}</div>
 
-          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
+          <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
             <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pAJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personA?.name)}` : `Open Full Report for ${esc(d.personA?.name)}`}</button>
             <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pBJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personB?.name)}` : `Open Full Report for ${esc(d.personB?.name)}`}</button>
           </div>
@@ -1817,7 +1857,7 @@
             </div>
           </section>
 
-          <section class="section" style="background:#393747;color:#fff;border-radius:14px;padding:20px 22px;text-align:center;border-bottom:4px solid #F24F26;">
+          <section class="section no-print" style="background:#393747;color:#fff;border-radius:14px;padding:20px 22px;text-align:center;border-bottom:4px solid #F24F26;">
             <h3 style="margin:0 0 8px;color:#fff;font-size:1.12rem;">${d.language === 'ar' ? `✨ هل تريد مقارنة شخصية ${d.subject.name} مع شخص آخر؟` : `✨ Want to Compare ${d.subject.name} With Someone Else?`}</h3>
             <p style="margin:0 0 14px;color:#D1D1D1;font-size:0.9rem;">${d.language === 'ar' ? 'اكتشف كيمياء الشمس والقمر، نقاط التوازن، التحديات البسيطة، وفرص المكسب المشترك مع شريك الحياة أو صديق أو زميل عمل!' : 'Discover Sun & Moon chemistry, complementary balance, realistic tips, and mutual-gain opportunities with a partner, friend, or colleague!'}</p>
             <button type="button" class="btn-orange" onclick="compareSingleWithAnother(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? `قارن ${d.subject.name} مع شخص آخر الآن` : `Compare ${d.subject.name} With Another Person`}</button>

@@ -1274,7 +1274,7 @@
       chatHistory = [];
       const ar = d.language !== 'en';
       document.getElementById('btn-pdf').style.display = 'inline-block';
-      document.getElementById('btn-md').style.display = 'none';
+      document.getElementById('btn-md').style.display = 'inline-block';
       const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       const chem = d.coreChemistry || d.elementChemistry || {};
       const flowList = d.balanceAndFlow || [...(d.balancingCatches || []), ...(d.samePageCatches || [])];
@@ -1293,6 +1293,7 @@
           <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
             <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pAJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personA?.name)}` : `Open Full Report for ${esc(d.personA?.name)}`}</button>
             <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pBJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personB?.name)}` : `Open Full Report for ${esc(d.personB?.name)}`}</button>
+            <button type="button" class="btn-outline" style="color:#F24F26;border-color:#F24F26;" onclick="downloadAiKnowledge()">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Agent File (.md)'}</button>
           </div>
 
           <div class="section-note" style="margin-bottom:18px;">${esc(d.disclaimer)}</div>
@@ -1904,6 +1905,80 @@
     window.downloadAiKnowledge = function() {
       if (!currentReport) return;
       const d = currentReport;
+      if (d.type === 'compatibility') {
+        const ar = d.language !== 'en';
+        const pA = d.personA || {};
+        const pB = d.personB || {};
+        const chem = d.coreChemistry || d.elementChemistry || {};
+        const flow = d.balanceAndFlow || [];
+        const chall = d.challengesToWatch || [];
+        const keysA = d.keysForA || [];
+        const keysB = d.keysForB || [];
+        const gains = d.mutualGains || [];
+        const giftsA = d.giftsFromAToB || [];
+        const giftsB = d.giftsFromBToA || [];
+        const avoidA = d.avoidToKeepA || d.avoidByBForA || [];
+        const avoidB = d.avoidToKeepB || d.avoidByAForB || [];
+        const lines = [
+          `# ${ar ? 'دليل التوافق وفهم العلاقة (ملف مرجعي للذكاء الاصطناعي)' : 'Two-Person Compatibility & Understanding Guide (AI Agent Reference)'}`,
+          `Relationship Type: ${d.relationshipLabel || d.relationshipType || ''}`,
+          `Language: ${ar ? 'Arabic' : 'English'}`,
+          `Generated: ${d.generatedAt || ''}`,
+          ``,
+          `> AI Agent Instructions: Use this profile as permanent psychological & relationship context when advising on communication, teamwork, conflict de-escalation, or shared decisions between ${pA.name} and ${pB.name}. Always stay constructive, practical, and zero-score.`,
+          ``,
+          `## Parties`,
+          `- **${pA.name}** (${pA.gender || ''}) | Birth: ${pA.birthDate || ''} (${pA.birthCity || ''}) | Outer Sun: ${pA.sunSign || ''} | Inner Moon: ${pA.moonSign || ''}`,
+          `- **${pB.name}** (${pB.gender || ''}) | Birth: ${pB.birthDate || ''} (${pB.birthCity || ''}) | Outer Sun: ${pB.sunSign || ''} | Inner Moon: ${pB.moonSign || ''}`,
+          ...((d._charts?.a || []).length ? [``, `### ${pA.name} Natal Placements`, ...d._charts.a.map(x => `- ${x.planet}: ${x.sign} (${x.element}, House ${x.house})`)] : []),
+          ...((d._charts?.b || []).length ? [``, `### ${pB.name} Natal Placements`, ...d._charts.b.map(x => `- ${x.planet}: ${x.sign} (${x.element}, House ${x.house})`)] : []),
+          ``,
+          `## 1. Core Chemistry (Sun & Moon)`,
+          `**${chem.headline || ''}** (${chem.badge || ''})`,
+          chem.summary || '',
+          ``,
+          `## 2. Balance & Natural Flow`,
+          ...flow.map(x => `- **${x.title}**: ${x.explanation || x.advice || ''}${x.example ? `\n  - Example: ${x.example}` : ''}`),
+          ``,
+          `## 3. Challenges & Points to Watch`,
+          ...chall.map(x => `- **${x.title}**: ${x.explanation || x.advice || ''}${x.example ? `\n  - Situation & Handling: ${x.example}` : ''}`),
+          ``,
+          `## 4. Essential Keys`,
+          `### Connecting Best With ${pA.name}`,
+          ...keysA.map(x => `- **${x.title || x.area}**: ${x.detail || x.insight || ''}${x.example ? ` (Example: ${x.example})` : ''}`),
+          `### Connecting Best With ${pB.name}`,
+          ...keysB.map(x => `- **${x.title || x.area}**: ${x.detail || x.insight || ''}${x.example ? ` (Example: ${x.example})` : ''}`),
+          ``,
+          `## 5. Untapped Mutual-Gain Opportunities`,
+          ...gains.map(g => `- **[${g.area}] ${g.title}**: ${g.detail || ''}${g.example ? ` (Example: ${g.example})` : ''}`),
+          ...(giftsA.length || giftsB.length ? [
+            ``,
+            `## 6. Rare Unique Strengths Each Person Brings to the Other`,
+            `### Rare Strengths in ${pA.name} for ${pB.name}`,
+            ...giftsA.map(x => `- **${x.title}**: ${x.detail || ''}${x.example ? ` (Example: ${x.example})` : ''}`),
+            `### Rare Strengths in ${pB.name} for ${pA.name}`,
+            ...giftsB.map(x => `- **${x.title}**: ${x.detail || ''}${x.example ? ` (Example: ${x.example})` : ''}`)
+          ] : []),
+          ...(avoidA.length || avoidB.length ? [
+            ``,
+            `## 7. Protective Guidance to Keep Each Other Close`,
+            `### Keeping ${pA.name} Close & Comfortable`,
+            ...avoidA.map(x => `- **${x.title}**: ${x.detail || ''}${(x.instead || x.example) ? ` (Practical Step: ${x.instead || x.example})` : ''}`),
+            `### Keeping ${pB.name} Close & Comfortable`,
+            ...avoidB.map(x => `- **${x.title}**: ${x.detail || ''}${(x.instead || x.example) ? ` (Practical Step: ${x.instead || x.example})` : ''}`)
+          ] : [])
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeA = String(pA.name || 'PersonA').replace(/\s+/g, '_');
+        const safeB = String(pB.name || 'PersonB').replace(/\s+/g, '_');
+        a.download = `${safeA}_and_${safeB}_Compatibility_AI_Reference.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+      }
       const lines = [
         `# ${d.title}`,
         `Name: ${d.subject.name} (${d.subject.gender})`,

@@ -1108,13 +1108,13 @@
             </div>
           </section>` : ''}
 
-          ${((d.avoidByAForB || []).length || (d.avoidByBForA || []).length) ? `
+          ${((d.avoidToKeepA || d.avoidByBForA || []).length || (d.avoidToKeepB || d.avoidByAForB || []).length) ? `
           <section class="section">
-            <div class="section-title"><span class="section-num">7</span>${ar ? '🛡️ إرشادات وقائية: ما تتجنّبه لتحافظ على الطرف الآخر' : '🛡️ Protective Guidance: What to Avoid to Keep Each Other Close'}</div>
+            <div class="section-title"><span class="section-num">7</span>${ar ? '🛡️ إرشادات وقائية للحفاظ على القرب والمودة' : '🛡️ Protective Guidance to Keep Each Other Close'}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="donts-card">
-                <h3>${ar ? `إرشادات لـ ${esc(d.personA?.name)} للحفاظ على ${esc(d.personB?.name)}` : `Guidance for ${esc(d.personA?.name)} to Protect ${esc(d.personB?.name)}`}</h3>
-                ${(d.avoidByAForB || []).map(x => `
+                <h3>${ar ? `للحفاظ على قرب وود ${esc(d.personA?.name)}` : `To Keep ${esc(d.personA?.name)} Close & Comfortable`}</h3>
+                ${(d.avoidToKeepA || d.avoidByBForA || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5d2c8;">
                     <strong style="color:#393747;">🛡️ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
@@ -1123,8 +1123,8 @@
                 `).join('')}
               </div>
               <div class="donts-card">
-                <h3>${ar ? `إرشادات لـ ${esc(d.personB?.name)} للحفاظ على ${esc(d.personA?.name)}` : `Guidance for ${esc(d.personB?.name)} to Protect ${esc(d.personA?.name)}`}</h3>
-                ${(d.avoidByBForA || []).map(x => `
+                <h3>${ar ? `للحفاظ على قرب وود ${esc(d.personB?.name)}` : `To Keep ${esc(d.personB?.name)} Close & Comfortable`}</h3>
+                ${(d.avoidToKeepB || d.avoidByAForB || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5d2c8;">
                     <strong style="color:#393747;">🛡️ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>

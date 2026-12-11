@@ -8,6 +8,12 @@
   <link rel="canonical" href="https://chart.hotgraphicksa.com/" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt AI Discovery" />
   <link rel="icon" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#393747" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HotGraphic Zodiac" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="HotGraphic Zodiac, Natal Chart &amp; Compatibility AI | تحليل الشخصية وتوافق شخصين" />
   <meta property="og:description" content="Astrotheme-accurate Zodiac &amp; Natal Chart Character Profiles + Two-Person Positive Compatibility Guides (EN/AR) with live AI Advisor — 2 Free Reports + 1 Free Match! | تحليل الشخصية وتوافق شخصين من تاريخ الميلاد والخريطة الفلكية." />
@@ -438,7 +444,10 @@
 
       <div class="control-head">
         <h1 id="hero-title">تحليل الشخصية الشامل من البرج والخريطة الفلكية</h1>
-        <div class="pill-row" id="meta"></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn-outline" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;padding:5px 12px;font-size:0.8rem;border-color:#F24F26;color:#ffb8a3;">📲 تثبيت التطبيق / Install</button>
+          <div class="pill-row" id="meta"></div>
+        </div>
       </div>
       <p class="hero-cta" id="hero-cta">أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!</p>
       <div class="form-grid" id="single-form-grid">
@@ -2136,6 +2145,41 @@
           <pre>${JSON.stringify({ discovery: manifest, reportInvoice: decode(r1).accepts?.[0], chatInvoice: decode(r2).accepts?.[0] }, null, 2)}</pre>
         </div>
       `;
+    };
+
+    // PWA Service Worker & Native Install Prompt (Android Chrome + iOS Safari)
+    let deferredInstallPrompt = null;
+    const isStandaloneApp = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
+    const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const b = document.getElementById('btn-install-app');
+      if (b && !isStandaloneApp) b.style.display = 'inline-block';
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const b = document.getElementById('btn-install-app');
+      if (b) b.style.display = 'none';
+    });
+    if (isIosDevice && !isStandaloneApp) {
+      const b = document.getElementById('btn-install-app');
+      if (b) b.style.display = 'inline-block';
+    }
+    window.triggerInstallApp = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isAr = (document.getElementById('language')?.value || 'ar') !== 'en';
+      alert(isAr
+        ? '📲 لتثبيت تطبيق HotGraphic Zodiac على جوالك (iPhone/iPad):\n\n1️⃣ اضغط على زر المشاركة (⬆️) في أسفل متصفح Safari\n2️⃣ اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen ➕)\n3️⃣ اضغط "إضافة" وسيظهر التطبيق بأيقونته الكاملة على شاشتك!'
+        : '📲 Install HotGraphic Zodiac on your iPhone/iPad:\n\n1️⃣ Tap the Share button (⬆️) at the bottom of Safari\n2️⃣ Select "Add to Home Screen" (➕)\n3️⃣ Tap Add — it will open full-screen like a native app!');
     };
 
     init();

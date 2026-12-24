@@ -253,6 +253,16 @@
             <div id="user-credits-list" style="overflow-x:auto;font-size:0.86rem;color:var(--grey-dark);">Loading users...</div>
           </div>
 
+          <div class="panel" style="border-top:4px solid #f59e0b;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+              <h3 style="margin:0;">⭐ Verified Reader Reviews &amp; AI Moderation Agent</h3>
+              <button class="btn-dark" style="padding:6px 12px;font-size:0.8rem;" onclick="loadReviewsAdmin()">↻ Refresh Reviews</button>
+            </div>
+            <div id="rev-admin-summary" style="font-size:0.84rem;color:var(--grey-dark);margin-bottom:8px;"></div>
+            <div id="rev-admin-msg" style="font-size:0.84rem;font-weight:700;margin-bottom:8px;"></div>
+            <div id="reviews-admin-list" style="overflow-x:auto;font-size:0.84rem;color:var(--grey-dark);">Loading reviews...</div>
+          </div>
+
           <div class="panel" style="border-top:4px solid #16a34a;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
               <h3 style="margin:0;">💬 Client Support Messages, Payment Issues &amp; Feedback</h3>
@@ -289,12 +299,80 @@
         loadSeoArticles();
         loadSupportInbox();
         loadUserCreditsAdmin();
+        loadReviewsAdmin();
       } catch (err) {
         if (errEl) errEl.textContent = 'Connection error: ' + err.message + ' — wait a few seconds and try again.';
       } finally {
         if (statusEl) statusEl.textContent = '';
         if (btn) { btn.disabled = false; btn.textContent = 'Open Dashboard'; }
       }
+    };
+
+    window.loadReviewsAdmin = async function() {
+      const box = document.getElementById('reviews-admin-list');
+      const sumEl = document.getElementById('rev-admin-summary');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/admin/reviews', { headers: { 'x-admin-key': savedKey } });
+        const d = await res.json();
+        const list = (d.reviews || []).slice().sort((a, b) => (a.status === 'flagged' ? -1 : 1) - (b.status === 'flagged' ? -1 : 1));
+        const flagged = list.filter(r => r.status === 'flagged').length;
+        const approved = list.filter(r => r.status === 'approved').length;
+        const sum = d.summary || {};
+        if (sumEl) {
+          sumEl.innerHTML = `Total: <strong>${list.length}</strong> · Approved: <strong style="color:#16a34a;">${approved}</strong> · Flagged: <strong style="color:${flagged?'#dc2626':'#64748b'};">${flagged}</strong> · Avg: <strong>${sum.avgRating||0}/5</strong> (${sum.accuracyPct||0}% accuracy)` +
+            (sum.summaryEn ? `<div style="margin-top:4px;color:#393747;">🤖 AI Summary: ${esc(sum.summaryEn)}</div>` : '');
+        }
+        if (!list.length) {
+          box.innerHTML = '<p style="margin:6px 0;color:#737373;">No reader reviews submitted yet.</p>';
+          return;
+        }
+        box.innerHTML = `
+          <table>
+            <thead><tr><th>Status</th><th>Reader &amp; Sign</th><th>Scores</th><th>Feedback</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${list.map(r => {
+                const badge = r.status === 'flagged'
+                  ? `<span class="tag" style="background:#fee2e2;color:#b91c1c;">⚠ Flagged</span><div style="font-size:0.72rem;color:#b91c1c;">${esc(r.flagReason||'')}</div>`
+                  : r.status === 'hidden'
+                    ? `<span class="tag">Hidden</span>`
+                    : `<span class="tag" style="background:#dcfce7;color:#166534;">✔ Live${r.featured?' ⭐':''}</span>`;
+                return `<tr style="${r.status==='flagged'?'background:#fff5f5;':''}">
+                  <td>${badge}</td>
+                  <td><strong>${esc(r.displayName)}</strong><div style="font-size:0.76rem;color:#737373;">${esc(r.userEmail||'')} · ${esc(r.styleBadge)}</div></td>
+                  <td style="white-space:nowrap;">★ ${r.rating}/5<br/><small>Acc: ${r.accuracyRating}/5</small></td>
+                  <td style="font-size:0.8rem;">
+                    ${r.accuratePoint ? `<div><b>Accurate:</b> ${esc(r.accuratePoint)}</div>` : ''}
+                    ${r.attentionPoint ? `<div><b>Attention:</b> ${esc(r.attentionPoint)}</div>` : ''}
+                    ${r.actionTaken ? `<div><b>Action:</b> ${esc(r.actionTaken)}</div>` : ''}
+                  </td>
+                  <td style="white-space:nowrap;">
+                    ${r.status !== 'approved' ? `<button class="btn-dark" style="padding:4px 8px;font-size:0.76rem;" onclick="modZodiacReview('${esc(r.id)}',{status:'approved'})">✔ Approve</button> ` : ''}
+                    ${r.status === 'approved' ? `<button class="btn-dark" style="padding:4px 8px;font-size:0.76rem;background:#f59e0b;" onclick="modZodiacReview('${esc(r.id)}',{featured:${!r.featured}})">${r.featured?'Unstar':'⭐ Feature'}</button> ` : ''}
+                    ${r.status === 'approved' ? `<button class="btn-dark" style="padding:4px 8px;font-size:0.76rem;background:#64748b;" onclick="modZodiacReview('${esc(r.id)}',{status:'hidden'})">Hide</button> ` : ''}
+                    <button class="btn-orange" style="padding:4px 8px;font-size:0.76rem;background:#dc2626;" onclick="modZodiacReview('${esc(r.id)}',{action:'delete'})">✕</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        box.innerHTML = 'Error loading reviews: ' + esc(e.message);
+      }
+    };
+
+    window.modZodiacReview = async function(id, payload) {
+      const msg = document.getElementById('rev-admin-msg');
+      const res = await fetch('/api/admin/reviews/' + encodeURIComponent(id), {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
+        body: JSON.stringify(payload)
+      });
+      const d = await res.json();
+      if (msg) {
+        msg.style.color = res.ok ? '#16a34a' : '#dc2626';
+        msg.textContent = res.ok ? '✔ Updated review & refreshed AI consensus!' : ('Error: ' + d.error);
+      }
+      loadReviewsAdmin();
     };
 
     window.loadUserCreditsAdmin = async function() {

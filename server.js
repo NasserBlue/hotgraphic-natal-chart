@@ -12,6 +12,8 @@ import { runSkill } from "./engine.js";
 import { askCharacterAgent } from "./natal-agent.js";
 import { generateCompatibilityReport, getInspiringExampleReport } from "./compatibility-engine.js";
 import { askCompatibilityAgent } from "./compatibility-agent.js";
+import { getNasserZodiacSampleReport, renderNasserZodiacSampleHtml } from "./zodiac-sample.js";
+import { computeReviewMetrics, moderateReviewWithAI, summarizeReviewsWithAI } from "./reviews-agent.js";
 import {
   consumeChatCredit,
   createCheckoutOrder,
@@ -37,6 +39,7 @@ import {
   deleteSeoArticle,
   deleteUserReport,
   getPublicSupabaseConfig,
+  getReviewsStore,
   getSeoArticleBySlug,
   getUserBalances,
   getUserCredits,
@@ -49,6 +52,7 @@ import {
   listUserCreditsAdmin,
   listUserReports,
   recordPaymentOrder,
+  saveReviewsStore,
   saveSeoArticle,
   saveSupportMessage,
   saveUserReport,
@@ -436,6 +440,141 @@ app.patch("/api/admin/support/:id", requireAdmin, async (req, res) => {
     res.json({ ok });
   } catch (err) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// Verified Reader Reviews & AI Moderation Agent (Public + Admin)
+app.get("/api/reviews", async (_req, res) => {
+  try {
+    const store = await getReviewsStore();
+    const approved = (store.reviews || []).filter((r) => r.status === "approved");
+    approved.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const metrics = computeReviewMetrics(approved);
+    res.json({
+      summary: { ...store.summary, ...metrics },
+      reviews: approved.slice(0, 40).map((r) => ({
+        id: r.id,
+        displayName: r.displayName,
+        styleBadge: r.styleBadge,
+        reportType: r.reportType,
+        rating: r.rating,
+        accuracyRating: r.accuracyRating,
+        accuratePoint: r.accuratePoint,
+        attentionPoint: r.attentionPoint,
+        actionTaken: r.actionTaken,
+        featured: Boolean(r.featured),
+        verified: Boolean(r.verified),
+        createdAt: r.createdAt
+      }))
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/reviews", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    const body = req.body || {};
+    const rating = Math.max(1, Math.min(5, Math.round(Number(body.rating) || 0)));
+    const accuracyRating = Math.max(1, Math.min(5, Math.round(Number(body.accuracyRating) || rating)));
+    if (!rating) return res.status(400).json({ error: "Please select a 1–5 star rating." });
+
+    const displayName = String(body.displayName || "").trim().slice(0, 60) || (body.language === "en" ? "Verified Reader" : "قارئ موثّق");
+    const accuratePoint = String(body.accuratePoint || "").trim().slice(0, 700);
+    const attentionPoint = String(body.attentionPoint || "").trim().slice(0, 700);
+    const actionTaken = String(body.actionTaken || "").trim().slice(0, 700);
+    const styleBadge = String(body.styleBadge || "Zodiac").trim().slice(0, 32);
+    const reportType = body.reportType === "match" ? "match" : "zodiac";
+    const orderId = String(body.orderId || "").trim();
+    const isVerified = Boolean(user?.id || (orderId && getOrder(orderId)) || body.hasReport === true);
+
+    if (!isVerified) {
+      return res.status(401).json({ error: "Only verified readers who generated a report can submit a review." });
+    }
+
+    const mod = await moderateReviewWithAI({
+      rating,
+      accuracyRating,
+      accuratePoint,
+      attentionPoint,
+      actionTaken,
+      displayName,
+      productName: "HotGraphic Zodiac & Natal Chart"
+    });
+
+    const store = await getReviewsStore();
+    const entry = {
+      id: `zrev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      displayName,
+      userEmail: user?.email || "",
+      styleBadge,
+      reportType,
+      rating,
+      accuracyRating,
+      accuratePoint,
+      attentionPoint,
+      actionTaken,
+      verified: true,
+      featured: false,
+      status: mod.status,
+      flagReason: mod.flagReason || "",
+      createdAt: new Date().toISOString()
+    };
+    store.reviews = [entry, ...(store.reviews || [])].slice(0, 300);
+
+    if (entry.status === "approved") {
+      const approved = store.reviews.filter((r) => r.status === "approved");
+      store.summary = await summarizeReviewsWithAI(approved, "HotGraphic Zodiac & Natal Chart");
+    }
+    await saveReviewsStore(store);
+
+    res.json({
+      ok: true,
+      status: entry.status,
+      review: { id: entry.id, status: entry.status }
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get("/api/admin/reviews", requireAdmin, async (_req, res) => {
+  res.json(await getReviewsStore());
+});
+
+app.post("/api/admin/reviews/:id", requireAdmin, async (req, res) => {
+  try {
+    const id = String(req.params.id || "");
+    const { status, featured, action } = req.body || {};
+    const store = await getReviewsStore();
+    if (action === "delete") {
+      store.reviews = (store.reviews || []).filter((r) => r.id !== id);
+    } else {
+      const item = (store.reviews || []).find((r) => r.id === id);
+      if (!item) return res.status(404).json({ error: "Review not found." });
+      if (["approved", "flagged", "hidden"].includes(status)) item.status = status;
+      if (typeof featured === "boolean") item.featured = featured;
+    }
+    const approved = (store.reviews || []).filter((r) => r.status === "approved");
+    store.summary = await summarizeReviewsWithAI(approved, "HotGraphic Zodiac & Natal Chart");
+    await saveReviewsStore(store);
+    res.json({ ok: true, summary: store.summary });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Real Full Sample Report Preview (Nasser Al-Jubaili — May 26, 1992, Jubail Industrial City, KSA)
+app.get("/sample", async (req, res) => {
+  try {
+    const lang = req.query.lang === "en" ? "en" : "ar";
+    const [report, store] = await Promise.all([getNasserZodiacSampleReport(lang), getReviewsStore()]);
+    const approved = (store.reviews || []).filter((r) => r.status === "approved");
+    const summary = { ...store.summary, ...computeReviewMetrics(approved) };
+    res.type("html").send(renderNasserZodiacSampleHtml(report, lang, { summary }));
+  } catch (err) {
+    res.status(500).send("Could not load sample report: " + err.message);
   }
 });
 

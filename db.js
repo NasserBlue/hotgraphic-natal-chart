@@ -573,3 +573,72 @@ export async function adminSetUserBalances({ email, credits, matchCredits, addCr
   if (error) throw new Error(error.message);
   return data;
 }
+
+// ============================================================
+// Verified Reader Reviews & Cached Real Sample Report (stored in seo_agent_state -> ZERO extra SQL!)
+// ============================================================
+const LOCAL_REVIEWS_FILE = path.join(__dbDir, "data", "reviews_v1.json");
+const LOCAL_SAMPLES_FILE = path.join(__dbDir, "data", "samples_v1.json");
+const REVIEWS_ROW_ID = "reviews_v1";
+
+export async function getReviewsStore() {
+  const def = { reviews: [], summary: { count: 0, avgRating: 0, avgAccuracy: 0, accuracyPct: 0, summaryAr: "", summaryEn: "", topThemesAr: [], topThemesEn: [] } };
+  if (supabaseAdmin) {
+    const { data } = await supabaseAdmin.from("seo_agent_state").select("state_json").eq("id", REVIEWS_ROW_ID).maybeSingle();
+    if (data?.state_json && Array.isArray(data.state_json.reviews)) {
+      return { ...def, ...data.state_json };
+    }
+    return def;
+  }
+  try {
+    if (fs.existsSync(LOCAL_REVIEWS_FILE)) return { ...def, ...JSON.parse(fs.readFileSync(LOCAL_REVIEWS_FILE, "utf8")) };
+  } catch {}
+  return def;
+}
+
+export async function saveReviewsStore(store) {
+  if (supabaseAdmin) {
+    const { error } = await supabaseAdmin
+      .from("seo_agent_state")
+      .upsert({ id: REVIEWS_ROW_ID, state_json: store, updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
+    return;
+  }
+  try {
+    const dir = path.dirname(LOCAL_REVIEWS_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(LOCAL_REVIEWS_FILE, JSON.stringify(store, null, 2), "utf8");
+  } catch {}
+}
+
+export async function getCachedSampleReport(lang = "ar") {
+  const rowId = `sample_nasser_zodiac_${lang === "en" ? "en" : "ar"}_v1`;
+  if (supabaseAdmin) {
+    const { data } = await supabaseAdmin.from("seo_agent_state").select("state_json").eq("id", rowId).maybeSingle();
+    if (data?.state_json?.report) return data.state_json.report;
+  }
+  try {
+    if (fs.existsSync(LOCAL_SAMPLES_FILE)) {
+      const loc = JSON.parse(fs.readFileSync(LOCAL_SAMPLES_FILE, "utf8"));
+      return loc[rowId] || null;
+    }
+  } catch {}
+  return null;
+}
+
+export async function saveCachedSampleReport(lang = "ar", report) {
+  const rowId = `sample_nasser_zodiac_${lang === "en" ? "en" : "ar"}_v1`;
+  if (supabaseAdmin) {
+    await supabaseAdmin
+      .from("seo_agent_state")
+      .upsert({ id: rowId, state_json: { report, savedAt: new Date().toISOString() }, updated_at: new Date().toISOString() });
+    return;
+  }
+  try {
+    const dir = path.dirname(LOCAL_SAMPLES_FILE);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    const loc = fs.existsSync(LOCAL_SAMPLES_FILE) ? JSON.parse(fs.readFileSync(LOCAL_SAMPLES_FILE, "utf8")) : {};
+    loc[rowId] = report;
+    fs.writeFileSync(LOCAL_SAMPLES_FILE, JSON.stringify(loc, null, 2), "utf8");
+  } catch {}
+}

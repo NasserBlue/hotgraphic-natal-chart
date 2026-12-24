@@ -499,6 +499,7 @@ export function renderZodiacGuidePage(signSlug, baseUrl, lang = "ar") {
         <p>${ar ? "سجّل الدخول بحساب Google واحصل فوراً على تقريرين فرديين + توافق شخصين مجاناً مع مستشار ذكي وملف PDF." : "Sign in with Google for 2 Free Character Profiles + 1 Free Compatibility Match with live AI Advisor & PDF export."}</p>
         <div class="cta-row">
           <a class="cta-btn" href="/">${ar ? "تحليل الشخصية الكامل مجاناً" : "Free Character Report"}</a>
+          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser)"}</a>
           <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ جرّب توافق شخصين مجاناً" : "✨ Try Compatibility Match"}</a>
         </div>
       </div>
@@ -563,6 +564,7 @@ export function renderArticlesHubPage(articles, baseUrl, lang = "ar") {
         <p>${ar ? "اكتشف الشخصية الخارجية والداخلية والكواكب العشرة مع مستشار ذكاء اصطناعي فوري وتصدير PDF وملف الذكاء الاصطناعي." : "Unlock outer & inner personality, all 10 planets, live AI Advisor, PDF & AI Knowledge export."}</p>
         <div class="cta-row">
           <a class="cta-btn" href="/">${ar ? "جرّب تحليل الشخصية الآن" : "Open Character Analyzer"}</a>
+          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser)"}</a>
           <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ جرّب توافق شخصين الآن" : "✨ Try Compatibility Guide"}</a>
         </div>
       </div>
@@ -637,6 +639,7 @@ export function renderSingleArticlePage(article, baseUrl, allArticles = []) {
         <p>${ar ? "سجّل الدخول بحساب Google واحصل فوراً على تقريرين فرديين + توافق شخصين مجاناً مع مستشار ذكاء اصطناعي وتصدير PDF وملف .md!" : "Sign in with Google for 2 Free Character Reports + 1 Free Compatibility Match + Live AI Advisor!"}</p>
         <div class="cta-row">
           <a class="cta-btn" href="/">${ar ? "تحليل الشخصية الكامل مجاناً" : "Free Character Report"}</a>
+          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser)"}</a>
           <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ دليل التوافق بين شخصين" : "✨ Two-Person Compatibility"}</a>
         </div>
       </div>

@@ -1954,10 +1954,12 @@
 
     // Verified Reader Reviews & AI Consensus (Zodiac + Match)
     let cachedZodiacReviews = { summary: { count: 0 }, reviews: [] };
-    const zRevStars = { rating: 5, accuracy: 5 };
+    const zRevStars = { rating: 0, accuracy: 0 };
     function escRev(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
     function buildZodiacReviewFormHtml(d) {
+      zRevStars.rating = 0;
+      zRevStars.accuracy = 0;
       const ar = d.language !== 'en';
       const isMatch = d.type === 'compatibility';
       const sun = (d.planets || []).find(p => p.planetKey === 'Sun');
@@ -1965,19 +1967,19 @@
         ? `${d.personA?.sunSign || 'A'} ⇄ ${d.personB?.sunSign || 'B'}`
         : (sun?.sign || sun?.signKey || 'Zodiac');
       const defName = isMatch ? (d.personA?.name || '') : (d.subject?.name || '');
-      const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" data-f="${field}" data-v="${n}" onclick="setZRevStar('${field}',${n})" style="background:none;border:none;padding:2px 3px;font-size:1.5rem;cursor:pointer;color:#f59e0b;line-height:1;">★</button>`).join('');
+      const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" data-f="${field}" data-v="${n}" onclick="setZRevStar('${field}',${n})" aria-label="${n} stars" style="background:none;border:none;padding:2px 3px;font-size:1.6rem;cursor:pointer;color:#cbd5e1;line-height:1;">★</button>`).join('');
       return `
         <section class="no-print" dir="${ar ? 'rtl' : 'ltr'}" style="margin-top:18px;background:linear-gradient(135deg,#fffbeb,#fff3ef);border:2px solid #fecbb9;border-radius:16px;padding:20px 22px;">
           <h3 style="margin:0 0 6px;color:#393747;">⭐ ${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Accuracy & Share Your Experience'}</h3>
-          <p style="margin:0 0 12px;font-size:0.86rem;color:#7c2d12;">${ar ? 'تقييمك الموثّق يُنشر فوراً بعد فحص تلقائي سريع ويساعد الزوار الجدد على معرفة مدى مصداقية التقرير والفائدة منه.' : 'Your verified review publishes automatically after a quick AI spam check to help future readers see honest results.'}</p>
+          <p style="margin:0 0 12px;font-size:0.86rem;color:#7c2d12;">${ar ? 'اختر عدد النجوم وشارك تقييمك الموثّق (يُنشر فوراً بعد فحص تلقائي سريع ويساعد الزوار الجدد على معرفة مدى مصداقية التقرير).' : 'Select your star ratings and share verified feedback (publishes immediately after quick AI spam screening).'}</p>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
             <div>
-              <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">${ar ? 'التقييم العام (1–5 نجوم)' : 'Overall Rating (1–5 Stars)'}</div>
-              <div id="zstars-rating" style="direction:ltr;display:inline-flex;">${stars('rating')}</div>
+              <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">${ar ? 'التقييم العام (اضغط لاختيار النجوم من 1 إلى 5)' : 'Overall Rating (Tap 1 to 5 Stars)'}</div>
+              <div id="zstars-rating" style="direction:inherit;display:inline-flex;">${stars('rating')}</div>
             </div>
             <div>
-              <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">${ar ? 'مدى دقة وصدق التحليل (1–5)' : 'Honesty & Accuracy Score (1–5)'}</div>
-              <div id="zstars-accuracy" style="direction:ltr;display:inline-flex;">${stars('accuracy')}</div>
+              <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">${ar ? 'مدى دقة وصدق التحليل (اضغط لاختيار النجوم من 1 إلى 5)' : 'Honesty & Accuracy Score (Tap 1 to 5 Stars)'}</div>
+              <div id="zstars-accuracy" style="direction:inherit;display:inline-flex;">${stars('accuracy')}</div>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:10px;">
@@ -2004,6 +2006,11 @@
       const btn = document.getElementById('zrev-submit');
       const msg = document.getElementById('zrev-msg');
       const isAr = (document.getElementById('language')?.value || 'ar') !== 'en';
+      if (!zRevStars.rating || !zRevStars.accuracy) {
+        msg.style.color = '#dc2626';
+        msg.textContent = isAr ? '⚠ يرجى اختيار عدد النجوم للتقييم العام ومدى الدقة أولاً.' : '⚠ Please select both your Overall and Accuracy star ratings first.';
+        return;
+      }
       if (btn) btn.disabled = true;
       msg.style.color = '#393747';
       msg.textContent = isAr ? '🤖 جاري مراجعة ونشر تقييمك...' : '🤖 Reviewing & publishing...';
@@ -2074,9 +2081,16 @@
         </div>` : '';
 
       const cards = list.length ? `
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px;">
-          ${list.slice(0, 9).map(r => `
-            <div style="background:#f8fafc;border:${r.featured ? '2px solid #f59e0b' : '1px solid #e2e8f0'};border-radius:12px;padding:13px 15px;font-size:0.85rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <span style="font-size:0.82rem;color:#737373;font-weight:700;">${isAr ? `التقييمات الموثّقة (${list.length}) — مرّر يميناً أو يساراً` : `Verified Reviews (${list.length}) — Slide left or right`}</span>
+          ${list.length > 3 ? `<div style="display:inline-flex;gap:6px;">
+            <button type="button" onclick="slideZReviews(-1)" aria-label="Previous" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;color:#393747;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0;">‹</button>
+            <button type="button" onclick="slideZReviews(1)" aria-label="Next" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;color:#393747;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0;">›</button>
+          </div>` : ''}
+        </div>
+        <div id="z-rev-track" style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px;scrollbar-width:thin;">
+          ${list.map(r => `
+            <div style="flex:0 0 calc((100% - 24px) / 3);min-width:255px;scroll-snap-align:start;background:#f8fafc;border:${r.featured ? '2px solid #f59e0b' : '1px solid #e2e8f0'};border-radius:12px;padding:13px 15px;font-size:0.85rem;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                 <div><strong>${escRev(r.displayName)}</strong> <span style="color:#16a34a;font-weight:800;font-size:0.74rem;">✔ ${isAr ? 'موثّق' : 'Verified'}</span></div>
                 <span style="background:#393747;color:#fff;padding:2px 8px;border-radius:999px;font-size:0.74rem;font-weight:700;">${escRev(r.styleBadge)}</span>
@@ -2094,11 +2108,19 @@
       el.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <h2 style="margin:0;font-size:1.18rem;color:#393747;">⭐ ${isAr ? 'آراء القرّاء الموثّقين ومثال التقرير الحقيقي' : 'Verified Reader Reviews & Real Sample Report'}</h2>
-          <a href="${isAr ? '/sample' : '/sample?lang=en'}" style="background:#393747;color:#fff;text-decoration:none;padding:8px 15px;border-radius:9px;font-weight:800;font-size:0.85rem;">👁️ ${isAr ? 'استعرض تقرير ناصر الجبيلي الحقيقي (26 مايو 1992)' : "View Nasser Al-Jubaili's Real Sample Report"}</a>
+          <a href="${isAr ? '/sample' : '/sample?lang=en'}" style="background:#393747;color:#fff;text-decoration:none;padding:8px 15px;border-radius:9px;font-weight:800;font-size:0.85rem;">👁️ ${isAr ? 'استعرض التقرير الكامل الحقيقي (ناصر الجبيلي)' : "View Full Real Sample (Nasser Al-Jubaili)"}</a>
         </div>
         ${sumBox}
         ${cards}`;
     }
+
+    window.slideZReviews = function(dir) {
+      const tr = document.getElementById('z-rev-track');
+      if (!tr) return;
+      const isAr = (document.getElementById('language')?.value || 'ar') !== 'en';
+      const step = Math.max(270, Math.round(tr.clientWidth * 0.85));
+      tr.scrollBy({ left: (isAr ? -dir : dir) * step, behavior: 'smooth' });
+    };
 
     window.downloadAiKnowledge = function() {
       if (!currentReport) return;

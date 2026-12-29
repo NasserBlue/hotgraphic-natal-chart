@@ -134,12 +134,53 @@ export function renderNasserZodiacSampleHtml(r, lang = "ar", reviewsBundle = nul
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --orange:#F26F24; --purple:#393747; --purple-dark:#2D2B38; --bg:#FFFFFF; --subtle:rgba(209,209,209,0.16); --border:#D1D1D1; --muted:#737373; }
+    @font-face {
+      font-family: "Janna LT";
+      src: url("/fonts/Janna-LT-Regular.ttf") format("truetype");
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Janna LT";
+      src: url("/fonts/Janna-LT-Bold.ttf") format("truetype");
+      font-weight: 700 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans";
+      src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype");
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans";
+      src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans Heavy";
+      src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --orange:#F26F24; --purple:#393747; --purple-dark:#2D2B38; --bg:#FFFFFF; --subtle:rgba(209,209,209,0.16); --border:#D1D1D1; --muted:#737373;
+      --font-display-ar:"Janna LT","Tajawal",sans-serif;
+      --font-ar:"Janna LT","Tajawal",Tahoma,sans-serif;
+      --font-display-en:"Basic Sans Heavy","Basic Sans","Plus Jakarta Sans",system-ui,sans-serif;
+      --font-en:"Basic Sans","Plus Jakarta Sans",system-ui,sans-serif;
+    }
     * { box-sizing:border-box; }
-    body { margin:0; background:var(--bg); color:var(--purple); font-family:${ar ? '"Tajawal","Cairo",sans-serif' : '"Plus Jakarta Sans",system-ui,sans-serif'}; line-height:1.78; -webkit-font-smoothing:antialiased; }
-    h1,h2,h3 { font-family:${ar ? '"Cairo","Tajawal",sans-serif' : '"Plus Jakarta Sans",system-ui,sans-serif'}; }
+    body { margin:0; background:var(--bg); color:var(--purple); font-family:${ar ? 'var(--font-ar)' : 'var(--font-en)'}; font-weight:400; line-height:1.78; -webkit-font-smoothing:antialiased; }
+    h1,h2,h3 { font-family:${ar ? 'var(--font-display-ar)' : 'var(--font-display-en)'}; font-weight:700; }
     .topbar { position:sticky; top:0; z-index:40; background:linear-gradient(135deg,var(--purple),var(--purple-dark)); color:#FFFFFF; border-bottom:1px solid rgba(209,209,209,0.22); padding:14px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; box-shadow:0 8px 24px rgba(57,55,71,0.18); }
     .topbar a { color:#FFFFFF; text-decoration:none; font-weight:800; }
     .btn { display:inline-flex; align-items:center; gap:6px; border:none; border-radius:10px; padding:9px 16px; min-height:40px; font-family:inherit; font-weight:800; font-size:0.86rem; cursor:pointer; text-decoration:none; transition:180ms ease; }

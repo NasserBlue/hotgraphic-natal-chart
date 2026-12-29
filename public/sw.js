@@ -3,8 +3,17 @@
  * Keeps the installed app 100% live-connected to chart.hotgraphicksa.com (real-time credits, reports & updates)
  * while enabling native Android/Chrome/Edge installation and fast icon/asset caching.
  */
-const CACHE_NAME = "hotgraphic-zodiac-v1";
-const SHELL_ASSETS = ["/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/manifest.webmanifest"];
+const CACHE_NAME = "hotgraphic-zodiac-v2";
+const SHELL_ASSETS = [
+  "/icon-192.png",
+  "/icon-512.png",
+  "/apple-touch-icon.png",
+  "/manifest.webmanifest",
+  "/fonts/Janna-LT-Regular.ttf",
+  "/fonts/Janna-LT-Bold.ttf",
+  "/fonts/Basic-Sans-Regular.ttf",
+  "/fonts/Basic-Sans-Heavy.ttf"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -612,7 +612,7 @@ export async function saveReviewsStore(store) {
 }
 
 export async function getCachedSampleReport(lang = "ar") {
-  const rowId = `sample_nasser_zodiac_${lang === "en" ? "en" : "ar"}_v1`;
+  const rowId = `sample_nasser_zodiac_${lang === "en" ? "en" : "ar"}_v2`;
   if (supabaseAdmin) {
     const { data } = await supabaseAdmin.from("seo_agent_state").select("state_json").eq("id", rowId).maybeSingle();
     if (data?.state_json?.report) return data.state_json.report;
@@ -627,7 +627,7 @@ export async function getCachedSampleReport(lang = "ar") {
 }
 
 export async function saveCachedSampleReport(lang = "ar", report) {
-  const rowId = `sample_nasser_zodiac_${lang === "en" ? "en" : "ar"}_v1`;
+  const rowId = `sample_nasser_zodiac_${lang === "en" ? "en" : "ar"}_v2`;
   if (supabaseAdmin) {
     await supabaseAdmin
       .from("seo_agent_state")

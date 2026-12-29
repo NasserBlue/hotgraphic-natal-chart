@@ -64,15 +64,15 @@ function buildArticleHeroSvg({ title, signs = [], ar = true, readMin = 4 }) {
       <circle cx="235" cy="96" r="46" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.2"/>
       <circle cx="235" cy="96" r="41" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
       <text x="235" y="106" text-anchor="middle" fill="#FFFFFF" font-size="34">${s1.symbol}</text>
-      <text x="235" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Cairo, Tajawal, Plus Jakarta Sans, sans-serif">${ar ? `برج ${s1.ar.name}` : s1.en.name}</text>
+      <text x="235" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${ar ? `برج ${s1.ar.name}` : s1.en.name}</text>
       <line x1="292" y1="96" x2="528" y2="96" stroke="#D1D1D1" stroke-width="1.6" stroke-dasharray="5,5" opacity="0.7"/>
       <circle cx="410" cy="96" r="24" fill="#F26F24" stroke="#FFFFFF" stroke-width="2"/>
       <text x="410" y="104" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800">⇄</text>
       <circle cx="585" cy="96" r="46" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.2"/>
       <circle cx="585" cy="96" r="41" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
       <text x="585" y="106" text-anchor="middle" fill="#FFFFFF" font-size="34">${s2.symbol}</text>
-      <text x="585" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Cairo, Tajawal, Plus Jakarta Sans, sans-serif">${ar ? `برج ${s2.ar.name}` : s2.en.name}</text>
-      <text x="410" y="190" text-anchor="middle" fill="#D1D1D1" font-size="12.5" font-family="Tajawal, Plus Jakarta Sans, sans-serif">${escHtml(subLabel)}</text>
+      <text x="585" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${ar ? `برج ${s2.ar.name}` : s2.en.name}</text>
+      <text x="410" y="190" text-anchor="middle" fill="#D1D1D1" font-size="12.5" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${escHtml(subLabel)}</text>
     </svg>`;
   }
 
@@ -93,10 +93,10 @@ function buildArticleHeroSvg({ title, signs = [], ar = true, readMin = 4 }) {
     ${ringGlyphs}
     <text x="130" y="118" text-anchor="middle" fill="#FFFFFF" font-size="38">${centerSymbol}</text>
     <rect x="245" y="40" width="166" height="26" rx="13" fill="rgba(255,255,255,0.08)" stroke="#D1D1D1" stroke-opacity="0.45" stroke-width="1"/>
-    <text x="328" y="57" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Plus Jakarta Sans, Tajawal, sans-serif">HotGraphic Official Guide</text>
-    <text x="245" y="106" text-anchor="start" fill="#FFFFFF" font-size="18.5" font-weight="800" font-family="Cairo, Tajawal, Plus Jakarta Sans, sans-serif">${shortTitle}</text>
-    <text x="245" y="140" text-anchor="start" fill="#D1D1D1" font-size="13" font-family="Tajawal, Plus Jakarta Sans, sans-serif">${escHtml(subLabel)}</text>
-    <text x="245" y="172" text-anchor="start" fill="#F26F24" font-size="12" font-weight="700" font-family="Tajawal, Plus Jakarta Sans, sans-serif">${ar ? "الشمس (الخارجي) · القمر (الداخلي) · الكواكب العشرة · التوافق الإيجابي" : "Outer Sun · Inner Moon · 10-Planet Natal Chart · Positive Compatibility"}</text>
+    <text x="328" y="57" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif">HotGraphic Official Guide</text>
+    <text x="245" y="106" text-anchor="start" fill="#FFFFFF" font-size="18.5" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${shortTitle}</text>
+    <text x="245" y="140" text-anchor="start" fill="#D1D1D1" font-size="13" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${escHtml(subLabel)}</text>
+    <text x="245" y="172" text-anchor="start" fill="#F26F24" font-size="12" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${ar ? "الشمس (الخارجي) · القمر (الداخلي) · الكواكب العشرة · التوافق الإيجابي" : "Outer Sun · Inner Moon · 10-Planet Natal Chart · Positive Compatibility"}</text>
   </svg>`;
 }
 
@@ -271,14 +271,56 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join("\n  ")}
   <style>
-    :root { --orange: #F26F24; --orange-soft: rgba(242,111,36,0.06); --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #FFFFFF; }
+    @font-face {
+      font-family: "Janna LT";
+      src: url("/fonts/Janna-LT-Regular.ttf") format("truetype");
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Janna LT";
+      src: url("/fonts/Janna-LT-Bold.ttf") format("truetype");
+      font-weight: 700 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans";
+      src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype");
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans";
+      src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans Heavy";
+      src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --orange: #F26F24; --orange-soft: rgba(242,111,36,0.06); --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #FFFFFF;
+      --font-display-ar: "Janna LT", "Tajawal", sans-serif;
+      --font-ar: "Janna LT", "Tajawal", Tahoma, sans-serif;
+      --font-display-en: "Basic Sans Heavy", "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-en: "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0; background: var(--bg); color: var(--purple);
-      font-family: ${ar ? '"Tajawal", "Cairo", "Jannah LT", "Segoe UI", Tahoma, sans-serif' : '"Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif'};
+      font-family: ${ar ? 'var(--font-ar)' : 'var(--font-en)'};
+      font-weight: 400;
       line-height: 1.9;
     }
     .topbar {
@@ -296,9 +338,9 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
       padding: 30px 32px; box-shadow: 0 14px 36px -14px rgba(57,55,71,0.1);
     }
     @media (max-width: 640px) { .card { padding: 20px 16px; } h1 { font-size: 1.42rem !important; } }
-    h1 { margin: 0 0 12px; color: var(--purple); font-size: 1.9rem; line-height: 1.35; font-weight: 800; font-family: ${ar ? '"Cairo","Tajawal",sans-serif' : '"Plus Jakarta Sans",sans-serif'}; }
-    h2 { color: var(--purple); margin: 28px 0 12px; font-size: 1.32rem; border-bottom: 1px solid var(--grey-light); padding-bottom: 8px; font-weight: 800; font-family: ${ar ? '"Cairo","Tajawal",sans-serif' : '"Plus Jakarta Sans",sans-serif'}; }
-    h3 { color: var(--purple); margin: 18px 0 8px; font-size: 1.08rem; font-weight: 800; }
+    h1 { margin: 0 0 12px; color: var(--purple); font-size: 1.9rem; line-height: 1.35; font-weight: 700; font-family: ${ar ? 'var(--font-display-ar)' : 'var(--font-display-en)'}; }
+    h2 { color: var(--purple); margin: 28px 0 12px; font-size: 1.32rem; border-bottom: 1px solid var(--grey-light); padding-bottom: 8px; font-weight: 700; font-family: ${ar ? 'var(--font-display-ar)' : 'var(--font-display-en)'}; }
+    h3 { color: var(--purple); margin: 18px 0 8px; font-size: 1.08rem; font-weight: 700; font-family: ${ar ? 'var(--font-display-ar)' : 'var(--font-display-en)'}; }
     p { margin: 10px 0; }
     a.inline-link { color: var(--orange); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     a.inline-link:hover { color: var(--purple); }

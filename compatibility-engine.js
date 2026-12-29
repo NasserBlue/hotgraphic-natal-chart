@@ -117,29 +117,29 @@ function buildDualEmblemSvg(reportA, reportB, relLabel, ar) {
   <rect width="760" height="205" rx="16" fill="url(#hgMatchBg)"/>
   <rect x="10" y="10" width="740" height="185" rx="11" fill="none" stroke="#D1D1D1" stroke-opacity="0.26" stroke-width="1"/>
 
-  <text x="380" y="34" text-anchor="middle" fill="#D1D1D1" font-size="13.5" font-weight="700" font-family="${ar ? "'Cairo', 'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif"}">${titleText}</text>
+  <text x="380" y="34" text-anchor="middle" fill="#D1D1D1" font-size="13.5" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${titleText}</text>
 
   <!-- Person A (Right in Arabic RTL, Left in English LTR — matches form!) -->
   <circle cx="${xA}" cy="102" r="46" fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.2"/>
   <circle cx="${xA}" cy="102" r="41" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
   <text x="${xA}" y="100" text-anchor="middle" fill="#FFFFFF" font-size="28">${sunA?.signSymbol || "✦"}</text>
-  <text x="${xA}" y="124" text-anchor="middle" fill="#D1D1D1" font-size="12" font-weight="700" font-family="${ar ? "'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif"}">${sunA?.signName || ""}</text>
-  <text x="${xA}" y="166" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="${ar ? "'Cairo', 'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif"}">${nameA}</text>
-  <text x="${xA}" y="185" text-anchor="middle" fill="#D1D1D1" font-size="11" font-family="${ar ? "'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif"}">${subA}</text>
+  <text x="${xA}" y="124" text-anchor="middle" fill="#D1D1D1" font-size="12" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${sunA?.signName || ""}</text>
+  <text x="${xA}" y="166" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${nameA}</text>
+  <text x="${xA}" y="185" text-anchor="middle" fill="#D1D1D1" font-size="11" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${subA}</text>
 
   <!-- Center Bridge -->
   <line x1="215" y1="102" x2="545" y2="102" stroke="#D1D1D1" stroke-width="1.6" stroke-dasharray="5,5" opacity="0.65"/>
   <circle cx="380" cy="102" r="28" fill="#F26F24" stroke="#FFFFFF" stroke-width="2.5"/>
   <text x="380" y="110" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">⇄</text>
-  <text x="380" y="152" text-anchor="middle" fill="#D1D1D1" font-size="12" font-family="${ar ? "'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif"}">${ar ? "تفهّم · توازن · مكاسب مشتركة" : "Understanding · Balance · Mutual Gain"}</text>
+  <text x="380" y="152" text-anchor="middle" fill="#D1D1D1" font-size="12" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${ar ? "تفهّم · توازن · مكاسب مشتركة" : "Understanding · Balance · Mutual Gain"}</text>
 
   <!-- Person B (Left in Arabic RTL, Right in English LTR — matches form!) -->
   <circle cx="${xB}" cy="102" r="46" fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.2"/>
   <circle cx="${xB}" cy="102" r="41" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
   <text x="${xB}" y="100" text-anchor="middle" fill="#FFFFFF" font-size="28">${sunB?.signSymbol || "✦"}</text>
-  <text x="${xB}" y="124" text-anchor="middle" fill="#D1D1D1" font-size="12" font-weight="700" font-family="${ar ? "'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif"}">${sunB?.signName || ""}</text>
-  <text x="${xB}" y="166" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="${ar ? "'Cairo', 'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif"}">${nameB}</text>
-  <text x="${xB}" y="185" text-anchor="middle" fill="#D1D1D1" font-size="11" font-family="${ar ? "'Tajawal', sans-serif" : "'Plus Jakarta Sans', sans-serif"}">${subB}</text>
+  <text x="${xB}" y="124" text-anchor="middle" fill="#D1D1D1" font-size="12" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${sunB?.signName || ""}</text>
+  <text x="${xB}" y="166" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${nameB}</text>
+  <text x="${xB}" y="185" text-anchor="middle" fill="#D1D1D1" font-size="11" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${subB}</text>
 </svg>`;
 }
 

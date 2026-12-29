@@ -87,10 +87,10 @@ export function generateZodiacEmblemSvg(sign, lang) {
   <text x="${cx}" y="131" text-anchor="middle" font-size="60" fill="#FFFFFF" font-family="Segoe UI Symbol, Apple Symbols, Noto Sans Symbols, serif">${sign.symbol}</text>
 
   <!-- Title & Metadata -->
-  <text x="${textX}" y="68" text-anchor="${anchor}" font-size="13" letter-spacing="${ar ? "0" : "2"}" fill="#F26F24" font-family="${ar ? "'Cairo', 'Tajawal', 'Jannah LT', Tahoma, sans-serif" : "'Plus Jakarta Sans', 'Basic Sans Heavy', system-ui, sans-serif"}" font-weight="700">${esc(topLabel)}</text>
-  <text x="${textX}" y="118" text-anchor="${anchor}" font-size="38" fill="#FFFFFF" font-family="${ar ? "'Cairo', 'Tajawal', 'Jannah LT', Tahoma, sans-serif" : "'Plus Jakarta Sans', 'Basic Sans Heavy', system-ui, sans-serif"}" font-weight="800">${esc(s.name)}</text>
-  <text x="${textX}" y="152" text-anchor="${anchor}" font-size="15" fill="#D1D1D1" font-family="${ar ? "'Tajawal', 'Cairo', Tahoma, sans-serif" : "'Plus Jakarta Sans', system-ui, sans-serif"}">${esc(subtitle)}</text>
-  <text x="${textX}" y="180" text-anchor="${anchor}" font-size="13" fill="#D1D1D1" opacity="0.82" font-family="${ar ? "'Tajawal', 'Cairo', Tahoma, sans-serif" : "'Plus Jakarta Sans', system-ui, sans-serif"}">${esc(houseTag)}</text>
+  <text x="${textX}" y="68" text-anchor="${anchor}" font-size="13" letter-spacing="${ar ? "0" : "2"}" fill="#F26F24" font-family="${ar ? "'Janna LT', 'Tajawal', Tahoma, sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif"}" font-weight="700">${esc(topLabel)}</text>
+  <text x="${textX}" y="118" text-anchor="${anchor}" font-size="38" fill="#FFFFFF" font-family="${ar ? "'Janna LT', 'Tajawal', Tahoma, sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif"}" font-weight="700">${esc(s.name)}</text>
+  <text x="${textX}" y="152" text-anchor="${anchor}" font-size="15" fill="#D1D1D1" font-family="${ar ? "'Janna LT', 'Tajawal', Tahoma, sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif"}">${esc(subtitle)}</text>
+  <text x="${textX}" y="180" text-anchor="${anchor}" font-size="13" fill="#D1D1D1" opacity="0.82" font-family="${ar ? "'Janna LT', 'Tajawal', Tahoma, sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif"}">${esc(houseTag)}</text>
 </svg>`;
 }
 
@@ -128,7 +128,7 @@ export function generateNatalWheelSvg(chart, lang) {
     parts.push(`<line x1="${pOut.x.toFixed(1)}" y1="${pOut.y.toFixed(1)}" x2="${pIn.x.toFixed(1)}" y2="${pIn.y.toFixed(1)}" stroke="#D1D1D1" stroke-width="0.9" stroke-dasharray="${h % 3 === 1 ? "none" : "3 3"}"/>`);
 
     const hPos = polarToCartesian(cx, cy, (rSignInner + rHouseInner) / 2, mid);
-    parts.push(`<text x="${hPos.x.toFixed(1)}" y="${(hPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#737373" font-family="Plus Jakarta Sans, system-ui, sans-serif">${h}</text>`);
+    parts.push(`<text x="${hPos.x.toFixed(1)}" y="${(hPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#737373" font-family="'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif">${h}</text>`);
   }
 
   parts.push(`<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="#393747" stroke-width="2"/>`);

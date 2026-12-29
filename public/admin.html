@@ -7,15 +7,57 @@
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <style>
-    :root { --orange: #F26F24; --purple: #393747; --purple-deep: #2D2B38; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #FFFFFF; --subtle: rgba(209, 209, 209, 0.16); }
-    * { box-sizing: border-box; font-family: "Plus Jakarta Sans", "Cairo", "Tajawal", system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--purple); padding: 24px; -webkit-font-smoothing: antialiased; }
+    @font-face {
+      font-family: "Janna LT";
+      src: url("/fonts/Janna-LT-Regular.ttf") format("truetype");
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Janna LT";
+      src: url("/fonts/Janna-LT-Bold.ttf") format("truetype");
+      font-weight: 700 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans";
+      src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype");
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans";
+      src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Basic Sans Heavy";
+      src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
+      font-weight: 700 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    :root {
+      --orange: #F26F24; --purple: #393747; --purple-deep: #2D2B38; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #FFFFFF; --subtle: rgba(209, 209, 209, 0.16);
+      --font-display-en: "Basic Sans Heavy", "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-en: "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-ar: "Janna LT", "Tajawal", Tahoma, sans-serif;
+    }
+    * { box-sizing: border-box; font-family: "Basic Sans", "Janna LT", "Plus Jakarta Sans", "Tajawal", system-ui, sans-serif; }
+    h1, h2, h3, h4 { font-family: "Basic Sans Heavy", "Basic Sans", "Janna LT", "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; }
+    [dir="rtl"] { font-family: var(--font-ar); }
+    body { margin: 0; background: var(--bg); color: var(--purple); padding: 24px; font-weight: 400; -webkit-font-smoothing: antialiased; }
     .wrap { max-width: 1140px; margin: 0 auto; }
     .header { background: linear-gradient(135deg, var(--purple), var(--purple-deep)); color: var(--white); padding: 20px 26px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; box-shadow: 0 18px 38px -16px rgba(57, 55, 71, 0.28); }
-    .header h1 { margin: 0; font-size: 1.28rem; font-weight: 800; }
+    .header h1 { margin: 0; font-size: 1.28rem; font-weight: 700; }
     .login-box { background: var(--white); border: 1px solid var(--grey-light); border-radius: 18px; padding: 28px; max-width: 440px; margin: 48px auto; text-align: center; box-shadow: 0 16px 36px -14px rgba(57, 55, 71, 0.12); }
     input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--grey-light); font-size: 0.92rem; margin: 8px 0; font-family: inherit; color: var(--purple); background: var(--white); }
     input:focus, textarea:focus, select:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(57, 55, 71, 0.1); }

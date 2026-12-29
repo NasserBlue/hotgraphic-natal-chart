@@ -47,7 +47,7 @@ export async function createCheckoutOrder({ payTo, amountUsd, networkId, payload
     type: "svg",
     margin: 1,
     width: 220,
-    color: { dark: "#0f172a", light: "#ffffff" }
+    color: { dark: "#393747", light: "#ffffff" }
   });
 
   const order = {

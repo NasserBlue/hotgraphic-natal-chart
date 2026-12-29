@@ -104,26 +104,36 @@
     .control-bar[dir="rtl"] { text-align: right; font-family: var(--font-ar); }
     .control-bar[dir="ltr"] { text-align: left; font-family: var(--font-en); }
 
-    /* Top Brand Bar */
+    /* Top Brand Bar — Rich #393747 Dark Anchor (30%-50% Dark/Light Balance) */
     .hg-header {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
-      padding: 22px 0 18px; border-bottom: 1px solid var(--grey-light);
+      margin-top: 20px; padding: 16px 24px; border-radius: 18px;
+      background: linear-gradient(135deg, var(--purple) 0%, #2D2B38 100%);
+      color: var(--white);
+      box-shadow: 0 18px 38px -16px rgba(57, 55, 71, 0.26);
     }
-    .hg-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--purple); }
-    .hg-brand-name { display: block; font-family: var(--font-display-ar); font-size: 1.12rem; font-weight: 800; color: var(--purple); line-height: 1.15; }
+    .hg-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--white); }
+    .hg-brand-name { display: block; font-family: var(--font-display-ar); font-size: 1.12rem; font-weight: 800; color: var(--white); line-height: 1.15; }
     .control-bar[dir="ltr"] .hg-brand-name { font-family: var(--font-en); }
-    .hg-brand-sub { display: block; font-size: 0.78rem; color: var(--grey-dark); font-weight: 500; }
+    .hg-brand-sub { display: block; font-size: 0.78rem; color: var(--grey-light); font-weight: 500; }
     .hg-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .hg-lang-switch {
-      display: inline-flex; align-items: center; background: var(--white); border: 1px solid var(--grey-light);
+      display: inline-flex; align-items: center; background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(209, 209, 209, 0.3);
       border-radius: 999px; padding: 3px; gap: 2px;
     }
     .hg-lang-btn {
-      border: 0; background: transparent; color: var(--grey-dark); font-size: 0.8rem; font-weight: 700;
+      border: 0; background: transparent; color: var(--grey-light); font-size: 0.8rem; font-weight: 700;
       padding: 6px 13px; border-radius: 999px; cursor: pointer; min-height: 34px;
     }
-    .hg-lang-btn.active { background: var(--purple); color: var(--white); }
+    .hg-lang-btn.active { background: var(--white); color: var(--purple); }
+    .hg-header .pill {
+      background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(209, 209, 209, 0.35); color: var(--white);
+    }
+    .hg-header .pill.price {
+      background: var(--white); border-color: var(--white); color: var(--purple);
+    }
 
     /* Golden Ratio 61.8% / 38.2% Calm Hero */
     .hg-hero-grid {
@@ -161,28 +171,29 @@
     .hg-orbit-inner { transform-origin: 130px 130px; animation: hgOrbitDrift 84s linear infinite reverse; }
     @media (prefers-reduced-motion: reduce) { .hg-orbit-outer, .hg-orbit-inner { animation: none; } }
 
-    /* DISC S — Calm 3-Step Roadmap */
+    /* DISC S — Rich Dark #393747 3-Step Roadmap Band (30%-50% Dark/Light Rhythm) */
     .hg-roadmap {
-      background: var(--white); border: 1px solid var(--grey-light); border-radius: 18px;
-      padding: 18px 22px; margin-bottom: 26px; box-shadow: var(--shadow-card);
+      background: linear-gradient(135deg, var(--purple) 0%, #2D2B38 100%);
+      border: 1px solid rgba(209, 209, 209, 0.16); border-radius: 18px;
+      padding: 22px 26px; margin-bottom: 26px;
+      box-shadow: 0 18px 38px -16px rgba(57, 55, 71, 0.26);
     }
     .hg-roadmap-list {
       list-style: none; margin: 0; padding: 0;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
     }
     .hg-roadmap-step { display: flex; align-items: flex-start; gap: 12px; }
     .hg-step-num {
-      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 0.84rem; font-weight: 800; font-family: var(--font-en);
-      background: var(--white); color: var(--purple); border: 1px solid var(--grey-light);
+      background: rgba(255, 255, 255, 0.1); color: var(--white); border: 1px solid rgba(209, 209, 209, 0.35);
     }
     .hg-roadmap-step.is-active .hg-step-num {
-      background: var(--purple); color: var(--white); border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(242, 111, 36, 0.2);
+      background: var(--orange); color: var(--white); border: 2px solid var(--white);
     }
-    .hg-step-title { font-size: 0.92rem; font-weight: 800; color: var(--purple); line-height: 1.3; }
-    .hg-step-desc { font-size: 0.82rem; color: var(--grey-dark); margin: 2px 0 0; line-height: 1.5; }
+    .hg-step-title { font-size: 0.94rem; font-weight: 800; color: var(--white); line-height: 1.3; }
+    .hg-step-desc { font-size: 0.82rem; color: var(--grey-light); margin: 3px 0 0; line-height: 1.55; }
 
     /* Elevated Pure White Workspace Card */
     .hg-workspace-card {
@@ -267,13 +278,13 @@
     .pay-detail { background: var(--grey-bg); border: 1px solid var(--grey-light); border-radius: 8px; padding: 8px 12px; margin: 6px 0; font-size: 0.86rem; word-break: break-all; }
     .pay-detail strong { color: var(--purple); }
 
-    /* Official Report Paper */
+    /* Official Report Paper (Upgraded HotGraphic Executive Presentation) */
     .report {
       background: var(--white);
       border: 1px solid var(--grey-light);
-      border-radius: 18px;
-      padding: 32px;
-      box-shadow: 0 4px 20px rgba(57, 55, 71, 0.06);
+      border-radius: 20px;
+      padding: 34px;
+      box-shadow: var(--shadow-float);
       text-align: left;
       font-family: var(--font-en);
     }
@@ -281,25 +292,29 @@
       text-align: right;
       font-family: var(--font-ar);
     }
-    .num { font-family: var(--font-en); direction: ltr; display: inline-block; }
-    .svg-banner svg { width: 100%; height: auto; display: block; border-radius: 14px; }
+    .num { font-family: var(--font-en); direction: ltr; display: inline-block; font-variant-numeric: tabular-nums; }
+    .svg-banner svg { width: 100%; height: auto; display: block; border-radius: 16px; }
     .subject-bar {
       display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between;
-      padding: 12px 16px; margin-top: 14px; background: var(--grey-bg);
-      border: 1px solid var(--grey-light); border-radius: 10px; font-size: 0.88rem; color: var(--grey-dark);
+      padding: 13px 18px; margin-top: 14px;
+      background: linear-gradient(135deg, var(--purple) 0%, #2D2B38 100%);
+      border-radius: 12px; font-size: 0.88rem; color: var(--grey-light);
     }
-    .subject-bar strong { color: var(--purple); }
+    .subject-bar strong { color: var(--white); }
 
     .section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--grey-light); }
-    .section h2 { margin: 0 0 10px; font-size: 1.38rem; color: var(--purple); font-weight: 800; }
+    .section h2 { margin: 0 0 12px; font-size: 1.42rem; color: var(--purple); font-weight: 800; font-family: var(--font-display-ar); }
+    .report[dir="ltr"] .section h2 { font-family: var(--font-en); }
     .section-title {
       display: flex; align-items: center; gap: 10px;
-      margin: 0 0 14px; font-size: 1.24rem; color: var(--purple); font-weight: 800; line-height: 1.4;
+      margin: 0 0 14px; font-size: 1.28rem; color: var(--purple); font-weight: 800; line-height: 1.4;
+      font-family: var(--font-display-ar);
     }
+    .report[dir="ltr"] .section-title { font-family: var(--font-en); }
     .section-num {
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--orange); color: var(--white); font-size: 0.9rem; font-weight: 800;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--purple); color: var(--white); border: 2px solid var(--orange); font-size: 0.86rem; font-weight: 800;
       font-family: var(--font-en);
     }
     .section-note {
@@ -312,9 +327,10 @@
     .wheel-layout { display: grid; grid-template-columns: minmax(280px, 430px) 1fr; gap: 22px; align-items: center; }
     @media (max-width: 780px) { .wheel-layout { grid-template-columns: 1fr; } }
     .wheel-box svg { width: 100%; height: auto; display: block; border: 1px solid var(--grey-light); border-radius: 14px; }
-    .legend-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    .legend-table th { text-align: left; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--grey-dark); border-bottom: 2px solid var(--purple); padding: 7px 8px; }
-    .legend-table td { padding: 7px 8px; border-bottom: 1px solid #ebebee; text-align: left; color: var(--purple); }
+    .legend-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; border: 1px solid var(--grey-light); border-radius: 12px; overflow: hidden; }
+    .legend-table th { text-align: left; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; background: var(--purple); color: var(--white); padding: 9px 10px; }
+    .legend-table td { padding: 8px 10px; border-bottom: 1px solid var(--grey-light); text-align: left; color: var(--purple); }
+    .legend-table tbody tr:nth-child(even) { background: var(--grey-bg); }
     .report[dir="rtl"] .legend-table th,
     .report[dir="rtl"] .legend-table td { text-align: right; letter-spacing: 0; text-transform: none; }
     .p-dot { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid; font-weight: 700; margin-inline-end: 6px; font-size: 0.9rem; vertical-align: middle; }
@@ -354,8 +370,12 @@
     .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
     .sum-card { border: 1px solid var(--grey-light); border-radius: 12px; padding: 16px; background: var(--white); break-inside: avoid; }
     .sum-card h3 { margin: 0 0 8px; font-size: 1.02rem; color: var(--purple); }
-    .mars-box { background: var(--orange-soft); border: 1.5px solid var(--orange); border-radius: 12px; padding: 16px 18px; margin-top: 14px; break-inside: avoid; }
-    .mars-box h3 { margin: 0 0 6px; color: var(--orange); font-size: 1.06rem; }
+    .mars-box {
+      background: linear-gradient(135deg, var(--purple) 0%, #2D2B38 100%);
+      color: var(--grey-light); border-radius: 14px; padding: 18px 22px; margin-top: 14px; break-inside: avoid;
+    }
+    .mars-box h3 { margin: 0 0 6px; color: var(--white) !important; font-size: 1.08rem; }
+    .mars-box p { color: var(--grey-light) !important; }
 
     /* Action Lists */
     .dos-card { background: var(--white); border: 1.5px solid var(--purple); border-radius: 12px; padding: 16px 18px; break-inside: avoid; }
@@ -458,10 +478,12 @@
       font-family: inherit; font-size: 0.9rem; color: var(--purple);
     }
     .support-bar {
-      margin-top: 24px; background: var(--white); border: 1px solid var(--grey-light); border-radius: 16px;
-      padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
-      box-shadow: var(--shadow-card);
+      margin-top: 24px; background: linear-gradient(135deg, var(--purple) 0%, #2D2B38 100%);
+      border: 1px solid rgba(209, 209, 209, 0.16); border-radius: 18px;
+      padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      box-shadow: 0 18px 38px -16px rgba(57, 55, 71, 0.24);
     }
+    .support-bar .btn-orange { border: 1px solid rgba(255, 255, 255, 0.25); }
 
     /* Payment Confirmation Receipt Modal */
     .pay-modal-backdrop {
@@ -588,9 +610,9 @@
       <header class="hg-header">
         <a href="/" class="hg-brand" aria-label="HotGraphic Zodiac">
           <svg width="40" height="40" viewBox="0 0 42 42" fill="none" aria-hidden="true">
-            <circle cx="21" cy="21" r="19.5" stroke="#393747" stroke-width="1.5" />
-            <circle cx="21" cy="21" r="12.5" stroke="#D1D1D1" stroke-width="1.2" stroke-dasharray="2 2.5" />
-            <circle cx="21" cy="21" r="8" fill="#393747" />
+            <circle cx="21" cy="21" r="19.5" stroke="#D1D1D1" stroke-opacity="0.55" stroke-width="1.4" />
+            <circle cx="21" cy="21" r="12.5" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.1" stroke-dasharray="2 2.5" />
+            <circle cx="21" cy="21" r="8" fill="#2D2B38" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="0.9" />
             <path d="M21 7.5 L22.6 19.4 L34.5 21 L22.6 22.6 L21 34.5 L19.4 22.6 L7.5 21 L19.4 19.4 Z" fill="#F26F24" />
             <circle cx="21" cy="21" r="2.2" fill="#FFFFFF" />
           </svg>
@@ -604,7 +626,7 @@
             <button type="button" class="hg-lang-btn active" id="hg-lang-ar" onclick="document.getElementById('language').value='ar'; applyUiLanguage(); renderZodiacPublicReviews();">العربية</button>
             <button type="button" class="hg-lang-btn" id="hg-lang-en" onclick="document.getElementById('language').value='en'; applyUiLanguage(); renderZodiacPublicReviews();">English</button>
           </div>
-          <button class="btn-outline" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;padding:6px 13px;min-height:38px;font-size:0.82rem;border-color:#D1D1D1;color:#393747;">تثبيت التطبيق / Install</button>
+          <button class="btn-outline" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;padding:6px 13px;min-height:38px;font-size:0.82rem;background:rgba(255,255,255,0.1);border-color:rgba(209,209,209,0.4);color:#FFFFFF;">تثبيت التطبيق / Install</button>
           <div class="pill-row" id="meta"></div>
         </div>
       </header>
@@ -817,30 +839,30 @@
     <section id="public-reviews-section" class="no-print" style="background:#fff;border:1px solid #D1D1D1;border-radius:16px;padding:20px 22px;margin-top:20px;"></section>
 
     <div class="support-bar" id="support-bar" dir="rtl">
-      <div style="font-size:0.9rem;color:#393747;">
+      <div style="font-size:0.94rem;color:#FFFFFF;">
         <strong id="sup-bar-title">💬 هل لديك ملاحظة، استفسار، أو مشكلة في الدفع أو التقرير؟</strong>
-        <div id="sup-bar-sub" style="font-size:0.82rem;color:#737373;margin-top:2px;">نحن هنا لخدمتك ومعالجة أي مشكلة بسرعة — أرسل رسالتك مباشرة من هنا.</div>
+        <div id="sup-bar-sub" style="font-size:0.84rem;color:#D1D1D1;margin-top:3px;">نحن هنا لخدمتك ومعالجة أي مشكلة بسرعة — أرسل رسالتك مباشرة من هنا.</div>
       </div>
       <button type="button" class="btn-orange" id="sup-bar-btn" onclick="openSupportModal()">تواصل مع الدعم / إرسال ملاحظة</button>
     </div>
 
-    <footer id="seo-footer" dir="rtl" style="margin-top:22px;padding:18px 20px;background:#fff;border:1px solid #D1D1D1;border-radius:14px;font-size:0.84rem;color:#737373;text-align:center;">
-      <div style="margin-bottom:10px;font-weight:700;color:#393747;">
+    <footer id="seo-footer" dir="rtl" style="margin-top:22px;padding:22px 24px;background:linear-gradient(135deg,#393747 0%,#2D2B38 100%);border:1px solid rgba(209,209,209,0.16);border-radius:18px;font-size:0.85rem;color:#D1D1D1;text-align:center;">
+      <div style="margin-bottom:12px;font-weight:700;color:#FFFFFF;line-height:1.9;">
         <a href="/articles" style="color:#F26F24;text-decoration:none;margin:0 8px;">مقالات وأدلة تحليل الشخصية</a> ·
-        <a href="/zodiac/aries" style="color:#393747;text-decoration:none;margin:0 4px;">الحمل</a> ·
-        <a href="/zodiac/taurus" style="color:#393747;text-decoration:none;margin:0 4px;">الثور</a> ·
-        <a href="/zodiac/gemini" style="color:#393747;text-decoration:none;margin:0 4px;">الجوزاء</a> ·
-        <a href="/zodiac/cancer" style="color:#393747;text-decoration:none;margin:0 4px;">السرطان</a> ·
-        <a href="/zodiac/leo" style="color:#393747;text-decoration:none;margin:0 4px;">الأسد</a> ·
-        <a href="/zodiac/virgo" style="color:#393747;text-decoration:none;margin:0 4px;">العذراء</a> ·
-        <a href="/zodiac/libra" style="color:#393747;text-decoration:none;margin:0 4px;">الميزان</a> ·
-        <a href="/zodiac/scorpio" style="color:#393747;text-decoration:none;margin:0 4px;">العقرب</a> ·
-        <a href="/zodiac/sagittarius" style="color:#393747;text-decoration:none;margin:0 4px;">القوس</a> ·
-        <a href="/zodiac/capricorn" style="color:#393747;text-decoration:none;margin:0 4px;">الجدي</a> ·
-        <a href="/zodiac/aquarius" style="color:#393747;text-decoration:none;margin:0 4px;">الدلو</a> ·
-        <a href="/zodiac/pisces" style="color:#393747;text-decoration:none;margin:0 4px;">الحوت</a>
+        <a href="/zodiac/aries" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الحمل</a> ·
+        <a href="/zodiac/taurus" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الثور</a> ·
+        <a href="/zodiac/gemini" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الجوزاء</a> ·
+        <a href="/zodiac/cancer" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">السرطان</a> ·
+        <a href="/zodiac/leo" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الأسد</a> ·
+        <a href="/zodiac/virgo" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">العذراء</a> ·
+        <a href="/zodiac/libra" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الميزان</a> ·
+        <a href="/zodiac/scorpio" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">العقرب</a> ·
+        <a href="/zodiac/sagittarius" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">القوس</a> ·
+        <a href="/zodiac/capricorn" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الجدي</a> ·
+        <a href="/zodiac/aquarius" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الدلو</a> ·
+        <a href="/zodiac/pisces" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الحوت</a>
       </div>
-      <div>HotGraphic · <a href="https://www.hotgraphicksa.com" target="_blank" rel="noopener" style="color:#737373;">متجر HotGraphic</a> · <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#737373;">HotGraphic.KSA@gmail.com</a> · <a href="/sitemap.xml" style="color:#737373;">Sitemap</a></div>
+      <div>HotGraphic · <a href="https://www.hotgraphicksa.com" target="_blank" rel="noopener" style="color:#D1D1D1;">متجر HotGraphic</a> · <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#D1D1D1;">HotGraphic.KSA@gmail.com</a> · <a href="/sitemap.xml" style="color:#D1D1D1;">Sitemap</a></div>
     </footer>
   </div>
 
@@ -1590,8 +1612,8 @@
 
       document.getElementById('report-root').innerHTML = `
         <article class="report" dir="${ar ? 'rtl' : 'ltr'}">
-          ${isExample ? `<div style="background:#fff3ef;border:1.5px solid #F26F24;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;"><strong>${ar ? '✨ مثال واقعي ملهم (الجوزاء الهوائي + الحوت المائي):' : '✨ Inspiring Real-Life Example (Gemini Air + Pisces Water):'}</strong> ${ar ? 'شاهد عمق ووضوح دليل التوافق والأمثلة العملية — ثم أدخل بياناتك بالأعلى لإنشاء دليلك الخاص!' : 'Explore how rich and practical your custom Relationship Guide is — then enter your own details above!'}</div>` : ''}
-          ${d.aiLive === false ? `<div style="background:#fff3ef;border:1.5px solid #F26F24;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span>⚠️ ${ar ? 'تعذّر توليد الصياغة التفصيلية بالذكاء الاصطناعي في هذه اللحظة فتم عرض الملخص الأساسي — اضغط إعادة المحاولة للحصول على التحليل العميق الكامل.' : 'Live AI narrative timed out briefly, so the basic summary is shown — click Retry for the full deep analysis.'}</span><button type="button" class="btn-orange" style="padding:7px 14px;font-size:0.82rem;" onclick="generateMatchWithCredit()">${ar ? '↻ إعادة المحاولة الآن' : '↻ Retry Full AI Report'}</button></div>` : ''}
+          ${isExample ? `<div style="background:rgba(242,111,36,0.06);border:1px solid #F26F24;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.88rem;color:#393747;"><strong>${ar ? 'مثال واقعي ملهم (الجوزاء الهوائي + الحوت المائي):' : 'Inspiring Real-Life Example (Gemini Air + Pisces Water):'}</strong> ${ar ? 'شاهد عمق ووضوح دليل التوافق والأمثلة العملية — ثم أدخل بياناتك بالأعلى لإنشاء دليلك الخاص!' : 'Explore how rich and practical your custom Relationship Guide is — then enter your own details above!'}</div>` : ''}
+          ${d.aiLive === false ? `<div style="background:rgba(242,111,36,0.06);border:1px solid #F26F24;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.88rem;color:#393747;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span>⚠️ ${ar ? 'تعذّر توليد الصياغة التفصيلية بالذكاء الاصطناعي في هذه اللحظة فتم عرض الملخص الأساسي — اضغط إعادة المحاولة للحصول على التحليل العميق الكامل.' : 'Live AI narrative timed out briefly, so the basic summary is shown — click Retry for the full deep analysis.'}</span><button type="button" class="btn-orange" style="padding:7px 14px;font-size:0.82rem;" onclick="generateMatchWithCredit()">${ar ? '↻ إعادة المحاولة الآن' : '↻ Retry Full AI Report'}</button></div>` : ''}
           <div style="margin-bottom:14px;">${d.headerSvg || ''}</div>
 
           <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
@@ -1605,9 +1627,9 @@
           <section class="section">
             <div class="section-title"><span class="section-num">1</span>${ar ? 'كيمياء الشخصية الرئيسية (الشخصية الخارجية والداخلية — الشمس والقمر)' : 'Core Character Chemistry (Outer & Inner Personality — Sun & Moon)'}</div>
             <div class="mars-box" style="margin-top:0;">
-              ${chem.badge ? `<div style="font-size:0.82rem;font-weight:700;color:#F26F24;margin-bottom:4px;">${esc(chem.badge)}</div>` : ''}
-              <h3 style="color:#393747;margin:0 0 8px;">${esc(chem.headline)}</h3>
-              <p style="margin:0;color:#393747;line-height:1.85;">${esc(chem.summary)}</p>
+              ${chem.badge ? `<div style="font-size:0.82rem;font-weight:700;color:#F26F24;margin-bottom:6px;">${esc(chem.badge)}</div>` : ''}
+              <h3 style="color:#FFFFFF;margin:0 0 8px;">${esc(chem.headline)}</h3>
+              <p style="margin:0;color:#D1D1D1;line-height:1.85;">${esc(chem.summary)}</p>
             </div>
           </section>
 
@@ -1631,7 +1653,7 @@
                 <div class="donts-card">
                   <h3>${esc(c.title)}</h3>
                   <p style="margin:0 0 10px;font-size:0.91rem;color:#393747;line-height:1.8;">${esc(c.explanation || c.advice)}</p>
-                  ${c.example ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:10px 12px;font-size:0.88rem;color:#393747;"><strong>${ar ? 'موقف واقعي وطريقة التعامل:' : 'Real-life situation & how to handle it:'}</strong> ${esc(c.example)}</div>` : ''}
+                  ${c.example ? `<div style="background:#FFFFFF;border:1px solid #D1D1D1;border-radius:10px;padding:10px 12px;font-size:0.88rem;color:#393747;"><strong>${ar ? 'موقف واقعي وطريقة التعامل:' : 'Real-life situation & how to handle it:'}</strong> ${esc(c.example)}</div>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -1681,20 +1703,20 @@
           <section class="section">
             <div class="section-title"><span class="section-num">6</span>${ar ? `💎 نقاط قوة نادرة في كل طرف يستفيد منها الآخر (ميزات فريدة لا تُعثر عليها بسهولة في غيره)` : `💎 Rare Strengths in Each Person That Directly Serve the Other`}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
-              <div class="sum-card" style="border-top:3px solid #393747;background:#fafafc;">
+              <div class="sum-card" style="border-top:3px solid #393747;background:#FFFFFF;">
                 <h3 style="color:#393747;">${ar ? `نقاط قوة نادرة في ${esc(d.personA?.name)} ${d.personB?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personB?.name)}` : `Rare Strengths in ${esc(d.personA?.name)} for ${esc(d.personB?.name)}`}</h3>
                 ${(d.giftsFromAToB || []).map(x => `
-                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #ececef;">
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #D1D1D1;">
                     <strong style="color:#F26F24;">✦ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
                     ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
                   </div>
                 `).join('')}
               </div>
-              <div class="sum-card" style="border-top:3px solid #F26F24;background:#fffaf8;">
+              <div class="sum-card" style="border-top:3px solid #F26F24;background:#FFFFFF;">
                 <h3 style="color:#393747;">${ar ? `نقاط قوة نادرة في ${esc(d.personB?.name)} ${d.personA?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personA?.name)}` : `Rare Strengths in ${esc(d.personB?.name)} for ${esc(d.personA?.name)}`}</h3>
                 ${(d.giftsFromBToA || []).map(x => `
-                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5e2dc;">
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #D1D1D1;">
                     <strong style="color:#F26F24;">✦ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
                     ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
@@ -1711,20 +1733,20 @@
               <div class="donts-card">
                 <h3>${ar ? `للحفاظ على قرب وود ${esc(d.personA?.name)}` : `To Keep ${esc(d.personA?.name)} Close & Comfortable`}</h3>
                 ${(d.avoidToKeepA || d.avoidByBForA || []).map(x => `
-                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5d2c8;">
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #D1D1D1;">
                     <strong style="color:#393747;">🛡️ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
-                    ${(x.instead || x.example) ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:7px 10px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#15803d;">${ar ? 'الخطوة الأذكى:' : 'Practical step:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
+                    ${(x.instead || x.example) ? `<div style="background:#FFFFFF;border:1px solid #D1D1D1;border-radius:10px;padding:8px 11px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#393747;">${ar ? 'الخطوة الأذكى:' : 'Practical step:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
                   </div>
                 `).join('')}
               </div>
               <div class="donts-card">
                 <h3>${ar ? `للحفاظ على قرب وود ${esc(d.personB?.name)}` : `To Keep ${esc(d.personB?.name)} Close & Comfortable`}</h3>
                 ${(d.avoidToKeepB || d.avoidByAForB || []).map(x => `
-                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5d2c8;">
+                  <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #D1D1D1;">
                     <strong style="color:#393747;">🛡️ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
-                    ${(x.instead || x.example) ? `<div style="background:#ffffff;border:1px solid #f5c6b8;border-radius:8px;padding:7px 10px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#15803d;">${ar ? 'الخطوة الأذكى:' : 'Practical step:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
+                    ${(x.instead || x.example) ? `<div style="background:#FFFFFF;border:1px solid #D1D1D1;border-radius:10px;padding:8px 11px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#393747;">${ar ? 'الخطوة الأذكى:' : 'Practical step:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
                   </div>
                 `).join('')}
               </div>
@@ -2181,10 +2203,10 @@
             </div>
           </section>
 
-          <section class="section no-print" style="background:#393747;color:#fff;border-radius:14px;padding:20px 22px;text-align:center;border-bottom:4px solid #F26F24;">
-            <h3 style="margin:0 0 8px;color:#fff;font-size:1.12rem;">${d.language === 'ar' ? `✨ هل تريد مقارنة شخصية ${d.subject.name} مع شخص آخر؟` : `✨ Want to Compare ${d.subject.name} With Someone Else?`}</h3>
-            <p style="margin:0 0 14px;color:#D1D1D1;font-size:0.9rem;">${d.language === 'ar' ? 'اكتشف كيمياء الشمس والقمر، نقاط التوازن، التحديات البسيطة، وفرص المكسب المشترك مع شريك الحياة أو صديق أو زميل عمل!' : 'Discover Sun & Moon chemistry, complementary balance, realistic tips, and mutual-gain opportunities with a partner, friend, or colleague!'}</p>
-            <button type="button" class="btn-orange" onclick="compareSingleWithAnother(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? `قارن ${d.subject.name} مع شخص آخر الآن` : `Compare ${d.subject.name} With Another Person`}</button>
+          <section class="section no-print" style="background:linear-gradient(135deg,#393747,#2D2B38);color:#FFFFFF;border-radius:16px;padding:24px 24px;text-align:center;">
+            <h3 style="margin:0 0 8px;color:#FFFFFF;font-size:1.15rem;">${d.language === 'ar' ? `هل تريد مقارنة شخصية ${d.subject.name} مع شخص آخر؟` : `Want to Compare ${d.subject.name} With Someone Else?`}</h3>
+            <p style="margin:0 0 16px;color:#D1D1D1;font-size:0.9rem;">${d.language === 'ar' ? 'اكتشف كيمياء الشمس والقمر، نقاط التوازن، التحديات البسيطة، وفرص المكسب المشترك مع شريك الحياة أو صديق أو زميل عمل!' : 'Discover Sun & Moon chemistry, complementary balance, realistic tips, and mutual-gain opportunities with a partner, friend, or colleague!'}</p>
+            <button type="button" class="btn-orange" style="border:1px solid rgba(255,255,255,0.22);" onclick="compareSingleWithAnother(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? `قارن ${d.subject.name} مع شخص آخر الآن` : `Compare ${d.subject.name} With Another Person`}</button>
           </section>
         </article>
       `;
@@ -2241,29 +2263,29 @@
         ? `${d.personA?.sunSign || 'A'} ⇄ ${d.personB?.sunSign || 'B'}`
         : (sun?.sign || sun?.signKey || 'Zodiac');
       const defName = isMatch ? (d.personA?.name || '') : (d.subject?.name || '');
-      const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" data-f="${field}" data-v="${n}" onclick="setZRevStar('${field}',${n})" aria-label="${n} stars" style="background:none;border:none;padding:2px 3px;font-size:1.6rem;cursor:pointer;color:#cbd5e1;line-height:1;">★</button>`).join('');
+      const stars = (field) => [1,2,3,4,5].map(n => `<button type="button" data-f="${field}" data-v="${n}" onclick="setZRevStar('${field}',${n})" aria-label="${n} stars" style="background:none;border:none;padding:2px 3px;font-size:1.6rem;cursor:pointer;color:#D1D1D1;line-height:1;">★</button>`).join('');
       return `
-        <section class="no-print" dir="${ar ? 'rtl' : 'ltr'}" style="margin-top:18px;background:linear-gradient(135deg,#fffbeb,#fff3ef);border:2px solid #fecbb9;border-radius:16px;padding:20px 22px;">
-          <h3 style="margin:0 0 6px;color:#393747;">⭐ ${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Accuracy & Share Your Experience'}</h3>
-          <p style="margin:0 0 12px;font-size:0.86rem;color:#7c2d12;">${ar ? 'اختر عدد النجوم وشارك تقييمك الموثّق (يُنشر فوراً بعد فحص تلقائي سريع ويساعد الزوار الجدد على معرفة مدى مصداقية التقرير).' : 'Select your star ratings and share verified feedback (publishes immediately after quick AI spam screening).'}</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">
+        <section class="no-print" dir="${ar ? 'rtl' : 'ltr'}" style="margin-top:20px;background:#FFFFFF;border:1.5px solid #D1D1D1;border-radius:18px;padding:22px 24px;box-shadow:0 12px 32px -14px rgba(57,55,71,0.09);">
+          <h3 style="margin:0 0 6px;color:#393747;">${ar ? 'قيّم صدق ودقة تقريرك وشارك تجربتك الحقيقية' : 'Rate Your Report Accuracy & Share Your Experience'}</h3>
+          <p style="margin:0 0 14px;font-size:0.88rem;color:#737373;">${ar ? 'اختر عدد النجوم وشارك تقييمك الموثّق (يُنشر فوراً بعد فحص تلقائي سريع ويساعد الزوار الجدد على معرفة مدى مصداقية التقرير).' : 'Select your star ratings and share verified feedback (publishes immediately after quick AI spam screening).'}</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
             <div>
-              <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">${ar ? 'التقييم العام (اضغط لاختيار النجوم من 1 إلى 5)' : 'Overall Rating (Tap 1 to 5 Stars)'}</div>
+              <div style="font-size:0.82rem;font-weight:700;color:#393747;margin-bottom:4px;">${ar ? 'التقييم العام (اضغط لاختيار النجوم من 1 إلى 5)' : 'Overall Rating (Tap 1 to 5 Stars)'}</div>
               <div id="zstars-rating" style="direction:inherit;display:inline-flex;">${stars('rating')}</div>
             </div>
             <div>
-              <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">${ar ? 'مدى دقة وصدق التحليل (اضغط لاختيار النجوم من 1 إلى 5)' : 'Honesty & Accuracy Score (Tap 1 to 5 Stars)'}</div>
+              <div style="font-size:0.82rem;font-weight:700;color:#393747;margin-bottom:4px;">${ar ? 'مدى دقة وصدق التحليل (اضغط لاختيار النجوم من 1 إلى 5)' : 'Honesty & Accuracy Score (Tap 1 to 5 Stars)'}</div>
               <div id="zstars-accuracy" style="direction:inherit;display:inline-flex;">${stars('accuracy')}</div>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:10px;">
-            <input id="zrev-name" value="${escRev(defName)}" placeholder="${ar ? 'الاسم المعروض (اختياري)' : 'Display Name (optional)'}" style="padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;" />
-            <input id="zrev-acc" placeholder="${ar ? 'أكثر نقطة كانت دقيقة وواقعية عنك؟' : 'What matched you most accurately?'}" style="padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;" />
-            <input id="zrev-att" placeholder="${ar ? 'أمر مهم لفت انتباهك ويستحق الانتباه؟' : 'What insight caught your attention?'}" style="padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;" />
-            <input id="zrev-act" placeholder="${ar ? 'كيف ساعدك التقرير أو ما الخطوة العملية التي اتخذتها؟' : 'How did it help — or what real action did you take?'}" style="padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;" />
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:12px;">
+            <input id="zrev-name" value="${escRev(defName)}" placeholder="${ar ? 'الاسم المعروض (اختياري)' : 'Display Name (optional)'}" style="padding:10px 12px;border:1px solid #D1D1D1;border-radius:10px;color:#393747;" />
+            <input id="zrev-acc" placeholder="${ar ? 'أكثر نقطة كانت دقيقة وواقعية عنك؟' : 'What matched you most accurately?'}" style="padding:10px 12px;border:1px solid #D1D1D1;border-radius:10px;color:#393747;" />
+            <input id="zrev-att" placeholder="${ar ? 'أمر مهم لفت انتباهك ويستحق الانتباه؟' : 'What insight caught your attention?'}" style="padding:10px 12px;border:1px solid #D1D1D1;border-radius:10px;color:#393747;" />
+            <input id="zrev-act" placeholder="${ar ? 'كيف ساعدك التقرير أو ما الخطوة العملية التي اتخذتها؟' : 'How did it help — or what real action did you take?'}" style="padding:10px 12px;border:1px solid #D1D1D1;border-radius:10px;color:#393747;" />
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <button type="button" class="btn-orange" id="zrev-submit" onclick="submitZodiacReview('${isMatch ? 'match' : 'zodiac'}','${escRev(badge)}')">✨ ${ar ? 'نشر تقييمي الموثّق' : 'Publish Verified Review'}</button>
+            <button type="button" class="btn-orange" id="zrev-submit" onclick="submitZodiacReview('${isMatch ? 'match' : 'zodiac'}','${escRev(badge)}')">${ar ? 'نشر تقييمي الموثّق' : 'Publish Verified Review'}</button>
             <span id="zrev-msg" style="font-size:0.86rem;font-weight:700;"></span>
           </div>
         </section>`;
@@ -2272,7 +2294,7 @@
     window.setZRevStar = function(field, val) {
       zRevStars[field] = val;
       document.querySelectorAll('#zstars-' + field + ' button').forEach(b => {
-        b.style.color = Number(b.dataset.v) <= val ? '#f59e0b' : '#cbd5e1';
+        b.style.color = Number(b.dataset.v) <= val ? '#F26F24' : '#D1D1D1';
       });
     };
 
@@ -2348,43 +2370,43 @@
       const stars = (n) => '★'.repeat(Math.round(n || 5)) + '☆'.repeat(Math.max(0, 5 - Math.round(n || 5)));
 
       const sumBox = sum.count > 0 ? `
-        <div style="background:#393747;color:#fff;border-radius:14px;padding:15px 18px;margin-bottom:14px;border-inline-start:5px solid #F26F24;">
+        <div style="background:linear-gradient(135deg,#393747,#2D2B38);color:#FFFFFF;border-radius:14px;padding:16px 20px;margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div><span style="color:#fbbf24;font-size:1.2rem;">${stars(sum.avgRating)}</span> <strong>${sum.avgRating}/5</strong> · ${sum.count} ${isAr ? 'تقييم موثّق' : 'verified reviews'} · ${isAr ? 'نسبة الدقة' : 'Accuracy'} <strong>${sum.accuracyPct}%</strong></div>
-            <span style="background:rgba(242,111,36,0.22);color:#ffb8a3;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;">🤖 ${isAr ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
+            <div><span style="color:#F26F24;font-size:1.18rem;">${stars(sum.avgRating)}</span> <strong>${sum.avgRating}/5</strong> · ${sum.count} ${isAr ? 'تقييم موثّق' : 'verified reviews'} · ${isAr ? 'نسبة الدقة' : 'Accuracy'} <strong>${sum.accuracyPct}%</strong></div>
+            <span style="background:rgba(255,255,255,0.1);color:#FFFFFF;border:1px solid rgba(209,209,209,0.35);padding:3px 11px;border-radius:999px;font-size:0.78rem;font-weight:700;">${isAr ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
           </div>
-          ${(isAr ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:8px 0 0;color:#e2e8f0;font-size:0.9rem;">${escRev(isAr ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
+          ${(isAr ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:8px 0 0;color:#D1D1D1;font-size:0.9rem;">${escRev(isAr ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
         </div>` : '';
 
       const cards = list.length ? `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
           <span style="font-size:0.82rem;color:#737373;font-weight:700;">${isAr ? `التقييمات الموثّقة (${list.length}) — مرّر يميناً أو يساراً` : `Verified Reviews (${list.length}) — Slide left or right`}</span>
           ${list.length > 3 ? `<div style="display:inline-flex;gap:6px;">
-            <button type="button" onclick="slideZReviews(-1)" aria-label="Previous" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;color:#393747;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0;">‹</button>
-            <button type="button" onclick="slideZReviews(1)" aria-label="Next" style="width:34px;height:34px;border-radius:50%;border:1.5px solid #cbd5e1;background:#fff;color:#393747;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0;">›</button>
+            <button type="button" onclick="slideZReviews(-1)" aria-label="Previous" style="width:36px;height:36px;min-height:36px;border-radius:50%;border:1px solid #D1D1D1;background:#FFFFFF;color:#393747;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0;">‹</button>
+            <button type="button" onclick="slideZReviews(1)" aria-label="Next" style="width:36px;height:36px;min-height:36px;border-radius:50%;border:1px solid #D1D1D1;background:#FFFFFF;color:#393747;font-weight:900;font-size:1.05rem;cursor:pointer;padding:0;">›</button>
           </div>` : ''}
         </div>
         <div id="z-rev-track" style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px;scrollbar-width:thin;">
           ${list.map(r => `
-            <div style="flex:0 0 calc((100% - 24px) / 3);min-width:255px;scroll-snap-align:start;background:#f8fafc;border:${r.featured ? '2px solid #f59e0b' : '1px solid #e2e8f0'};border-radius:12px;padding:13px 15px;font-size:0.85rem;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <div><strong>${escRev(r.displayName)}</strong> <span style="color:#16a34a;font-weight:800;font-size:0.74rem;">✔ ${isAr ? 'موثّق' : 'Verified'}</span></div>
-                <span style="background:#393747;color:#fff;padding:2px 8px;border-radius:999px;font-size:0.74rem;font-weight:700;">${escRev(r.styleBadge)}</span>
+            <div style="flex:0 0 calc((100% - 24px) / 3);min-width:255px;scroll-snap-align:start;background:#FFFFFF;border:${r.featured ? '1.5px solid #F26F24' : '1px solid #D1D1D1'};border-radius:14px;padding:15px 16px;font-size:0.85rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <div><strong style="color:#393747;">${escRev(r.displayName)}</strong> <span style="color:#737373;font-weight:700;font-size:0.74rem;">✔ ${isAr ? 'موثّق' : 'Verified'}</span></div>
+                <span style="background:#393747;color:#FFFFFF;padding:2px 9px;border-radius:999px;font-size:0.74rem;font-weight:700;">${escRev(r.styleBadge)}</span>
               </div>
-              <div style="color:#f59e0b;margin-bottom:5px;">${stars(r.rating)} <span style="color:#64748b;font-size:0.78rem;">(${isAr ? 'الدقة' : 'Accuracy'}: ${r.accuracyRating}/5)</span></div>
-              ${r.accuratePoint ? `<div><b>✔ ${isAr ? 'الأكثر دقة:' : 'Accurate:'}</b> ${escRev(r.accuratePoint)}</div>` : ''}
-              ${r.attentionPoint ? `<div><b>🔍 ${isAr ? 'لفت انتباهي:' : 'Worth noting:'}</b> ${escRev(r.attentionPoint)}</div>` : ''}
-              ${r.actionTaken ? `<div><b>🚀 ${isAr ? 'الخطوة العملية:' : 'Real action:'}</b> ${escRev(r.actionTaken)}</div>` : ''}
+              <div style="color:#F26F24;margin-bottom:6px;">${stars(r.rating)} <span style="color:#737373;font-size:0.78rem;">(${isAr ? 'الدقة' : 'Accuracy'}: ${r.accuracyRating}/5)</span></div>
+              ${r.accuratePoint ? `<div style="color:#393747;"><b>✔ ${isAr ? 'الأكثر دقة:' : 'Accurate:'}</b> ${escRev(r.accuratePoint)}</div>` : ''}
+              ${r.attentionPoint ? `<div style="color:#393747;margin-top:3px;"><b>• ${isAr ? 'لفت انتباهي:' : 'Worth noting:'}</b> ${escRev(r.attentionPoint)}</div>` : ''}
+              ${r.actionTaken ? `<div style="color:#393747;margin-top:3px;"><b>• ${isAr ? 'الخطوة العملية:' : 'Real action:'}</b> ${escRev(r.actionTaken)}</div>` : ''}
             </div>`).join('')}
         </div>` : `
-        <div style="text-align:center;color:#737373;font-size:0.88rem;padding:10px;background:#f8fafc;border-radius:10px;">
+        <div style="text-align:center;color:#737373;font-size:0.88rem;padding:14px;background:rgba(209,209,209,0.16);border-radius:12px;">
           ${isAr ? 'شاهد المثال الحقيقي الكامل أعلاه قبل الطلب — وكن من أوائل القرّاء الموثّقين الذين يقيّمون تقريرهم!' : 'Preview the full real sample report above before ordering — and share your honest verified review after generating yours!'}
         </div>`;
 
       el.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:1.18rem;color:#393747;">⭐ ${isAr ? 'آراء القرّاء الموثّقين ومثال التقرير الحقيقي' : 'Verified Reader Reviews & Real Sample Report'}</h2>
-          <a href="${isAr ? '/sample' : '/sample?lang=en'}" style="background:#393747;color:#fff;text-decoration:none;padding:8px 15px;border-radius:9px;font-weight:800;font-size:0.85rem;">👁️ ${isAr ? 'استعرض التقرير الكامل الحقيقي (ناصر الجبيلي)' : "View Full Real Sample (Nasser Al-Jubaili)"}</a>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h2 style="margin:0;font-size:1.22rem;color:#393747;font-weight:800;">${isAr ? 'آراء القرّاء الموثّقين ومثال التقرير الحقيقي' : 'Verified Reader Reviews & Real Sample Report'}</h2>
+          <a href="${isAr ? '/sample' : '/sample?lang=en'}" style="background:#393747;color:#FFFFFF;text-decoration:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:0.85rem;">${isAr ? 'استعرض التقرير الكامل الحقيقي (ناصر الجبيلي)' : "View Full Real Sample (Nasser Al-Jubaili)"}</a>
         </div>
         ${sumBox}
         ${cards}`;

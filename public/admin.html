@@ -5,36 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Owner Statistics & SEO Publisher — HotGraphic Asset #1</title>
   <link rel="icon" href="/favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <style>
-    :root { --orange: #F24F26; --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #f6f6f7; }
-    * { box-sizing: border-box; font-family: "Basic Sans Heavy", "Segoe UI", Tahoma, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--purple); padding: 24px; }
-    .wrap { max-width: 1120px; margin: 0 auto; }
-    .header { background: var(--purple); color: var(--white); padding: 20px 24px; border-radius: 14px; border-bottom: 4px solid var(--orange); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .header h1 { margin: 0; font-size: 1.3rem; }
-    .login-box { background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px; padding: 24px; max-width: 440px; margin: 40px auto; text-align: center; }
-    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--grey-light); font-size: 0.92rem; margin: 8px 0; font-family: inherit; }
-    button { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    :root { --orange: #F26F24; --purple: #393747; --purple-deep: #2D2B38; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #FFFFFF; --subtle: rgba(209, 209, 209, 0.16); }
+    * { box-sizing: border-box; font-family: "Plus Jakarta Sans", "Cairo", "Tajawal", system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--purple); padding: 24px; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    .header { background: linear-gradient(135deg, var(--purple), var(--purple-deep)); color: var(--white); padding: 20px 26px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; box-shadow: 0 18px 38px -16px rgba(57, 55, 71, 0.28); }
+    .header h1 { margin: 0; font-size: 1.28rem; font-weight: 800; }
+    .login-box { background: var(--white); border: 1px solid var(--grey-light); border-radius: 18px; padding: 28px; max-width: 440px; margin: 48px auto; text-align: center; box-shadow: 0 16px 36px -14px rgba(57, 55, 71, 0.12); }
+    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--grey-light); font-size: 0.92rem; margin: 8px 0; font-family: inherit; color: var(--purple); background: var(--white); }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(57, 55, 71, 0.1); }
+    button { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 0.88rem; transition: 160ms ease; }
     button:disabled { opacity: 0.6; cursor: wait; }
     .btn-orange { background: var(--orange); color: var(--white); }
-    .btn-white { background: var(--white); color: var(--purple); }
+    .btn-orange:hover { filter: brightness(0.94); }
+    .btn-white { background: var(--white); color: var(--purple); border: 1px solid var(--grey-light); }
     .btn-dark { background: var(--purple); color: var(--white); }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
-    .kpi { background: var(--white); border: 1px solid var(--grey-light); border-top: 3px solid var(--orange); border-radius: 12px; padding: 14px 16px; }
-    .kpi small { display: block; color: var(--grey-dark); font-size: 0.76rem; }
-    .kpi strong { font-size: 1.55rem; color: var(--purple); display: block; margin-top: 4px; }
-    .panel { background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px; padding: 20px; margin-top: 16px; }
+    .kpi { background: linear-gradient(135deg, var(--purple), var(--purple-deep)); border: 1px solid rgba(209, 209, 209, 0.16); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 24px -14px rgba(57, 55, 71, 0.28); }
+    .kpi small { display: block; color: var(--grey-light); font-size: 0.76rem; font-weight: 600; }
+    .kpi strong { font-size: 1.62rem; color: var(--white); display: block; margin-top: 5px; font-variant-numeric: tabular-nums; }
+    .kpi:last-child strong { color: var(--orange); }
+    .panel { background: var(--white); border: 1px solid var(--grey-light); border-radius: 16px; padding: 22px; margin-top: 16px; box-shadow: 0 10px 28px -16px rgba(57, 55, 71, 0.1); }
     .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th { text-align: left; color: var(--grey-dark); border-bottom: 2px solid var(--purple); padding: 8px; font-size: 0.75rem; text-transform: uppercase; }
-    td { padding: 8px; border-bottom: 1px solid #ececef; vertical-align: top; }
-    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--bg); color: var(--purple); border: 1px solid var(--grey-light); }
-    .tag.profile, .tag.payment { background: #fff3ef; color: var(--orange); border-color: var(--orange); }
-    .tag.chat { background: #393747; color: #ffffff; border-color: #393747; }
+    th { text-align: left; background: var(--purple); color: var(--white); padding: 9px 10px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--grey-light); vertical-align: top; }
+    .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--subtle); color: var(--purple); border: 1px solid var(--grey-light); }
+    .tag.profile, .tag.payment { background: rgba(242, 111, 36, 0.08); color: var(--purple); border-color: var(--orange); }
+    .tag.chat { background: var(--purple); color: var(--white); border-color: var(--purple); }
     .seo-form-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
     @media (max-width: 680px) { .seo-form-grid { grid-template-columns: 1fr; } }
-    .article-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #ececef; flex-wrap: wrap; }
+    .article-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--grey-light); flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -63,7 +69,7 @@
         </div>
         <button class="btn-white" onclick="loadStats()">Refresh</button>
         <button class="btn-orange" onclick="downloadCsv()">Export CSV</button>
-        <button class="btn-white" style="color:#F24F26;" onclick="resetLogs()">Clear Logs</button>
+        <button class="btn-white" style="color:#F26F24;" onclick="resetLogs()">Clear Logs</button>
         <a href="/articles" target="_blank" style="color:#fff;font-size:0.85rem;text-decoration:none;margin-left:6px;">SEO Articles ↗</a>
         <a href="/sitemap.xml" target="_blank" style="color:#D1D1D1;font-size:0.85rem;text-decoration:none;">Sitemap ↗</a>
         <a href="/" style="color:#D1D1D1;font-size:0.85rem;text-decoration:none;">← App</a>
@@ -238,7 +244,7 @@
             </div>
           </div>
 
-          <div class="panel" style="border-top:4px solid #F24F26;">
+          <div class="panel" style="border-top:4px solid #F26F24;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
               <h3 style="margin:0;">👑 VIP Members, 1-Week Trials &amp; User Points Manager</h3>
               <button class="btn-dark" style="padding:6px 12px;font-size:0.8rem;" onclick="loadUserCreditsAdmin()">↻ Refresh Users</button>
@@ -403,7 +409,7 @@
                 <tr>
                   <td><strong>${esc(u.user_email)}</strong></td>
                   <td>${badge}</td>
-                  <td><strong style="color:#F24F26;">${u.credits ?? 0}</strong></td>
+                  <td><strong style="color:#F26F24;">${u.credits ?? 0}</strong></td>
                   <td><strong>${u.match_credits ?? 0}</strong></td>
                   <td style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button class="btn-orange" style="padding:4px 9px;font-size:0.75rem;${isVip ? 'background:#393747;' : ''}" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { isVip: ${!isVip} })">${isVip ? 'Remove VIP' : '👑 Make VIP'}</button>
@@ -418,7 +424,7 @@
           </table>
         `;
       } catch (err) {
-        box.innerHTML = '<span style="color:#F24F26;">Error loading users: ' + esc(err.message) + '</span>';
+        box.innerHTML = '<span style="color:#F26F24;">Error loading users: ' + esc(err.message) + '</span>';
       }
     };
 
@@ -439,7 +445,7 @@
         }
         loadUserCreditsAdmin();
       } catch (err) {
-        if (st) { st.style.color = '#F24F26'; st.textContent = err.message; }
+        if (st) { st.style.color = '#F26F24'; st.textContent = err.message; }
       }
     };
 
@@ -465,7 +471,7 @@
           return;
         }
         box.innerHTML = items.map(m => `
-          <div style="padding:10px 12px;border:1px solid ${m.status === 'open' ? '#F24F26' : '#e5e5e8'};background:${m.status === 'open' ? '#fffaf8' : '#fafafa'};border-radius:10px;margin-top:8px;">
+          <div style="padding:10px 12px;border:1px solid ${m.status === 'open' ? '#F26F24' : '#e5e5e8'};background:${m.status === 'open' ? '#fffaf8' : '#fafafa'};border-radius:10px;margin-top:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <div>
                 <span class="tag ${m.status === 'open' ? 'checkout' : 'profile'}">${esc(m.category)} · ${esc(m.status)}</span>
@@ -482,7 +488,7 @@
           </div>
         `).join('');
       } catch (err) {
-        box.innerHTML = '<span style="color:#F24F26;">Error loading inbox: ' + esc(err.message) + '</span>';
+        box.innerHTML = '<span style="color:#F26F24;">Error loading inbox: ' + esc(err.message) + '</span>';
       }
     };
 
@@ -528,7 +534,7 @@
       const list = (arr) => (Array.isArray(arr) && arr.length) ? `<ul style="margin:4px 0 10px;padding-inline-start:18px;">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '-';
       container.innerHTML = `
         <div dir="rtl" style="background:#f6f6f7;border:1px solid #D1D1D1;border-radius:12px;padding:16px;font-size:0.86rem;line-height:1.7;">
-          <div style="font-weight:700;color:#F24F26;margin-bottom:8px;">ملف العميل المثالي — ${esc(cp.targetTitle || '')}</div>
+          <div style="font-weight:700;color:#F26F24;margin-bottom:8px;">ملف العميل المثالي — ${esc(cp.targetTitle || '')}</div>
           <div><strong>الديموغرافيا:</strong> ${esc(cp.demographics || '')} · <strong>الأعمار:</strong> ${esc(cp.ageRanges || '')}</div>
           <div class="two-col" style="margin-top:10px;">
             <div><strong>المشاعر المحفّزة:</strong>${list(cp.triggerEmotions)}</div>
@@ -556,7 +562,7 @@
         msg.textContent = `Found ${d.zodiacFound} zodiac blogs on HotGraphicKSA.com (${d.pendingCount} remaining to rewrite & publish).`;
         loadAgentState();
       } catch (err) {
-        msg.style.color = '#F24F26';
+        msg.style.color = '#F26F24';
         msg.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
@@ -574,11 +580,11 @@
         const d = await res.json();
         if (!res.ok) throw new Error(d.error || 'Autopilot step failed');
         msg.style.color = '#15803d';
-        msg.innerHTML = `Published via ${esc(d.phase)}! <a href="${esc(d.url)}" target="_blank" style="color:#F24F26;">${esc(d.article?.title || 'View Article')} ↗</a>`;
+        msg.innerHTML = `Published via ${esc(d.phase)}! <a href="${esc(d.url)}" target="_blank" style="color:#F26F24;">${esc(d.article?.title || 'View Article')} ↗</a>`;
         loadAgentState();
         loadSeoArticles();
       } catch (err) {
-        msg.style.color = '#F24F26';
+        msg.style.color = '#F26F24';
         msg.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
@@ -605,7 +611,7 @@
         msg.textContent = `Customer Profile ready & ${d.queuedTopics} fresh Phase-2 SEO topics queued!`;
         loadAgentState();
       } catch (err) {
-        msg.style.color = '#F24F26';
+        msg.style.color = '#F26F24';
         msg.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
@@ -667,13 +673,13 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to generate article');
         status.style.color = '#15803d';
-        status.innerHTML = `Published! <a href="${esc(data.url)}" target="_blank" style="color:#F24F26;font-weight:700;">Open Live Article ↗</a> (${esc(data.storage)})`;
+        status.innerHTML = `Published! <a href="${esc(data.url)}" target="_blank" style="color:#F26F24;font-weight:700;">Open Live Article ↗</a> (${esc(data.storage)})`;
         document.getElementById('seo-topic').value = '';
         document.getElementById('seo-keywords').value = '';
         document.getElementById('seo-notes').value = '';
         loadSeoArticles();
       } catch (err) {
-        status.style.color = '#F24F26';
+        status.style.color = '#F26F24';
         status.textContent = 'Error: ' + err.message;
       } finally {
         btn.disabled = false;
@@ -697,17 +703,17 @@
         if (!res.ok) throw new Error(data.error || 'Upgrade failed');
         if (status) {
           status.style.color = '#15803d';
-          status.innerHTML = `Upgraded! <a href="${esc(data.url)}" target="_blank" style="color:#F24F26;font-weight:700;">Open Updated Article ↗</a>`;
+          status.innerHTML = `Upgraded! <a href="${esc(data.url)}" target="_blank" style="color:#F26F24;font-weight:700;">Open Updated Article ↗</a>`;
         }
         await loadSeoArticles();
         const st2 = document.getElementById('seo-upgrade-status');
         if (st2) {
           st2.style.color = '#15803d';
-          st2.innerHTML = `Upgraded! <a href="${esc(data.url)}" target="_blank" style="color:#F24F26;font-weight:700;">Open Updated Article ↗</a>`;
+          st2.innerHTML = `Upgraded! <a href="${esc(data.url)}" target="_blank" style="color:#F26F24;font-weight:700;">Open Updated Article ↗</a>`;
         }
       } catch (err) {
         if (status) {
-          status.style.color = '#F24F26';
+          status.style.color = '#F26F24';
           status.textContent = 'Upgrade error: ' + err.message;
         }
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = prevText; }
@@ -744,8 +750,8 @@
             {
               label: 'Reports Generated',
               data: pts.map(p => p.profiles),
-              borderColor: '#F24F26',
-              backgroundColor: 'rgba(242, 79, 38, 0.15)',
+              borderColor: '#F26F24',
+              backgroundColor: 'rgba(242, 111, 36, 0.15)',
               fill: true,
               tension: 0.3,
               yAxisID: 'yCount'

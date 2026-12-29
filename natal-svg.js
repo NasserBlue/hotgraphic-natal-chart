@@ -68,35 +68,29 @@ export function generateZodiacEmblemSvg(sign, lang) {
   <defs>
     <linearGradient id="bannerBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#393747"/>
-      <stop offset="70%" stop-color="#2e2c3a"/>
-      <stop offset="100%" stop-color="#453f54"/>
-    </linearGradient>
-    <linearGradient id="brandAccent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F24F26"/>
-      <stop offset="100%" stop-color="#ff7a55"/>
+      <stop offset="100%" stop-color="#2D2B38"/>
     </linearGradient>
   </defs>
   <rect width="760" height="220" rx="18" fill="url(#bannerBg)"/>
-  <rect x="8" y="8" width="744" height="204" rx="13" fill="none" stroke="#D1D1D1" stroke-width="1" opacity="0.35"/>
-  <rect x="${ar ? 746 : 8}" y="28" width="6" height="164" rx="3" fill="#F24F26"/>
+  <rect x="10" y="10" width="740" height="200" rx="12" fill="none" stroke="#D1D1D1" stroke-width="1" opacity="0.28"/>
 
-  <!-- Subtle celestial geometric orbits -->
-  <circle cx="${cx}" cy="110" r="82" fill="none" stroke="#D1D1D1" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.4"/>
-  <circle cx="${cx}" cy="110" r="64" fill="#FFFFFF" fill-opacity="0.06" stroke="url(#brandAccent)" stroke-width="2.2"/>
-  <circle cx="${cx}" cy="110" r="52" fill="none" stroke="#D1D1D1" stroke-width="0.8" opacity="0.5"/>
-  <line x1="${cx}" y1="22" x2="${cx}" y2="38" stroke="#F24F26" stroke-width="1.5" opacity="0.85"/>
-  <line x1="${cx}" y1="182" x2="${cx}" y2="198" stroke="#F24F26" stroke-width="1.5" opacity="0.85"/>
-  <line x1="${cx - 88}" y1="110" x2="${cx - 72}" y2="110" stroke="#F24F26" stroke-width="1.5" opacity="0.85"/>
-  <line x1="${cx + 72}" y1="110" x2="${cx + 88}" y2="110" stroke="#F24F26" stroke-width="1.5" opacity="0.85"/>
+  <!-- Subtle celestial geometric orbits (HotGraphic locked palette) -->
+  <circle cx="${cx}" cy="110" r="82" fill="none" stroke="#D1D1D1" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.45"/>
+  <circle cx="${cx}" cy="110" r="64" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.5"/>
+  <circle cx="${cx}" cy="110" r="54" fill="none" stroke="#F26F24" stroke-width="2.2"/>
+  <line x1="${cx}" y1="22" x2="${cx}" y2="38" stroke="#F26F24" stroke-width="1.6" opacity="0.9"/>
+  <line x1="${cx}" y1="182" x2="${cx}" y2="198" stroke="#F26F24" stroke-width="1.6" opacity="0.9"/>
+  <line x1="${cx - 88}" y1="110" x2="${cx - 72}" y2="110" stroke="#F26F24" stroke-width="1.6" opacity="0.9"/>
+  <line x1="${cx + 72}" y1="110" x2="${cx + 88}" y2="110" stroke="#F26F24" stroke-width="1.6" opacity="0.9"/>
 
   <!-- Crisp Zodiac Glyph -->
   <text x="${cx}" y="131" text-anchor="middle" font-size="60" fill="#FFFFFF" font-family="Segoe UI Symbol, Apple Symbols, Noto Sans Symbols, serif">${sign.symbol}</text>
 
   <!-- Title & Metadata -->
-  <text x="${textX}" y="68" text-anchor="${anchor}" font-size="13" letter-spacing="${ar ? "0" : "2"}" fill="#F24F26" font-family="${ar ? "'Jannah LT', 'Jannah', 'Tajawal', Tahoma, sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif"}" font-weight="700">${esc(topLabel)}</text>
-  <text x="${textX}" y="118" text-anchor="${anchor}" font-size="38" fill="#FFFFFF" font-family="${ar ? "'Jannah LT', 'Jannah', 'Tajawal', Tahoma, sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif"}" font-weight="800">${esc(s.name)}</text>
-  <text x="${textX}" y="152" text-anchor="${anchor}" font-size="15" fill="#D1D1D1" font-family="${ar ? "'Jannah LT', 'Jannah', 'Tajawal', Tahoma, sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif"}">${esc(subtitle)}</text>
-  <text x="${textX}" y="180" text-anchor="${anchor}" font-size="13" fill="#D1D1D1" opacity="0.8" font-family="${ar ? "'Jannah LT', 'Jannah', 'Tajawal', Tahoma, sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', system-ui, sans-serif"}">${esc(houseTag)}</text>
+  <text x="${textX}" y="68" text-anchor="${anchor}" font-size="13" letter-spacing="${ar ? "0" : "2"}" fill="#F26F24" font-family="${ar ? "'Cairo', 'Tajawal', 'Jannah LT', Tahoma, sans-serif" : "'Plus Jakarta Sans', 'Basic Sans Heavy', system-ui, sans-serif"}" font-weight="700">${esc(topLabel)}</text>
+  <text x="${textX}" y="118" text-anchor="${anchor}" font-size="38" fill="#FFFFFF" font-family="${ar ? "'Cairo', 'Tajawal', 'Jannah LT', Tahoma, sans-serif" : "'Plus Jakarta Sans', 'Basic Sans Heavy', system-ui, sans-serif"}" font-weight="800">${esc(s.name)}</text>
+  <text x="${textX}" y="152" text-anchor="${anchor}" font-size="15" fill="#D1D1D1" font-family="${ar ? "'Tajawal', 'Cairo', Tahoma, sans-serif" : "'Plus Jakarta Sans', system-ui, sans-serif"}">${esc(subtitle)}</text>
+  <text x="${textX}" y="180" text-anchor="${anchor}" font-size="13" fill="#D1D1D1" opacity="0.82" font-family="${ar ? "'Tajawal', 'Cairo', Tahoma, sans-serif" : "'Plus Jakarta Sans', system-ui, sans-serif"}">${esc(houseTag)}</text>
 </svg>`;
 }
 
@@ -120,7 +114,7 @@ export function generateNatalWheelSvg(chart, lang) {
     const mid = start + 15;
     const pal = ELEMENT_COLORS[s.elementKey];
     const path = describeArcSector(cx, cy, rSignInner, rOuter, start, end);
-    parts.push(`<path d="${path}" fill="${pal.bg}" stroke="#cbd5e1" stroke-width="1"/>`);
+    parts.push(`<path d="${path}" fill="${pal.bg}" stroke="#D1D1D1" stroke-width="1"/>`);
 
     const pos = polarToCartesian(cx, cy, (rOuter + rSignInner) / 2, mid);
     parts.push(`<text x="${pos.x.toFixed(1)}" y="${(pos.y + 7).toFixed(1)}" text-anchor="middle" font-size="22" fill="${pal.accent}" font-family="Segoe UI Symbol, Apple Symbols, serif"><title>${esc(s[lang].name)} (${esc(s[lang].element)})</title>${s.symbol}</text>`);
@@ -131,16 +125,16 @@ export function generateNatalWheelSvg(chart, lang) {
     const mid = start + 15;
     const pOut = polarToCartesian(cx, cy, rSignInner, start);
     const pIn = polarToCartesian(cx, cy, rAspectRing, start);
-    parts.push(`<line x1="${pOut.x.toFixed(1)}" y1="${pOut.y.toFixed(1)}" x2="${pIn.x.toFixed(1)}" y2="${pIn.y.toFixed(1)}" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="${h % 3 === 1 ? "none" : "3 3"}"/>`);
+    parts.push(`<line x1="${pOut.x.toFixed(1)}" y1="${pOut.y.toFixed(1)}" x2="${pIn.x.toFixed(1)}" y2="${pIn.y.toFixed(1)}" stroke="#D1D1D1" stroke-width="0.9" stroke-dasharray="${h % 3 === 1 ? "none" : "3 3"}"/>`);
 
     const hPos = polarToCartesian(cx, cy, (rSignInner + rHouseInner) / 2, mid);
-    parts.push(`<text x="${hPos.x.toFixed(1)}" y="${(hPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748b" font-family="system-ui, sans-serif">${h}</text>`);
+    parts.push(`<text x="${hPos.x.toFixed(1)}" y="${(hPos.y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#737373" font-family="Plus Jakarta Sans, system-ui, sans-serif">${h}</text>`);
   }
 
-  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="#334155" stroke-width="2"/>`);
-  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rSignInner}" fill="none" stroke="#475569" stroke-width="1.4"/>`);
-  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rHouseInner}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`);
-  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rAspectRing}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>`);
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="#393747" stroke-width="2"/>`);
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rSignInner}" fill="none" stroke="#393747" stroke-opacity="0.7" stroke-width="1.4"/>`);
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rHouseInner}" fill="none" stroke="#D1D1D1" stroke-width="1"/>`);
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="${rAspectRing}" fill="#FFFFFF" stroke="#D1D1D1" stroke-width="1.2"/>`);
 
   const byKey = Object.fromEntries(chart.placements.map((p) => [p.planetKey, p]));
   for (const asp of chart.aspects) {
@@ -172,7 +166,7 @@ export function generateNatalWheelSvg(chart, lang) {
     const truePos = polarToCartesian(cx, cy, rHouseInner, p.longitude);
     const tickEnd = polarToCartesian(cx, cy, rHouseInner - 8, p.longitude);
     const labelPos = polarToCartesian(cx, cy, rPlanetRing, displayAngles[idx]);
-    const color = p.planet.color || "#1e293b";
+    const color = p.planet.color || "#393747";
 
     parts.push(`<line x1="${truePos.x.toFixed(1)}" y1="${truePos.y.toFixed(1)}" x2="${tickEnd.x.toFixed(1)}" y2="${tickEnd.y.toFixed(1)}" stroke="${color}" stroke-width="2"/>`);
     parts.push(`<line x1="${tickEnd.x.toFixed(1)}" y1="${tickEnd.y.toFixed(1)}" x2="${labelPos.x.toFixed(1)}" y2="${labelPos.y.toFixed(1)}" stroke="${color}" stroke-width="0.7" opacity="0.45"/>`);
@@ -180,8 +174,8 @@ export function generateNatalWheelSvg(chart, lang) {
     parts.push(`<text x="${labelPos.x.toFixed(1)}" y="${(labelPos.y + 5.5).toFixed(1)}" text-anchor="middle" font-size="15.5" font-weight="700" fill="${color}" font-family="Segoe UI Symbol, Apple Symbols, serif"><title>${esc(p.planet[lang].name)}: ${esc(p.sign[lang].name)} ${p.degreeInSign}° (${esc(p.house[lang].label)})</title>${p.planetSymbol}</text>`);
   });
 
-  parts.push(`<circle cx="${cx}" cy="${cy}" r="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>`);
-  parts.push(`<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="12" fill="#94a3b8">✦</text>`);
+  parts.push(`<circle cx="${cx}" cy="${cy}" r="18" fill="#393747" stroke="#D1D1D1" stroke-width="1"/>`);
+  parts.push(`<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="12" fill="#F26F24">✦</text>`);
   parts.push(`</svg>`);
   return parts.join("\n");
 }

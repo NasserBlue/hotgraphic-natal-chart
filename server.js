@@ -256,7 +256,7 @@ app.use((req, res, next) => {
 app.use(express.static(PUBLIC_DIR));
 
 // Branded HotGraphic favicon for browsers & x402scan directory listing
-const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#393747"/><circle cx="32" cy="32" r="20" fill="none" stroke="#F24F26" stroke-width="4"/><circle cx="32" cy="32" r="7" fill="#F24F26"/></svg>`;
+const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#393747"/><circle cx="32" cy="32" r="21" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/><circle cx="32" cy="32" r="16" fill="none" stroke="#F26F24" stroke-width="3.2"/><path d="M32 14 L34.5 29.5 L50 32 L34.5 34.5 L32 50 L29.5 34.5 L14 32 L29.5 29.5 Z" fill="#F26F24"/><circle cx="32" cy="32" r="4" fill="#FFFFFF"/></svg>`;
 app.get(["/favicon.ico", "/favicon.svg"], (_req, res) => {
   res.setHeader("Content-Type", "image/svg+xml");
   res.setHeader("Cache-Control", "public, max-age=86400");

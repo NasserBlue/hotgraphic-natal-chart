@@ -57,22 +57,22 @@ function buildArticleHeroSvg({ title, signs = [], ar = true, readMin = 4 }) {
   const shortTitle = escHtml(String(title || "").slice(0, 62));
 
   if (s1 && s2) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:14px;display:block;margin:14px 0 22px;direction:ltr;">
-      <defs><linearGradient id="hgHeroG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#262432"/></linearGradient></defs>
-      <rect width="820" height="215" rx="14" fill="url(#hgHeroG)"/>
-      <circle cx="95" cy="40" r="90" fill="#F26F24" opacity="0.09"/>
-      <circle cx="740" cy="180" r="110" fill="#F26F24" opacity="0.08"/>
-      <rect x="0" y="207" width="820" height="8" rx="4" fill="#F26F24"/>
-      <circle cx="235" cy="96" r="44" fill="#2c2a38" stroke="#F26F24" stroke-width="3"/>
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:16px;display:block;margin:14px 0 22px;direction:ltr;">
+      <defs><linearGradient id="hgHeroG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#2D2B38"/></linearGradient></defs>
+      <rect width="820" height="215" rx="16" fill="url(#hgHeroG)"/>
+      <rect x="10" y="10" width="800" height="195" rx="11" fill="none" stroke="#D1D1D1" stroke-opacity="0.24" stroke-width="1"/>
+      <circle cx="235" cy="96" r="46" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.2"/>
+      <circle cx="235" cy="96" r="41" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
       <text x="235" y="106" text-anchor="middle" fill="#FFFFFF" font-size="34">${s1.symbol}</text>
-      <text x="235" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? `برج ${s1.ar.name}` : s1.en.name}</text>
-      <line x1="292" y1="96" x2="528" y2="96" stroke="#F26F24" stroke-width="2.2" stroke-dasharray="6,6"/>
-      <circle cx="410" cy="96" r="24" fill="#F26F24"/>
+      <text x="235" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Cairo, Tajawal, Plus Jakarta Sans, sans-serif">${ar ? `برج ${s1.ar.name}` : s1.en.name}</text>
+      <line x1="292" y1="96" x2="528" y2="96" stroke="#D1D1D1" stroke-width="1.6" stroke-dasharray="5,5" opacity="0.7"/>
+      <circle cx="410" cy="96" r="24" fill="#F26F24" stroke="#FFFFFF" stroke-width="2"/>
       <text x="410" y="104" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800">⇄</text>
-      <circle cx="585" cy="96" r="44" fill="#2c2a38" stroke="#F26F24" stroke-width="3"/>
+      <circle cx="585" cy="96" r="46" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.2"/>
+      <circle cx="585" cy="96" r="41" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
       <text x="585" y="106" text-anchor="middle" fill="#FFFFFF" font-size="34">${s2.symbol}</text>
-      <text x="585" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? `برج ${s2.ar.name}` : s2.en.name}</text>
-      <text x="410" y="190" text-anchor="middle" fill="#D1D1D1" font-size="12.5" font-family="Tajawal, Segoe UI, sans-serif">${escHtml(subLabel)}</text>
+      <text x="585" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Cairo, Tajawal, Plus Jakarta Sans, sans-serif">${ar ? `برج ${s2.ar.name}` : s2.en.name}</text>
+      <text x="410" y="190" text-anchor="middle" fill="#D1D1D1" font-size="12.5" font-family="Tajawal, Plus Jakarta Sans, sans-serif">${escHtml(subLabel)}</text>
     </svg>`;
   }
 
@@ -81,22 +81,22 @@ function buildArticleHeroSvg({ title, signs = [], ar = true, readMin = 4 }) {
     const angle = (idx * 30 - 90) * (Math.PI / 180);
     const x = 130 + 68 * Math.cos(angle);
     const y = 104 + 68 * Math.sin(angle);
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${s1 && s.key === s1.key ? "#F26F24" : "#8d8a9e"}" font-size="${s1 && s.key === s1.key ? "15" : "11"}">${s.symbol}</text>`;
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${s1 && s.key === s1.key ? "#F26F24" : "#D1D1D1"}" fill-opacity="${s1 && s.key === s1.key ? "1" : "0.55"}" font-size="${s1 && s.key === s1.key ? "15" : "11"}">${s.symbol}</text>`;
   }).join("");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:14px;display:block;margin:14px 0 22px;direction:ltr;">
-    <defs><linearGradient id="hgHeroS" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#252331"/></linearGradient></defs>
-    <rect width="820" height="215" rx="14" fill="url(#hgHeroS)"/>
-    <rect x="0" y="207" width="820" height="8" rx="4" fill="#F26F24"/>
-    <circle cx="130" cy="104" r="82" fill="none" stroke="rgba(242,111,36,0.28)" stroke-width="1.5" stroke-dasharray="4,4"/>
-    <circle cx="130" cy="104" r="46" fill="#2b2938" stroke="#F26F24" stroke-width="3"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:16px;display:block;margin:14px 0 22px;direction:ltr;">
+    <defs><linearGradient id="hgHeroS" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#2D2B38"/></linearGradient></defs>
+    <rect width="820" height="215" rx="16" fill="url(#hgHeroS)"/>
+    <rect x="10" y="10" width="800" height="195" rx="11" fill="none" stroke="#D1D1D1" stroke-opacity="0.24" stroke-width="1"/>
+    <circle cx="130" cy="106" r="82" fill="none" stroke="#D1D1D1" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="4,4"/>
+    <circle cx="130" cy="106" r="46" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
     ${ringGlyphs}
-    <text x="130" y="116" text-anchor="middle" fill="#FFFFFF" font-size="38">${centerSymbol}</text>
-    <rect x="245" y="42" width="160" height="26" rx="13" fill="rgba(242,111,36,0.2)" stroke="#F26F24" stroke-width="1"/>
-    <text x="325" y="59" text-anchor="middle" fill="#ff9f84" font-size="11.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">HotGraphic Official Guide</text>
-    <text x="245" y="106" text-anchor="start" fill="#FFFFFF" font-size="18" font-weight="800" font-family="Tajawal, Segoe UI, sans-serif">${shortTitle}</text>
-    <text x="245" y="140" text-anchor="start" fill="#D1D1D1" font-size="13" font-family="Tajawal, Segoe UI, sans-serif">${escHtml(subLabel)}</text>
-    <text x="245" y="172" text-anchor="start" fill="#F26F24" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "الشمس (الخارجي) · القمر (الداخلي) · الكواكب العشرة · التوافق الإيجابي" : "Outer Sun · Inner Moon · 10-Planet Natal Chart · Positive Compatibility"}</text>
+    <text x="130" y="118" text-anchor="middle" fill="#FFFFFF" font-size="38">${centerSymbol}</text>
+    <rect x="245" y="40" width="166" height="26" rx="13" fill="rgba(255,255,255,0.08)" stroke="#D1D1D1" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="328" y="57" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" font-family="Plus Jakarta Sans, Tajawal, sans-serif">HotGraphic Official Guide</text>
+    <text x="245" y="106" text-anchor="start" fill="#FFFFFF" font-size="18.5" font-weight="800" font-family="Cairo, Tajawal, Plus Jakarta Sans, sans-serif">${shortTitle}</text>
+    <text x="245" y="140" text-anchor="start" fill="#D1D1D1" font-size="13" font-family="Tajawal, Plus Jakarta Sans, sans-serif">${escHtml(subLabel)}</text>
+    <text x="245" y="172" text-anchor="start" fill="#F26F24" font-size="12" font-weight="700" font-family="Tajawal, Plus Jakarta Sans, sans-serif">${ar ? "الشمس (الخارجي) · القمر (الداخلي) · الكواكب العشرة · التوافق الإيجابي" : "Outer Sun · Inner Moon · 10-Planet Natal Chart · Positive Compatibility"}</text>
   </svg>`;
 }
 
@@ -282,90 +282,92 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
       line-height: 1.9;
     }
     .topbar {
-      background: var(--purple); color: var(--white); border-bottom: 4px solid var(--orange);
-      padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      background: linear-gradient(135deg, var(--purple), #2D2B38); color: var(--white);
+      border-bottom: 1px solid rgba(209, 209, 209, 0.22);
+      padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      box-shadow: 0 8px 24px rgba(57, 55, 71, 0.16);
     }
     .topbar a { color: var(--white); text-decoration: none; font-weight: 700; }
     .nav-links { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
-    .nav-cta { background: var(--orange); color: var(--white); padding: 7px 15px; border-radius: 999px; font-weight: 700; }
-    .wrap { max-width: 920px; margin: 26px auto; padding: 0 16px 50px; }
+    .nav-cta { background: var(--orange); color: var(--white); padding: 8px 16px; border-radius: 999px; font-weight: 800; border: 1px solid rgba(255,255,255,0.25); }
+    .wrap { max-width: 960px; margin: 28px auto; padding: 0 18px 56px; }
     .card {
       background: var(--white); border: 1px solid var(--grey-light); border-radius: 18px;
-      padding: 28px 30px; box-shadow: 0 6px 24px rgba(57,55,71,0.06);
+      padding: 30px 32px; box-shadow: 0 14px 36px -14px rgba(57,55,71,0.1);
     }
     @media (max-width: 640px) { .card { padding: 20px 16px; } h1 { font-size: 1.42rem !important; } }
-    h1 { margin: 0 0 12px; color: var(--purple); font-size: 1.78rem; line-height: 1.38; font-weight: 800; }
-    h2 { color: var(--purple); margin: 28px 0 12px; font-size: 1.28rem; border-bottom: 2px solid #f0f0f2; padding-bottom: 7px; font-weight: 800; }
-    h3 { color: var(--orange); margin: 18px 0 8px; font-size: 1.08rem; font-weight: 700; }
+    h1 { margin: 0 0 12px; color: var(--purple); font-size: 1.9rem; line-height: 1.35; font-weight: 800; font-family: ${ar ? '"Cairo","Tajawal",sans-serif' : '"Plus Jakarta Sans",sans-serif'}; }
+    h2 { color: var(--purple); margin: 28px 0 12px; font-size: 1.32rem; border-bottom: 1px solid var(--grey-light); padding-bottom: 8px; font-weight: 800; font-family: ${ar ? '"Cairo","Tajawal",sans-serif' : '"Plus Jakarta Sans",sans-serif'}; }
+    h3 { color: var(--purple); margin: 18px 0 8px; font-size: 1.08rem; font-weight: 800; }
     p { margin: 10px 0; }
     a.inline-link { color: var(--orange); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
     a.inline-link:hover { color: var(--purple); }
-    .pill { display: inline-block; background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange); border-radius: 999px; padding: 3px 12px; font-size: 0.8rem; font-weight: 700; margin-inline-end: 6px; margin-bottom: 6px; }
+    .pill { display: inline-block; background: var(--white); color: var(--purple); border: 1px solid var(--grey-light); border-radius: 999px; padding: 3px 12px; font-size: 0.8rem; font-weight: 700; margin-inline-end: 6px; margin-bottom: 6px; }
 
     /* Visual Infographics & Callouts */
     .visual-box {
-      margin: 24px 0; background: #fafafc; border: 1.5px solid #e4e4ea; border-radius: 14px; padding: 18px 18px 14px;
+      margin: 24px 0; background: rgba(209,209,209,0.16); border: 1px solid var(--grey-light); border-radius: 16px; padding: 20px 20px 16px;
     }
-    .visual-head { font-weight: 800; color: var(--purple); font-size: 1.02rem; margin-bottom: 12px; }
+    .visual-head { font-weight: 800; color: var(--purple); font-size: 1.04rem; margin-bottom: 12px; }
     .el-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
     .el-card {
-      background: var(--white); border: 1px solid #e6e6ec; border-top: 3px solid var(--orange);
-      border-radius: 10px; padding: 10px 12px;
+      background: var(--white); border: 1px solid var(--grey-light); border-top: 3px solid var(--orange);
+      border-radius: 12px; padding: 12px 13px;
     }
     .el-ico { font-size: 1.25rem; display: block; margin-bottom: 2px; }
     .el-card strong { display: block; font-size: 0.9rem; color: var(--purple); }
     .el-card small { display: block; font-size: 0.78rem; color: var(--grey-dark); line-height: 1.5; margin-top: 3px; }
     .sun-moon-strip {
-      margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--purple); color: #fff;
+      margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--purple); color: #FFFFFF;
       display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 0.84rem;
     }
     .highlight-box {
-      background: var(--orange-soft); border-inline-start: 4px solid var(--orange); border-radius: 10px;
-      padding: 14px 16px; margin: 18px 0; font-size: 0.95rem; color: var(--purple);
+      background: var(--orange-soft); border: 1px solid var(--orange); border-radius: 12px;
+      padding: 15px 18px; margin: 18px 0; font-size: 0.95rem; color: var(--purple);
     }
     .tip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
     .tip-card {
-      background: #fafafa; border: 1px solid #e6e6ec; border-top: 3px solid var(--purple);
-      border-radius: 12px; padding: 14px 15px;
+      background: var(--white); border: 1px solid var(--grey-light); border-top: 3px solid var(--purple);
+      border-radius: 12px; padding: 15px 16px;
     }
-    .tip-card strong { display: block; color: var(--orange); margin-bottom: 4px; font-size: 0.96rem; }
+    .tip-card strong { display: block; color: var(--purple); margin-bottom: 4px; font-size: 0.96rem; }
 
     /* Interactive FAQ Accordions with Rotating Arrow */
     .faq-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 22px; }
     details.faq-item {
-      background: var(--white); border: 1.5px solid #e4e4ea; border-radius: 12px; overflow: hidden;
+      background: var(--white); border: 1px solid var(--grey-light); border-radius: 12px; overflow: hidden;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    details.faq-item[open] { border-color: var(--orange); box-shadow: 0 4px 16px rgba(242,111,36,0.1); }
+    details.faq-item[open] { border-color: var(--purple); box-shadow: 0 6px 18px rgba(57,55,71,0.08); }
     details.faq-item summary {
       list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 800; color: var(--purple);
       display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.98rem;
-      background: #fafafc;
+      background: rgba(209,209,209,0.14);
     }
     details.faq-item summary::-webkit-details-marker { display: none; }
     details.faq-item summary::after {
       content: "▾"; font-size: 1.15rem; color: var(--orange); font-weight: 800;
       transition: transform 0.22s ease; flex-shrink: 0;
     }
-    details.faq-item[open] summary { background: var(--orange-soft); color: var(--orange); }
-    details.faq-item[open] summary::after { transform: rotate(180deg); }
-    .faq-ans { padding: 12px 18px 16px; color: var(--purple); font-size: 0.93rem; border-top: 1px solid #f0ecea; line-height: 1.85; }
+    details.faq-item[open] summary { background: var(--purple); color: var(--white); }
+    details.faq-item[open] summary::after { transform: rotate(180deg); color: var(--orange); }
+    .faq-ans { padding: 14px 18px 16px; color: var(--purple); font-size: 0.93rem; border-top: 1px solid var(--grey-light); line-height: 1.85; }
 
     .cta-box {
-      background: var(--purple); color: var(--white); border-radius: 14px; padding: 24px;
-      margin: 26px 0; text-align: center; border-bottom: 4px solid var(--orange);
+      background: linear-gradient(135deg, var(--purple), #2D2B38); color: var(--white); border-radius: 16px; padding: 28px 24px;
+      margin: 28px 0; text-align: center; box-shadow: 0 18px 38px -16px rgba(57,55,71,0.26);
     }
-    .cta-box h3 { color: var(--white); margin: 0 0 8px; font-size: 1.2rem; }
-    .cta-box p { color: #e2e2e6; margin: 0 0 16px; font-size: 0.94rem; }
+    .cta-box h3 { color: var(--white); margin: 0 0 8px; font-size: 1.24rem; }
+    .cta-box p { color: var(--grey-light); margin: 0 0 18px; font-size: 0.94rem; }
     .cta-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .cta-btn {
       display: inline-block; background: var(--orange); color: var(--white); text-decoration: none;
-      padding: 11px 22px; border-radius: 10px; font-weight: 700; font-size: 0.95rem;
+      padding: 11px 22px; border-radius: 10px; font-weight: 800; font-size: 0.94rem; border: 1px solid rgba(255,255,255,0.2);
     }
-    .cta-btn.alt { background: transparent; border: 1.5px solid #ffffff; color: #ffffff; }
+    .cta-btn.alt { background: rgba(255,255,255,0.08); border: 1px solid rgba(209,209,209,0.4); color: #FFFFFF; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
     .mini-card {
-      display: block; text-decoration: none; color: var(--purple); background: var(--bg);
+      display: block; text-decoration: none; color: var(--purple); background: var(--white);
       border: 1px solid var(--grey-light); border-radius: 12px; padding: 14px 16px; transition: border-color 0.15s, transform 0.15s;
     }
     .mini-card:hover { border-color: var(--orange); transform: translateY(-2px); }
@@ -373,8 +375,12 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
     .mini-card span { font-size: 0.82rem; color: var(--grey-dark); }
     ul { padding-inline-start: 22px; }
     li { margin: 6px 0; }
-    footer { text-align: center; color: var(--grey-dark); font-size: 0.85rem; margin-top: 32px; }
-    footer a { color: var(--purple); }
+    footer {
+      text-align: center; color: var(--grey-light); font-size: 0.85rem; margin-top: 32px;
+      background: linear-gradient(135deg, var(--purple), #2D2B38); border-radius: 16px; padding: 20px 22px;
+    }
+    footer a { color: var(--white); text-decoration: none; font-weight: 700; }
+    footer a:hover { color: var(--orange); }
   </style>
 </head>
 <body>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,7 +22,7 @@
   <!-- Clean fallback webfonts if visitor doesn't have local Jannah LT / Basic Sans Heavy installed -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     /* Optional self-hosted font files: drop Jannah-LT.woff2 & Basic-Sans-Heavy.woff2 into public/fonts/ for all online visitors */
@@ -42,84 +42,223 @@
     }
 
     :root {
-      /* Exact Salla Store Brand Palette */
-      --orange: #F24F26;
-      --orange-hover: #d8411b;
-      --orange-soft: #fff3ef;
+      /* Official Locked HotGraphic 5-Color Brand Palette */
+      --orange: #F26F24;
+      --orange-hover: #df6119;
+      --orange-soft: rgba(242, 111, 36, 0.06);
       --purple: #393747;
       --purple-dark: #2c2a38;
       --grey-light: #D1D1D1;
-      --grey-bg: #f6f6f7;
+      --grey-bg: rgba(209, 209, 209, 0.16);
       --grey-dark: #737373;
       --white: #FFFFFF;
-      --font-en: "Basic Sans Heavy", "Montserrat", system-ui, sans-serif;
-      --font-ar: "Jannah LT", "Basic Sans Heavy", "Tajawal", Tahoma, sans-serif;
+
+      --font-display-ar: "Cairo", "Jannah LT", "Tajawal", sans-serif;
+      --font-ar: "Tajawal", "Jannah LT", "Cairo", Tahoma, sans-serif;
+      --font-en: "Plus Jakarta Sans", "Basic Sans Heavy", system-ui, sans-serif;
+      --shadow-card: 0 12px 32px -14px rgba(57, 55, 71, 0.09), 0 2px 6px -2px rgba(57, 55, 71, 0.04);
+      --shadow-float: 0 20px 48px -18px rgba(57, 55, 71, 0.13), 0 4px 12px -4px rgba(57, 55, 71, 0.05);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     * { box-sizing: border-box; }
+    ::selection { background: rgba(242, 111, 36, 0.18); color: var(--purple); }
+    :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 6px; }
+
     body {
       margin: 0;
-      background: var(--grey-bg);
+      background: var(--white);
       color: var(--purple);
-      font-family: var(--font-en);
-      line-height: 1.7;
-      padding: 20px;
+      font-family: var(--font-ar);
+      font-size: 16px;
+      line-height: 1.68;
+      padding: 0 24px 64px;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
     }
+    html[dir="ltr"] body { font-family: var(--font-en); }
     body.embed { background: var(--white); padding: 8px; }
-    .container { max-width: 980px; margin: 0 auto; }
+    body.embed .margin-pattern-left, body.embed .margin-pattern-right { display: none; }
 
-    /* Top Brand Control Bar */
+    /* Subtle Star-Arc Geometric Signature Brand Pattern (Outer Margins Only) */
+    .margin-pattern-left,
+    .margin-pattern-right {
+      position: fixed; top: 0; bottom: 0; width: 140px; pointer-events: none; z-index: 0; opacity: 0.52;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23D1D1D1' stroke-opacity='0.52' stroke-width='0.9'%3E%3Ccircle cx='60' cy='60' r='44'/%3E%3Cpath d='M0 60 A60 60 0 0 1 60 0 M120 60 A60 60 0 0 1 60 120'/%3E%3Cpath d='M60 10 L62.2 57.8 L110 60 L62.2 62.2 L60 110 L57.8 62.2 L10 60 L57.8 57.8 Z' stroke='%23393747' stroke-opacity='0.08'/%3E%3Ccircle cx='60' cy='60' r='2.6' fill='%23F26F24' fill-opacity='0.22' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat-y;
+    }
+    .margin-pattern-left { left: 0; mask-image: linear-gradient(to right, rgba(0,0,0,0.85), transparent); -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.85), transparent); }
+    .margin-pattern-right { right: 0; mask-image: linear-gradient(to left, rgba(0,0,0,0.85), transparent); -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,0.85), transparent); }
+    @media (max-width: 1180px) { .margin-pattern-left, .margin-pattern-right { opacity: 0.2; width: 64px; } }
+
+    .container { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto; }
+
+    /* Calm HotGraphic Top Brand Control Shell (Replaces cramped dark box) */
     .control-bar {
-      background: var(--purple);
-      color: var(--white);
-      border-radius: 16px;
-      padding: 20px 24px;
-      margin-bottom: 22px;
-      border-bottom: 4px solid var(--orange);
-      box-shadow: 0 10px 26px rgba(57, 55, 71, 0.16);
+      background: transparent;
+      color: var(--purple);
+      padding: 0;
+      margin-bottom: 28px;
     }
-    .control-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
-    .control-head h1 { margin: 0; font-size: 1.45rem; font-weight: 800; color: var(--white); font-family: var(--font-ar); }
-    .hero-cta { margin: 0 0 16px; font-size: 0.94rem; color: var(--grey-light); font-family: var(--font-ar); line-height: 1.65; }
     .control-bar[dir="rtl"] { text-align: right; font-family: var(--font-ar); }
-    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill { background: var(--purple-dark); border: 1px solid #535066; color: var(--grey-light); font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; }
-    .pill.price { border-color: var(--orange); color: var(--white); background: rgba(242, 79, 38, 0.22); }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; }
-    .field label { display: block; font-size: 0.78rem; color: var(--grey-light); margin-bottom: 4px; font-family: var(--font-ar); }
-    .field input, .field select {
-      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #555269;
-      background: var(--purple-dark); color: var(--white); font-size: 0.9rem; font-family: var(--font-ar);
+    .control-bar[dir="ltr"] { text-align: left; font-family: var(--font-en); }
+
+    /* Top Brand Bar */
+    .hg-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      padding: 22px 0 18px; border-bottom: 1px solid var(--grey-light);
     }
-    .field input::placeholder { color: rgba(209, 209, 209, 0.45); font-style: italic; }
-    .field input:focus, .field select:focus { outline: none; border-color: var(--orange); }
+    .hg-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--purple); }
+    .hg-brand-name { display: block; font-family: var(--font-display-ar); font-size: 1.12rem; font-weight: 800; color: var(--purple); line-height: 1.15; }
+    .control-bar[dir="ltr"] .hg-brand-name { font-family: var(--font-en); }
+    .hg-brand-sub { display: block; font-size: 0.78rem; color: var(--grey-dark); font-weight: 500; }
+    .hg-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .hg-lang-switch {
+      display: inline-flex; align-items: center; background: var(--white); border: 1px solid var(--grey-light);
+      border-radius: 999px; padding: 3px; gap: 2px;
+    }
+    .hg-lang-btn {
+      border: 0; background: transparent; color: var(--grey-dark); font-size: 0.8rem; font-weight: 700;
+      padding: 6px 13px; border-radius: 999px; cursor: pointer; min-height: 34px;
+    }
+    .hg-lang-btn.active { background: var(--purple); color: var(--white); }
+
+    /* Golden Ratio 61.8% / 38.2% Calm Hero */
+    .hg-hero-grid {
+      display: grid; grid-template-columns: 61.8% 38.2%; align-items: center; gap: 0;
+      padding: 42px 0 34px;
+    }
+    .hg-hero-copy { padding-inline-end: 36px; }
+    .control-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .control-head h1 {
+      margin: 0; font-size: clamp(1.85rem, 3.5vw, 2.625rem); font-weight: 800; line-height: 1.24;
+      color: var(--purple); font-family: var(--font-display-ar); text-wrap: balance;
+    }
+    .control-bar[dir="ltr"] .control-head h1 { font-family: var(--font-en); letter-spacing: -0.02em; }
+    .hero-cta {
+      margin: 0 0 22px; font-size: 1.02rem; color: var(--grey-dark); max-width: 58ch; line-height: 1.72;
+    }
+    .hg-hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .hg-sample-link {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 9px 18px;
+      border-radius: 11px; border: 1px solid var(--grey-light); background: var(--white);
+      color: var(--purple); text-decoration: none; font-size: 0.88rem; font-weight: 700;
+      transition: border-color 180ms var(--ease-out-expo), background 180ms var(--ease-out-expo);
+    }
+    .hg-sample-link:hover { border-color: var(--purple); background: var(--grey-bg); }
+    .hg-sample-link svg { color: var(--orange); flex-shrink: 0; }
+
+    /* 38.2% Focal Stage — Golden Ratio Celestial Compass in Negative Space */
+    .hg-focal-stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px;
+    }
+    .hg-compass-svg { width: 230px; height: 230px; display: block; overflow: visible; }
+    @keyframes hgOrbitDrift { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .hg-orbit-outer { transform-origin: 130px 130px; animation: hgOrbitDrift 120s linear infinite; }
+    .hg-orbit-inner { transform-origin: 130px 130px; animation: hgOrbitDrift 84s linear infinite reverse; }
+    @media (prefers-reduced-motion: reduce) { .hg-orbit-outer, .hg-orbit-inner { animation: none; } }
+
+    /* DISC S — Calm 3-Step Roadmap */
+    .hg-roadmap {
+      background: var(--white); border: 1px solid var(--grey-light); border-radius: 18px;
+      padding: 18px 22px; margin-bottom: 26px; box-shadow: var(--shadow-card);
+    }
+    .hg-roadmap-list {
+      list-style: none; margin: 0; padding: 0;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+    }
+    .hg-roadmap-step { display: flex; align-items: flex-start; gap: 12px; }
+    .hg-step-num {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.84rem; font-weight: 800; font-family: var(--font-en);
+      background: var(--white); color: var(--purple); border: 1px solid var(--grey-light);
+    }
+    .hg-roadmap-step.is-active .hg-step-num {
+      background: var(--purple); color: var(--white); border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(242, 111, 36, 0.2);
+    }
+    .hg-step-title { font-size: 0.92rem; font-weight: 800; color: var(--purple); line-height: 1.3; }
+    .hg-step-desc { font-size: 0.82rem; color: var(--grey-dark); margin: 2px 0 0; line-height: 1.5; }
+
+    /* Elevated Pure White Workspace Card */
+    .hg-workspace-card {
+      background: var(--white); border: 1px solid var(--grey-light); border-radius: 20px;
+      padding: 24px 26px; box-shadow: var(--shadow-float);
+    }
+
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      background: var(--white); border: 1px solid var(--grey-light); color: var(--purple);
+      font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+    }
+    .pill.price { border-color: var(--orange); color: var(--purple); background: var(--orange-soft); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px; }
+    .field label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--purple); margin-bottom: 6px; }
+    .field input, .field select {
+      width: 100%; min-height: 46px; padding: 10px 13px; border-radius: 10px;
+      border: 1px solid var(--grey-light); background: var(--white); color: var(--purple);
+      font-size: 0.94rem; font-family: inherit; caret-color: var(--orange);
+      transition: border-color 180ms var(--ease-out-expo), box-shadow 180ms var(--ease-out-expo);
+    }
+    .field input::placeholder { color: var(--grey-dark); opacity: 0.8; }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(57, 55, 71, 0.11);
+    }
 
     .vip-row {
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(209, 209, 209, 0.18);
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--grey-light);
     }
     .vip-row input {
-      max-width: 240px; padding: 8px 12px; border-radius: 8px; border: 1px solid #555269;
-      background: var(--purple-dark); color: var(--white); font-size: 0.86rem; text-transform: uppercase;
+      max-width: 240px; min-height: 42px; padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--grey-light); background: var(--white); color: var(--purple);
+      font-size: 0.88rem; text-transform: uppercase;
     }
 
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    button { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.15s; font-family: var(--font-ar); }
-    .btn-orange { background: var(--orange); color: var(--white); }
-    .btn-orange:hover { background: var(--orange-hover); }
-    .btn-white { background: var(--white); color: var(--purple); }
-    .btn-white:hover { background: var(--grey-light); }
-    .btn-outline { background: transparent; color: var(--white); border: 1px solid var(--grey-light); }
-    .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--grey-light); }
+    button {
+      border: 0; border-radius: 11px; padding: 11px 20px; min-height: 44px; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer; transition: 180ms var(--ease-out-expo); font-family: inherit;
+    }
+    .btn-orange {
+      background: var(--orange); color: var(--white); font-weight: 800;
+      box-shadow: 0 10px 24px -10px rgba(242, 111, 36, 0.42);
+    }
+    .btn-orange:hover { filter: brightness(0.94); transform: translateY(-1px); }
+    .btn-white { background: var(--white); color: var(--purple); border: 1px solid var(--grey-light); }
+    .btn-white:hover { border-color: var(--purple); background: var(--grey-bg); }
+    .btn-outline { background: var(--white); color: var(--purple); border: 1px solid var(--grey-light); }
+    .btn-outline:hover { border-color: var(--orange); color: var(--purple); }
+
+    /* DISC C — Calm Collapsible Astronomical Precision Proof */
+    .hg-precision-note {
+      margin-top: 16px; background: var(--white); border: 1px solid var(--grey-light);
+      border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-card);
+    }
+    .hg-precision-note summary {
+      list-style: none; cursor: pointer; padding: 14px 20px; display: flex;
+      justify-content: space-between; align-items: center; gap: 12px;
+      font-size: 0.9rem; font-weight: 700; color: var(--purple);
+    }
+    .hg-precision-note summary::-webkit-details-marker { display: none; }
+    .hg-precision-body {
+      padding: 12px 20px 16px; border-top: 1px solid var(--grey-light);
+      font-size: 0.86rem; color: var(--grey-dark); line-height: 1.7;
+    }
 
     /* Checkout Panel */
     .checkout-panel {
       background: var(--white);
-      border: 2px solid var(--orange);
+      border: 1.5px solid var(--orange);
       border-radius: 16px;
       padding: 22px 24px;
       margin-bottom: 22px;
-      box-shadow: 0 8px 24px rgba(242, 79, 38, 0.12);
+      box-shadow: var(--shadow-card);
     }
     .checkout-grid { display: grid; grid-template-columns: 230px 1fr; gap: 22px; align-items: center; }
     @media (max-width: 720px) { .checkout-grid { grid-template-columns: 1fr; } }
@@ -164,10 +303,10 @@
       font-family: var(--font-en);
     }
     .section-note {
-      background: var(--grey-bg); border-left: 4px solid var(--orange); padding: 12px 14px;
-      border-radius: 8px; font-size: 0.9rem; color: var(--purple); margin-bottom: 16px;
+      background: var(--grey-bg); border: 1px solid var(--grey-light); padding: 13px 16px;
+      border-radius: 12px; font-size: 0.9rem; color: var(--purple); margin-bottom: 16px;
     }
-    .report[dir="rtl"] .section-note { border-left: 0; border-right: 4px solid var(--orange); }
+    .report[dir="rtl"] .section-note { border: 1px solid var(--grey-light); }
 
     /* Natal Wheel + Legend */
     .wheel-layout { display: grid; grid-template-columns: minmax(280px, 430px) 1fr; gap: 22px; align-items: center; }
@@ -196,9 +335,9 @@
     .core-card h3 { margin: 0 0 4px; font-size: 1.06rem; color: var(--purple); }
     .who-sees { font-size: 0.82rem; color: var(--grey-dark); margin-bottom: 10px; }
     .energy-box { border-radius: 10px; padding: 11px 13px; margin-top: 10px; font-size: 0.88rem; border: 1px solid var(--grey-light); }
-    .energy-bal { background: var(--white); border-inline-start: 4px solid var(--purple); }
-    .energy-high { background: var(--orange-soft); border-inline-start: 4px solid var(--orange); }
-    .energy-low { background: var(--grey-bg); border-inline-start: 4px solid var(--grey-dark); }
+    .energy-bal { background: var(--white); border-color: var(--purple); }
+    .energy-high { background: var(--orange-soft); border-color: var(--orange); }
+    .energy-low { background: var(--grey-bg); border-color: var(--grey-light); }
     .energy-title { font-weight: 700; font-size: 0.84rem; margin-bottom: 3px; color: var(--purple); }
     .example-line { margin-top: 6px; color: var(--grey-dark); font-size: 0.84rem; }
 
@@ -265,11 +404,16 @@
 
     /* Google Sign-In & Saved Reports Bar */
     .auth-bar {
-      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(209, 209, 209, 0.2);
+      display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      margin-bottom: 16px; padding: 12px 16px; border-radius: 12px;
+      background: var(--grey-bg); border: 1px solid var(--grey-light);
     }
-    .btn-google { background: #FFFFFF; color: #393747; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; }
-    .btn-google:hover { background: #f0f0f2; }
+    .btn-google {
+      background: var(--white); color: var(--purple); border: 1px solid var(--grey-light);
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 700; min-height: 40px;
+    }
+    .btn-google:hover { border-color: var(--purple); background: var(--white); }
     .saved-panel {
       background: var(--white); border: 1px solid var(--grey-light); border-radius: 14px;
       padding: 12px 18px; margin-bottom: 18px; display: none;
@@ -314,8 +458,9 @@
       font-family: inherit; font-size: 0.9rem; color: var(--purple);
     }
     .support-bar {
-      margin-top: 22px; background: #fffaf8; border: 1.5px dashed var(--orange); border-radius: 14px;
-      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin-top: 24px; background: var(--white); border: 1px solid var(--grey-light); border-radius: 16px;
+      padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      box-shadow: var(--shadow-card);
     }
 
     /* Payment Confirmation Receipt Modal */
@@ -342,50 +487,59 @@
     .pay-receipt div { display: flex; justify-content: space-between; margin: 4px 0; gap: 10px; }
 
     /* Mode Tabs (Asset #1 Single Profile | Asset #2 Compatibility Guide) */
-    .mode-tabs { display: flex; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
-    .mode-tab {
-      background: rgba(255,255,255,0.1); color: #D1D1D1; border: 1px solid rgba(255,255,255,0.22);
-      padding: 9px 18px; border-radius: 999px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    .mode-tabs {
+      display: inline-flex; gap: 6px; margin: 0 0 20px; flex-wrap: wrap;
+      background: var(--grey-bg); border: 1px solid var(--grey-light); padding: 4px; border-radius: 12px;
     }
-    .mode-tab.active { background: var(--orange); color: #FFFFFF; border-color: var(--orange); }
-    .match-box-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 10px; }
-    .person-subbox { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 14px; }
-    .person-subbox h4 { margin: 0 0 10px; color: #FFFFFF; font-size: 0.95rem; }
+    .mode-tab {
+      background: transparent; color: var(--grey-dark); border: 0;
+      padding: 9px 18px; border-radius: 9px; font-size: 0.9rem; font-weight: 700; cursor: pointer; min-height: 42px;
+    }
+    .mode-tab:hover { color: var(--purple); }
+    .mode-tab.active { background: var(--purple); color: var(--white); }
+    .match-box-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-top: 14px; }
+    .person-subbox { background: var(--grey-bg); border: 1px solid var(--grey-light); border-radius: 14px; padding: 16px; }
+    .person-subbox h4 { margin: 0 0 10px; color: var(--purple); font-size: 0.96rem; font-weight: 800; }
     .gain-card {
-      background: linear-gradient(180deg, #fffaf8 0%, #ffffff 100%);
+      background: var(--white);
       border: 1.5px solid var(--orange); border-radius: 12px; padding: 16px 18px; break-inside: avoid;
     }
     .gain-card .gain-tag { display: inline-block; background: var(--orange); color: #fff; font-size: 0.74rem; padding: 2px 10px; border-radius: 999px; font-weight: 700; margin-bottom: 6px; }
     .gain-card h4 { margin: 0 0 6px; color: var(--purple); font-size: 1rem; }
     .gain-card p { margin: 0; font-size: 0.9rem; color: var(--purple); }
 
-    /* Universal Wallet Balance Bar + Top-Up Packs */
+    /* Universal Wallet Balance Bar + Top-Up Packs (Dark Charcoal Anchor keeps dynamic white chips crisp) */
     .wallet-bar {
       display: none; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 12px; padding: 10px 14px; margin: 0 0 14px;
+      background: var(--purple); border: 1px solid var(--purple); color: var(--white);
+      border-radius: 12px; padding: 11px 16px; margin: 0 0 16px;
     }
     .wallet-items { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .wallet-chip {
-      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
       border-radius: 999px; padding: 5px 12px; font-size: 0.84rem; color: #FFFFFF; font-weight: 700;
     }
-    .wallet-chip.highlight { background: rgba(242,79,38,0.22); border-color: #F24F26; }
+    .wallet-chip.highlight { background: rgba(242,111,36,0.24); border-color: var(--orange); }
     .pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 6px 0 12px; }
     .pack-card {
-      border: 2px solid var(--grey-light); border-radius: 12px; padding: 12px 14px; background: #fff;
+      border: 1.5px solid var(--grey-light); border-radius: 12px; padding: 12px 14px; background: #fff;
       cursor: pointer; text-align: start; transition: 0.15s; position: relative;
     }
     .pack-card:hover { border-color: var(--orange); }
-    .pack-card.selected { border-color: var(--orange); background: #fff6f3; box-shadow: 0 4px 14px rgba(242,79,38,0.15); }
+    .pack-card.selected { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 4px 14px rgba(242,111,36,0.14); }
     .pack-badge {
       display: inline-block; background: var(--orange); color: #fff; font-size: 0.7rem;
       padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-bottom: 4px;
     }
 
+    @media (max-width: 900px) {
+      .hg-hero-grid { grid-template-columns: 1fr; gap: 24px; padding: 28px 0 24px; }
+      .hg-hero-copy { padding-inline-end: 0; }
+      .hg-roadmap-list { grid-template-columns: 1fr; gap: 12px; }
+    }
     @media (max-width: 640px) {
-      body { padding: 10px 8px 40px; }
-      .control-bar { padding: 16px 14px; }
+      body { padding: 0 14px 48px; }
+      .hg-workspace-card { padding: 18px 16px; }
       .report { padding: 18px 14px; border-radius: 14px; }
       .section { margin-top: 22px; padding-top: 16px; }
       .section-title { font-size: 1.06rem; }
@@ -398,7 +552,7 @@
     @media print {
       body { background: #ffffff; padding: 0; font-size: 10.5pt; line-height: 1.62; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .container { max-width: 100%; margin: 0; padding: 0; }
-      .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel, .support-bar, #seo-footer, .no-print { display: none !important; }
+      .control-bar, .x402-panel, .agent-panel, .checkout-panel, .saved-panel, .support-bar, #seo-footer, .margin-pattern-left, .margin-pattern-right, .hg-precision-note, .no-print { display: none !important; }
       .report { border: 0; box-shadow: none; padding: 0; border-radius: 0; }
       .section { margin-top: 16px; padding-top: 12px; break-inside: auto; page-break-inside: auto; }
       .section-title, .section h2 {
@@ -425,127 +579,232 @@
   </style>
 </head>
 <body>
+  <div class="margin-pattern-left no-print" aria-hidden="true"></div>
+  <div class="margin-pattern-right no-print" aria-hidden="true"></div>
+
   <div class="container">
     <div class="control-bar" id="control-bar" dir="rtl">
-      <div class="auth-bar" id="auth-bar">
-        <span id="auth-user-info" style="font-size:0.88rem;color:#FFFFFF;font-weight:600;">🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!</span>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">دخول بـ Google (تجربة مجانية) / Sign in</button>
-          <button class="btn-outline" id="btn-google-logout" style="display:none;padding:7px 12px;font-size:0.8rem;" onclick="signOutGoogle()">خروج / Sign Out</button>
-        </div>
-      </div>
-
-      <div class="wallet-bar" id="wallet-bar"></div>
-
-      <div class="mode-tabs">
-        <button id="tab-single" class="mode-tab active" onclick="switchAppMode('single')">تحليل شخصية فردية</button>
-        <button id="tab-match" class="mode-tab" onclick="switchAppMode('match')">✨ توافق شخصين ودليل العلاقة (جديد)</button>
-      </div>
-
-      <div class="control-head">
-        <h1 id="hero-title">تحليل الشخصية الشامل من البرج والخريطة الفلكية</h1>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <a href="/sample" id="btn-view-sample" style="display:inline-flex;align-items:center;gap:5px;background:#F24F26;color:#fff;text-decoration:none;border-radius:8px;padding:6px 13px;font-size:0.8rem;font-weight:800;">👁️ شاهد مثالاً حقيقياً (تقرير ناصر)</a>
-          <button class="btn-outline" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;padding:5px 12px;font-size:0.8rem;border-color:#F24F26;color:#ffb8a3;">📲 تثبيت التطبيق / Install</button>
+      <!-- Top Calm Brand Header -->
+      <header class="hg-header">
+        <a href="/" class="hg-brand" aria-label="HotGraphic Zodiac">
+          <svg width="40" height="40" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+            <circle cx="21" cy="21" r="19.5" stroke="#393747" stroke-width="1.5" />
+            <circle cx="21" cy="21" r="12.5" stroke="#D1D1D1" stroke-width="1.2" stroke-dasharray="2 2.5" />
+            <circle cx="21" cy="21" r="8" fill="#393747" />
+            <path d="M21 7.5 L22.6 19.4 L34.5 21 L22.6 22.6 L21 34.5 L19.4 22.6 L7.5 21 L19.4 19.4 Z" fill="#F26F24" />
+            <circle cx="21" cy="21" r="2.2" fill="#FFFFFF" />
+          </svg>
+          <span>
+            <span class="hg-brand-name" id="hg-brand-name">خريطة HotGraphic الفلكية</span>
+            <span class="hg-brand-sub" id="hg-brand-sub">تحليل الشخصية وتوافق شخصين</span>
+          </span>
+        </a>
+        <div class="hg-header-actions">
+          <div class="hg-lang-switch" role="group" aria-label="Language">
+            <button type="button" class="hg-lang-btn active" id="hg-lang-ar" onclick="document.getElementById('language').value='ar'; applyUiLanguage(); renderZodiacPublicReviews();">العربية</button>
+            <button type="button" class="hg-lang-btn" id="hg-lang-en" onclick="document.getElementById('language').value='en'; applyUiLanguage(); renderZodiacPublicReviews();">English</button>
+          </div>
+          <button class="btn-outline" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;padding:6px 13px;min-height:38px;font-size:0.82rem;border-color:#D1D1D1;color:#393747;">تثبيت التطبيق / Install</button>
           <div class="pill-row" id="meta"></div>
         </div>
-      </div>
-      <p class="hero-cta" id="hero-cta">أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!</p>
-      <div class="form-grid" id="single-form-grid">
-        <div class="field">
-          <label id="lbl-name">اسم الشخص *</label>
-          <input id="full_name" placeholder="مثال: ناصر" autocomplete="off" />
+      </header>
+
+      <!-- Golden Ratio 61.8% / 38.2% Calm Hero -->
+      <section class="hg-hero-grid" aria-labelledby="hero-title">
+        <div class="hg-hero-copy">
+          <div class="control-head">
+            <h1 id="hero-title">تحليل الشخصية الشامل من البرج والخريطة الفلكية</h1>
+          </div>
+          <p class="hero-cta" id="hero-cta">أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!</p>
+          <div class="hg-hero-actions">
+            <a href="/sample" id="btn-view-sample" class="hg-sample-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>شاهد مثالاً حقيقياً (تقرير ناصر)</span>
+            </a>
+          </div>
         </div>
-        <div class="field">
-          <label id="lbl-gender">الجنس *</label>
-          <select id="gender">
-            <option value="male">ذكر / Male</option>
-            <option value="female">أنثى / Female</option>
-          </select>
+
+        <div class="hg-focal-stage" aria-hidden="true">
+          <svg class="hg-compass-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="hg-orbit-outer">
+              <circle cx="130" cy="130" r="105" stroke="#D1D1D1" stroke-width="1.35" />
+              <circle cx="130" cy="130" r="97" stroke="#F26F24" stroke-opacity="0.36" stroke-width="1" stroke-dasharray="3 6" />
+              <g stroke="#737373" stroke-opacity="0.6" stroke-width="1.15" stroke-linecap="round">
+                <line x1="130" y1="22" x2="130" y2="30" /><line x1="184" y1="36.5" x2="180" y2="43.4" /><line x1="223.5" y1="76" x2="216.6" y2="80" />
+                <line x1="238" y1="130" x2="230" y2="130" /><line x1="223.5" y1="184" x2="216.6" y2="180" /><line x1="184" y1="223.5" x2="180" y2="216.6" />
+                <line x1="130" y1="238" x2="130" y2="230" /><line x1="76" y1="223.5" x2="80" y2="216.6" /><line x1="36.5" y1="184" x2="43.4" y2="180" />
+                <line x1="22" y1="130" x2="30" y2="130" /><line x1="36.5" y1="76" x2="43.4" y2="80" /><line x1="76" y1="36.5" x2="80" y2="43.4" />
+              </g>
+              <circle cx="184" cy="39" r="4" fill="#F26F24" />
+              <circle cx="48" cy="196" r="3.5" fill="#393747" />
+            </g>
+            <g class="hg-orbit-inner">
+              <circle cx="130" cy="130" r="65" fill="#FFFFFF" stroke="#393747" stroke-opacity="0.28" stroke-width="1.4" />
+              <polygon points="130,68 183.7,161 76.3,161" stroke="#D1D1D1" stroke-width="1.2" fill="none" />
+              <circle cx="130" cy="65" r="3.5" fill="#393747" />
+              <circle cx="183.7" cy="161" r="3.5" fill="#F26F24" />
+              <circle cx="76.3" cy="161" r="3" fill="#737373" />
+            </g>
+            <circle cx="130" cy="130" r="40" fill="#393747" />
+            <circle cx="130" cy="130" r="35" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="0.9" />
+            <path d="M130 97 L134.2 125.8 L163 130 L134.2 134.2 L130 163 L125.8 134.2 L97 130 L125.8 125.8 Z" fill="#F26F24" />
+            <circle cx="130" cy="130" r="5" fill="#FFFFFF" />
+            <circle cx="130" cy="130" r="2.2" fill="#393747" />
+          </svg>
         </div>
-        <div class="field">
-          <label id="lbl-date">تاريخ الميلاد *</label>
-          <input id="birth_date" type="date" />
-        </div>
-        <div class="field">
-          <label id="lbl-city">المدينة والدولة (أقرب مدينة)</label>
-          <input id="birth_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label id="lbl-lang">لغة التقرير / Language</label>
-          <select id="language" onchange="applyUiLanguage()">
-            <option value="ar">العربية (Arabic)</option>
-            <option value="en">English</option>
-          </select>
-        </div>
+      </section>
+
+      <!-- DISC S: Calm 3-Step Roadmap -->
+      <div class="hg-roadmap" aria-label="Steps">
+        <ol class="hg-roadmap-list">
+          <li class="hg-roadmap-step is-active">
+            <span class="hg-step-num">1</span>
+            <div>
+              <div class="hg-step-title" id="hg-step1-t">بيانات الميلاد</div>
+              <p class="hg-step-desc" id="hg-step1-d">أدخل الاسم وتاريخ الميلاد وأقرب مدينة خلال ثوانٍ.</p>
+            </div>
+          </li>
+          <li class="hg-roadmap-step">
+            <span class="hg-step-num">2</span>
+            <div>
+              <div class="hg-step-title" id="hg-step2-t">الخريطة الفلكية الفورية</div>
+              <p class="hg-step-desc" id="hg-step2-d">قراءة كاملة لـ 10 كواكب و12 بيتاً ونقاط القوة والتعامل.</p>
+            </div>
+          </li>
+          <li class="hg-roadmap-step">
+            <span class="hg-step-num">3</span>
+            <div>
+              <div class="hg-step-title" id="hg-step3-t">المستشار الذكي وتصدير PDF</div>
+              <p class="hg-step-desc" id="hg-step3-d">اسأل المستشار الذكي عن النتائج أو احفظ التقرير التنفيذي.</p>
+            </div>
+          </li>
+        </ol>
       </div>
 
-      <div id="match-form-wrap" style="display:none;">
-        <div class="form-grid" style="margin-bottom:10px;">
+      <!-- Elevated Pure White Workspace Card -->
+      <div class="hg-workspace-card">
+        <div class="auth-bar" id="auth-bar">
+          <span id="auth-user-info" style="font-size:0.88rem;color:#393747;font-weight:700;">🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">دخول بـ Google (تجربة مجانية) / Sign in</button>
+            <button class="btn-outline" id="btn-google-logout" style="display:none;padding:7px 14px;min-height:38px;font-size:0.82rem;" onclick="signOutGoogle()">خروج / Sign Out</button>
+          </div>
+        </div>
+
+        <div class="wallet-bar" id="wallet-bar"></div>
+
+        <div class="mode-tabs">
+          <button id="tab-single" class="mode-tab active" onclick="switchAppMode('single')">تحليل شخصية فردية</button>
+          <button id="tab-match" class="mode-tab" onclick="switchAppMode('match')">✨ توافق شخصين ودليل العلاقة (جديد)</button>
+        </div>
+
+        <div class="form-grid" id="single-form-grid">
           <div class="field">
-            <label id="lbl-rel">نوع العلاقة / Relationship Type *</label>
-            <select id="rel_type">
-              <option value="" selected disabled>-- اختر نوع العلاقة / Select Relationship Type --</option>
-              <option value="love">الزواج والعلاقة العاطفية / Love & Marriage</option>
-              <option value="family">العلاقة العائلية / Family</option>
-              <option value="friendship">الصداقة / Friendship</option>
-              <option value="work">العمل والشراكة المهنية / Work & Business</option>
-              <option value="general">فهم عام للعلاقة / General</option>
+            <label id="lbl-name">اسم الشخص *</label>
+            <input id="full_name" placeholder="مثال: ناصر" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label id="lbl-gender">الجنس *</label>
+            <select id="gender">
+              <option value="male">ذكر / Male</option>
+              <option value="female">أنثى / Female</option>
             </select>
           </div>
           <div class="field">
-            <label id="lbl-lang-match">لغة التقرير / Language</label>
-            <select id="language_match" onchange="document.getElementById('language').value=this.value; applyUiLanguage();">
+            <label id="lbl-date">تاريخ الميلاد *</label>
+            <input id="birth_date" type="date" />
+          </div>
+          <div class="field">
+            <label id="lbl-city">المدينة والدولة (أقرب مدينة)</label>
+            <input id="birth_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label id="lbl-lang">لغة التقرير / Language</label>
+            <select id="language" onchange="applyUiLanguage()">
               <option value="ar">العربية (Arabic)</option>
               <option value="en">English</option>
             </select>
           </div>
         </div>
-        <div class="match-box-grid">
-          <div class="person-subbox">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <h4 id="lbl-pa" style="margin:0;">الشخص الأول / Person A</h4>
-              <select id="pick-saved-a" onchange="fillPersonFromSaved('a', this.value)" style="display:none;width:auto;padding:5px 8px;font-size:0.78rem;background:#2c2a38;color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:6px;"></select>
+
+        <div id="match-form-wrap" style="display:none;">
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="field">
+              <label id="lbl-rel">نوع العلاقة / Relationship Type *</label>
+              <select id="rel_type">
+                <option value="" selected disabled>-- اختر نوع العلاقة / Select Relationship Type --</option>
+                <option value="love">الزواج والعلاقة العاطفية / Love & Marriage</option>
+                <option value="family">العلاقة العائلية / Family</option>
+                <option value="friendship">الصداقة / Friendship</option>
+                <option value="work">العمل والشراكة المهنية / Work & Business</option>
+                <option value="general">فهم عام للعلاقة / General</option>
+              </select>
             </div>
-            <div class="form-grid">
-              <div class="field"><label>الاسم / Name *</label><input id="pa_name" placeholder="مثال: طارق" autocomplete="off" /></div>
-              <div class="field"><label>الجنس / Gender</label><select id="pa_gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select></div>
-              <div class="field"><label>تاريخ الميلاد / Birth Date *</label><input id="pa_date" type="date" /></div>
-              <div class="field"><label>المدينة والدولة / City</label><input id="pa_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" /></div>
+            <div class="field">
+              <label id="lbl-lang-match">لغة التقرير / Language</label>
+              <select id="language_match" onchange="document.getElementById('language').value=this.value; applyUiLanguage(); renderZodiacPublicReviews();">
+                <option value="ar">العربية (Arabic)</option>
+                <option value="en">English</option>
+              </select>
             </div>
           </div>
-          <div class="person-subbox">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <h4 id="lbl-pb" style="margin:0;">الشخص الثاني / Person B</h4>
-              <select id="pick-saved-b" onchange="fillPersonFromSaved('b', this.value)" style="display:none;width:auto;padding:5px 8px;font-size:0.78rem;background:#2c2a38;color:#fff;border:1px solid rgba(255,255,255,0.28);border-radius:6px;"></select>
+          <div class="match-box-grid">
+            <div class="person-subbox">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <h4 id="lbl-pa" style="margin:0;">الشخص الأول / Person A</h4>
+                <select id="pick-saved-a" onchange="fillPersonFromSaved('a', this.value)" style="display:none;width:auto;min-height:34px;padding:5px 10px;font-size:0.78rem;background:#FFFFFF;color:#393747;border:1px solid #D1D1D1;border-radius:8px;"></select>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label>الاسم / Name *</label><input id="pa_name" placeholder="مثال: طارق" autocomplete="off" /></div>
+                <div class="field"><label>الجنس / Gender</label><select id="pa_gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select></div>
+                <div class="field"><label>تاريخ الميلاد / Birth Date *</label><input id="pa_date" type="date" /></div>
+                <div class="field"><label>المدينة والدولة / City</label><input id="pa_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" /></div>
+              </div>
             </div>
-            <div class="form-grid">
-              <div class="field"><label>الاسم / Name *</label><input id="pb_name" placeholder="مثال: سارة" autocomplete="off" /></div>
-              <div class="field"><label>الجنس / Gender</label><select id="pb_gender"><option value="female">أنثى / Female</option><option value="male">ذكر / Male</option></select></div>
-              <div class="field"><label>تاريخ الميلاد / Birth Date *</label><input id="pb_date" type="date" /></div>
-              <div class="field"><label>المدينة والدولة / City</label><input id="pb_city" placeholder="مثال: جدة، السعودية" autocomplete="off" /></div>
+            <div class="person-subbox">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <h4 id="lbl-pb" style="margin:0;">الشخص الثاني / Person B</h4>
+                <select id="pick-saved-b" onchange="fillPersonFromSaved('b', this.value)" style="display:none;width:auto;min-height:34px;padding:5px 10px;font-size:0.78rem;background:#FFFFFF;color:#393747;border:1px solid #D1D1D1;border-radius:8px;"></select>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label>الاسم / Name *</label><input id="pb_name" placeholder="مثال: سارة" autocomplete="off" /></div>
+                <div class="field"><label>الجنس / Gender</label><select id="pb_gender"><option value="female">أنثى / Female</option><option value="male">ذكر / Male</option></select></div>
+                <div class="field"><label>تاريخ الميلاد / Birth Date *</label><input id="pb_date" type="date" /></div>
+                <div class="field"><label>المدينة والدولة / City</label><input id="pb_city" placeholder="مثال: جدة، السعودية" autocomplete="off" /></div>
+              </div>
             </div>
           </div>
         </div>
+
+        <div id="form-error" style="color:#F26F24;font-weight:700;font-size:0.88rem;margin-top:10px;display:none;"></div>
+
+        <div class="vip-row" id="vip-row" style="display:none;">
+          <input id="vip_code" placeholder="كود التفعيل / VIP Code" />
+          <button class="btn-white" onclick="redeemVipCode()">تفعيل الكود / Unlock</button>
+          <span id="vip-status" style="font-size:0.82rem;color:#737373;"></span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-orange" id="btn-free" onclick="generateReport()">أنشئ تقرير تحليل الشخصية الآن (مجاناً)</button>
+          <button class="btn-orange" id="btn-use-credit" style="display:none;" onclick="generateWithCredit()">استخدم رصيد (1) — أنشئ التقرير الآن</button>
+          <button class="btn-orange" id="btn-use-match" style="display:none;" onclick="generateMatchWithCredit()">أنشئ دليل التوافق الآن</button>
+          <button class="btn-orange" id="btn-buy-card" style="display:none;" onclick="startCardCheckout()">شراء التقرير بالبطاقة / Apple Pay</button>
+          <button class="btn-outline" id="btn-checkout" style="display:none;" onclick="startCheckout()">أو ادفع بـ Stellar USDC ($0.50)</button>
+          <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">تحميل / طباعة التقرير PDF</button>
+          <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">حفظ ملف الذكاء الاصطناعي (.md)</button>
+        </div>
       </div>
 
-      <div id="form-error" style="color:#ff8a6b;font-size:0.86rem;margin-top:8px;display:none;"></div>
-
-      <div class="vip-row" id="vip-row" style="display:none;">
-        <input id="vip_code" placeholder="كود التفعيل / VIP Code" />
-        <button class="btn-white" onclick="redeemVipCode()">تفعيل الكود / Unlock</button>
-        <span id="vip-status" style="font-size:0.82rem;color:#D1D1D1;"></span>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn-orange" id="btn-free" onclick="generateReport()">أنشئ تقرير تحليل الشخصية الآن (مجاناً)</button>
-        <button class="btn-orange" id="btn-use-credit" style="display:none;" onclick="generateWithCredit()">استخدم رصيد (1) — أنشئ التقرير الآن</button>
-        <button class="btn-orange" id="btn-use-match" style="display:none;" onclick="generateMatchWithCredit()">أنشئ دليل التوافق الآن</button>
-        <button class="btn-orange" id="btn-buy-card" style="display:none;" onclick="startCardCheckout()">شراء التقرير بالبطاقة / Apple Pay</button>
-        <button class="btn-outline" id="btn-checkout" style="display:none;" onclick="startCheckout()">أو ادفع بـ Stellar USDC ($0.50)</button>
-        <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">تحميل / طباعة التقرير PDF</button>
-        <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">حفظ ملف الذكاء الاصطناعي (.md)</button>
-      </div>
+      <!-- DISC C: Collapsible Technical Precision Note -->
+      <details class="hg-precision-note no-print">
+        <summary>
+          <span id="hg-prec-title">دقة الحساب الفلكي والمنهجية (10 كواكب · 12 بيتاً · التوقيت المحلي التاريخي)</span>
+          <span style="color:#F26F24;font-size:0.9rem;">▾</span>
+        </summary>
+        <div class="hg-precision-body" id="hg-prec-body">
+          تُحسب المواقع الكوكبية بدقة فلكية عبر محرك Astronomy-Engine المعاير (الشمس، القمر، عطارد، الزهرة، المريخ، المشتري، زحل، أورانوس، نبتون، وبلوتو) مع تصحيح تلقائي للمنطقة الزمنية التاريخية للمدينة، ولا يُخصم أي رصيد عند حدوث أي خطأ تقني.
+        </div>
+      </details>
     </div>
 
     <div id="saved-panel" class="saved-panel"></div>
@@ -567,7 +826,7 @@
 
     <footer id="seo-footer" dir="rtl" style="margin-top:22px;padding:18px 20px;background:#fff;border:1px solid #D1D1D1;border-radius:14px;font-size:0.84rem;color:#737373;text-align:center;">
       <div style="margin-bottom:10px;font-weight:700;color:#393747;">
-        <a href="/articles" style="color:#F24F26;text-decoration:none;margin:0 8px;">مقالات وأدلة تحليل الشخصية</a> ·
+        <a href="/articles" style="color:#F26F24;text-decoration:none;margin:0 8px;">مقالات وأدلة تحليل الشخصية</a> ·
         <a href="/zodiac/aries" style="color:#393747;text-decoration:none;margin:0 4px;">الحمل</a> ·
         <a href="/zodiac/taurus" style="color:#393747;text-decoration:none;margin:0 4px;">الثور</a> ·
         <a href="/zodiac/gemini" style="color:#393747;text-decoration:none;margin:0 4px;">الجوزاء</a> ·
@@ -760,7 +1019,7 @@
           <button type="button" class="btn-outline" style="color:#393747;border-color:#D1D1D1;" onclick="closeSupportModal()">${ar ? 'إغلاق' : 'Close'}</button>
         </div>
         <div style="margin-top:10px;font-size:0.78rem;color:#737373;text-align:center;">
-          ${ar ? 'أو راسلنا مباشرة عبر البريد:' : 'Or email us directly:'} <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#F24F26;">HotGraphic.KSA@gmail.com</a>
+          ${ar ? 'أو راسلنا مباشرة عبر البريد:' : 'Or email us directly:'} <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#F26F24;">HotGraphic.KSA@gmail.com</a>
         </div>
       `;
       backdrop.classList.add('open');
@@ -783,7 +1042,7 @@
         context: document.getElementById('sup-ctx')?.value || ''
       };
       if (!payload.message) {
-        status.style.color = '#F24F26';
+        status.style.color = '#F26F24';
         status.textContent = ar ? 'يرجى كتابة تفاصيل رسالتك أولاً.' : 'Please enter your message first.';
         return;
       }
@@ -803,7 +1062,7 @@
         document.getElementById('sup-msg').value = '';
         setTimeout(() => closeSupportModal(), 1800);
       } catch (err) {
-        status.style.color = '#F24F26';
+        status.style.color = '#F26F24';
         status.textContent = err.message;
       } finally {
         btn.disabled = false;
@@ -1086,7 +1345,7 @@
                 ${availablePacks.map(p => `
                   <div class="pack-card ${p.id === selectedPackId ? 'selected' : ''}" data-pack-id="${p.id}" onclick="selectCreditPack('${p.id}')">
                     ${(ar ? p.badgeAr : p.badgeEn) ? `<span class="pack-badge">${ar ? p.badgeAr : p.badgeEn}</span><br/>` : ''}
-                    <div style="font-size:1.15rem;font-weight:800;color:#F24F26;">${p.priceLabel}</div>
+                    <div style="font-size:1.15rem;font-weight:800;color:#F26F24;">${p.priceLabel}</div>
                     <div style="font-weight:800;color:#393747;font-size:0.95rem;">${ar ? p.titleAr : p.titleEn}</div>
                     <div style="font-size:0.78rem;color:#737373;margin-top:2px;">${ar ? p.subAr : p.subEn}</div>
                   </div>
@@ -1096,7 +1355,7 @@
                 ${ar ? `الباقة المختارة: ${activePack.titleAr} — ${activePack.priceLabel}` : `Selected Pack: ${activePack.titleEn} — ${activePack.priceLabel}`}
               </div>
               <div id="paypal-btn-container" style="max-width:420px;width:100%;"></div>
-              <div id="paypal-status" style="font-size:0.86rem;color:#F24F26;"></div>
+              <div id="paypal-status" style="font-size:0.86rem;color:#F26F24;"></div>
             </div>
           `;
           box.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1123,7 +1382,7 @@
               });
               const cap = await res.json();
               if (!res.ok || !cap.ok) {
-                if (statusEl) { statusEl.style.color = '#F24F26'; statusEl.textContent = cap.error || 'Payment capture error'; }
+                if (statusEl) { statusEl.style.color = '#F26F24'; statusEl.textContent = cap.error || 'Payment capture error'; }
                 return;
               }
               userCredits = Number(cap.totalCredits || userCredits + 1);
@@ -1142,11 +1401,11 @@
             },
             onError: (err) => {
               const statusEl = document.getElementById('paypal-status');
-              if (statusEl) { statusEl.style.color = '#F24F26'; statusEl.textContent = String(err?.message || err || 'PayPal checkout error'); }
+              if (statusEl) { statusEl.style.color = '#F26F24'; statusEl.textContent = String(err?.message || err || 'PayPal checkout error'); }
             }
           }).render('#paypal-btn-container');
         } catch (err) {
-          box.innerHTML = `<div class="checkout-panel" style="color:#F24F26;">${err.message}</div>`;
+          box.innerHTML = `<div class="checkout-panel" style="color:#F26F24;">${err.message}</div>`;
         }
         return;
       }
@@ -1159,7 +1418,7 @@
       });
       const data = await res.json();
       if (!res.ok || !data.checkoutUrl) {
-        box.innerHTML = `<div class="checkout-panel" style="color:#F24F26;">${data.error || 'Checkout error'}</div>`;
+        box.innerHTML = `<div class="checkout-panel" style="color:#F26F24;">${data.error || 'Checkout error'}</div>`;
         return;
       }
       window.location.href = data.checkoutUrl;
@@ -1202,7 +1461,7 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        root.innerHTML = `<div class="report" style="color:#F24F26;">${data.error}</div>`;
+        root.innerHTML = `<div class="report" style="color:#F26F24;">${data.error}</div>`;
         return;
       }
       userCredits = Number(data.remainingCredits || 0);
@@ -1287,7 +1546,7 @@
       }
       const data = await res.json();
       if (!res.ok) {
-        root.innerHTML = `<div class="report" dir="${ar ? 'rtl' : 'ltr'}" style="color:#F24F26;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>${data.error}</span><div style="display:flex;gap:8px;flex-wrap:wrap;">${data.retryable ? `<button type="button" class="btn-orange" onclick="generateMatchWithCredit()">↻ ${ar ? 'إعادة المحاولة الآن' : 'Retry Now'}</button>` : ''}<button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openSupportModal('report')">💬 ${ar ? 'تواصل مع الدعم' : 'Contact Support'}</button></div></div>`;
+        root.innerHTML = `<div class="report" dir="${ar ? 'rtl' : 'ltr'}" style="color:#F26F24;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>${data.error}</span><div style="display:flex;gap:8px;flex-wrap:wrap;">${data.retryable ? `<button type="button" class="btn-orange" onclick="generateMatchWithCredit()">↻ ${ar ? 'إعادة المحاولة الآن' : 'Retry Now'}</button>` : ''}<button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openSupportModal('report')">💬 ${ar ? 'تواصل مع الدعم' : 'Contact Support'}</button></div></div>`;
         return;
       }
       if (data.remainingCredits !== undefined) userCredits = Number(data.remainingCredits);
@@ -1310,7 +1569,7 @@
         if (!res.ok || !data.report) throw new Error(data.error || 'Could not load example');
         renderCompatibilityReport(data.report, true);
       } catch (err) {
-        root.innerHTML = `<div class="report" style="color:#F24F26;">${err.message}</div>`;
+        root.innerHTML = `<div class="report" style="color:#F26F24;">${err.message}</div>`;
       }
     };
 
@@ -1331,14 +1590,14 @@
 
       document.getElementById('report-root').innerHTML = `
         <article class="report" dir="${ar ? 'rtl' : 'ltr'}">
-          ${isExample ? `<div style="background:#fff3ef;border:1.5px solid #F24F26;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;"><strong>${ar ? '✨ مثال واقعي ملهم (الجوزاء الهوائي + الحوت المائي):' : '✨ Inspiring Real-Life Example (Gemini Air + Pisces Water):'}</strong> ${ar ? 'شاهد عمق ووضوح دليل التوافق والأمثلة العملية — ثم أدخل بياناتك بالأعلى لإنشاء دليلك الخاص!' : 'Explore how rich and practical your custom Relationship Guide is — then enter your own details above!'}</div>` : ''}
-          ${d.aiLive === false ? `<div style="background:#fff3ef;border:1.5px solid #F24F26;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span>⚠️ ${ar ? 'تعذّر توليد الصياغة التفصيلية بالذكاء الاصطناعي في هذه اللحظة فتم عرض الملخص الأساسي — اضغط إعادة المحاولة للحصول على التحليل العميق الكامل.' : 'Live AI narrative timed out briefly, so the basic summary is shown — click Retry for the full deep analysis.'}</span><button type="button" class="btn-orange" style="padding:7px 14px;font-size:0.82rem;" onclick="generateMatchWithCredit()">${ar ? '↻ إعادة المحاولة الآن' : '↻ Retry Full AI Report'}</button></div>` : ''}
+          ${isExample ? `<div style="background:#fff3ef;border:1.5px solid #F26F24;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;"><strong>${ar ? '✨ مثال واقعي ملهم (الجوزاء الهوائي + الحوت المائي):' : '✨ Inspiring Real-Life Example (Gemini Air + Pisces Water):'}</strong> ${ar ? 'شاهد عمق ووضوح دليل التوافق والأمثلة العملية — ثم أدخل بياناتك بالأعلى لإنشاء دليلك الخاص!' : 'Explore how rich and practical your custom Relationship Guide is — then enter your own details above!'}</div>` : ''}
+          ${d.aiLive === false ? `<div style="background:#fff3ef;border:1.5px solid #F26F24;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.88rem;color:#393747;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span>⚠️ ${ar ? 'تعذّر توليد الصياغة التفصيلية بالذكاء الاصطناعي في هذه اللحظة فتم عرض الملخص الأساسي — اضغط إعادة المحاولة للحصول على التحليل العميق الكامل.' : 'Live AI narrative timed out briefly, so the basic summary is shown — click Retry for the full deep analysis.'}</span><button type="button" class="btn-orange" style="padding:7px 14px;font-size:0.82rem;" onclick="generateMatchWithCredit()">${ar ? '↻ إعادة المحاولة الآن' : '↻ Retry Full AI Report'}</button></div>` : ''}
           <div style="margin-bottom:14px;">${d.headerSvg || ''}</div>
 
           <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
             <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pAJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personA?.name)}` : `Open Full Report for ${esc(d.personA?.name)}`}</button>
             <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pBJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personB?.name)}` : `Open Full Report for ${esc(d.personB?.name)}`}</button>
-            <button type="button" class="btn-outline" style="color:#F24F26;border-color:#F24F26;" onclick="downloadAiKnowledge()">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Agent File (.md)'}</button>
+            <button type="button" class="btn-outline" style="color:#F26F24;border-color:#F26F24;" onclick="downloadAiKnowledge()">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Agent File (.md)'}</button>
           </div>
 
           <div class="section-note" style="margin-bottom:18px;">${esc(d.disclaimer)}</div>
@@ -1346,7 +1605,7 @@
           <section class="section">
             <div class="section-title"><span class="section-num">1</span>${ar ? 'كيمياء الشخصية الرئيسية (الشخصية الخارجية والداخلية — الشمس والقمر)' : 'Core Character Chemistry (Outer & Inner Personality — Sun & Moon)'}</div>
             <div class="mars-box" style="margin-top:0;">
-              ${chem.badge ? `<div style="font-size:0.82rem;font-weight:700;color:#F24F26;margin-bottom:4px;">${esc(chem.badge)}</div>` : ''}
+              ${chem.badge ? `<div style="font-size:0.82rem;font-weight:700;color:#F26F24;margin-bottom:4px;">${esc(chem.badge)}</div>` : ''}
               <h3 style="color:#393747;margin:0 0 8px;">${esc(chem.headline)}</h3>
               <p style="margin:0;color:#393747;line-height:1.85;">${esc(chem.summary)}</p>
             </div>
@@ -1356,7 +1615,7 @@
             <div class="section-title"><span class="section-num">2</span>${ar ? 'نقاط التوازن والتناغم بينكما' : 'Balance & Natural Flow Between You'}</div>
             <div class="summary-grid">
               ${flowList.map(c => `
-                <div class="sum-card" style="border-top:3px solid #F24F26;">
+                <div class="sum-card" style="border-top:3px solid #F26F24;">
                   <h3>${esc(c.title)}</h3>
                   <p style="margin:0 0 10px;font-size:0.91rem;color:#393747;line-height:1.8;">${esc(c.explanation || c.advice)}</p>
                   ${c.example ? `<div class="merge-box" style="margin-top:6px;"><strong>${ar ? 'مثال واقعي:' : 'Real-life example:'}</strong> ${esc(c.example)}</div>` : ''}
@@ -1382,7 +1641,7 @@
             <div class="section-title"><span class="section-num">4</span>${ar ? `خلاصة مفاتيح التعامل مع ${esc(d.personA?.name)} و${esc(d.personB?.name)}` : `Essential Keys for ${esc(d.personA?.name)} & ${esc(d.personB?.name)}`}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="sum-card">
-                <h3 style="color:#F24F26;">${ar ? `كيف ${d.personB?.gender === 'female' ? 'تكسبين' : 'تكسب'} قلب وتقدير ${esc(d.personA?.name)}` : `How to Connect Best With ${esc(d.personA?.name)}`}</h3>
+                <h3 style="color:#F26F24;">${ar ? `كيف ${d.personB?.gender === 'female' ? 'تكسبين' : 'تكسب'} قلب وتقدير ${esc(d.personA?.name)}` : `How to Connect Best With ${esc(d.personA?.name)}`}</h3>
                 ${keysA.map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f0f0f2;">
                     <strong>${esc(x.title || x.area)}</strong>
@@ -1392,7 +1651,7 @@
                 `).join('')}
               </div>
               <div class="sum-card">
-                <h3 style="color:#F24F26;">${ar ? `كيف ${d.personA?.gender === 'female' ? 'تكسبين' : 'تكسب'} قلب وتقدير ${esc(d.personB?.name)}` : `How to Connect Best With ${esc(d.personB?.name)}`}</h3>
+                <h3 style="color:#F26F24;">${ar ? `كيف ${d.personA?.gender === 'female' ? 'تكسبين' : 'تكسب'} قلب وتقدير ${esc(d.personB?.name)}` : `How to Connect Best With ${esc(d.personB?.name)}`}</h3>
                 ${keysB.map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f0f0f2;">
                     <strong>${esc(x.title || x.area)}</strong>
@@ -1412,7 +1671,7 @@
                   <span class="gain-tag">${esc(g.area)}</span>
                   <h4>${esc(g.title)}</h4>
                   <p style="margin:0 0 8px;line-height:1.8;">${esc(g.detail)}</p>
-                  ${g.example ? `<div style="background:#ffffff;border:1px dashed #F24F26;border-radius:8px;padding:8px 10px;font-size:0.86rem;color:#393747;"><strong>${ar ? 'مثال واقعي:' : 'Real-life example:'}</strong> ${esc(g.example)}</div>` : ''}
+                  ${g.example ? `<div style="background:#ffffff;border:1px dashed #F26F24;border-radius:8px;padding:8px 10px;font-size:0.86rem;color:#393747;"><strong>${ar ? 'مثال واقعي:' : 'Real-life example:'}</strong> ${esc(g.example)}</div>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -1426,17 +1685,17 @@
                 <h3 style="color:#393747;">${ar ? `نقاط قوة نادرة في ${esc(d.personA?.name)} ${d.personB?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personB?.name)}` : `Rare Strengths in ${esc(d.personA?.name)} for ${esc(d.personB?.name)}`}</h3>
                 ${(d.giftsFromAToB || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #ececef;">
-                    <strong style="color:#F24F26;">✦ ${esc(x.title)}</strong>
+                    <strong style="color:#F26F24;">✦ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
                     ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
                   </div>
                 `).join('')}
               </div>
-              <div class="sum-card" style="border-top:3px solid #F24F26;background:#fffaf8;">
+              <div class="sum-card" style="border-top:3px solid #F26F24;background:#fffaf8;">
                 <h3 style="color:#393747;">${ar ? `نقاط قوة نادرة في ${esc(d.personB?.name)} ${d.personA?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personA?.name)}` : `Rare Strengths in ${esc(d.personB?.name)} for ${esc(d.personA?.name)}`}</h3>
                 ${(d.giftsFromBToA || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #f5e2dc;">
-                    <strong style="color:#F24F26;">✦ ${esc(x.title)}</strong>
+                    <strong style="color:#F26F24;">✦ ${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
                     ${x.example ? `<div style="font-size:0.84rem;color:#737373;margin-top:5px;"><em>${ar ? 'مثال:' : 'Example:'} ${esc(x.example)}</em></div>` : ''}
                   </div>
@@ -1528,6 +1787,21 @@
           ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!'
           : '🎁 Sign in with Google now for 2 Free Reports + 1 Free Compatibility Match!';
       }
+      document.documentElement.lang = ar ? 'ar' : 'en';
+      document.documentElement.dir = ar ? 'rtl' : 'ltr';
+      document.getElementById('hg-lang-ar')?.classList.toggle('active', ar);
+      document.getElementById('hg-lang-en')?.classList.toggle('active', !ar);
+      const setTxt = (id, a, e) => { const el = document.getElementById(id); if (el) el.textContent = ar ? a : e; };
+      setTxt('hg-brand-name', 'خريطة HotGraphic الفلكية', 'HotGraphic Zodiac');
+      setTxt('hg-brand-sub', 'تحليل الشخصية وتوافق شخصين', 'Natal Character Profile & Compatibility');
+      setTxt('hg-step1-t', 'بيانات الميلاد', 'Birth Details');
+      setTxt('hg-step1-d', 'أدخل الاسم وتاريخ الميلاد وأقرب مدينة خلال ثوانٍ.', 'Enter name, birth date, and nearest city in seconds.');
+      setTxt('hg-step2-t', 'الخريطة الفلكية الفورية', 'Instant Natal Chart');
+      setTxt('hg-step2-d', 'قراءة كاملة لـ 10 كواكب و12 بيتاً ونقاط القوة والتعامل.', 'Full 10-planet & 12-house profile with strengths & guidance.');
+      setTxt('hg-step3-t', 'المستشار الذكي وتصدير PDF', 'AI Advisor & Executive PDF');
+      setTxt('hg-step3-d', 'اسأل المستشار الذكي عن النتائج أو احفظ التقرير التنفيذي.', 'Ask the live AI advisor or save your print-ready PDF.');
+      setTxt('hg-prec-title', 'دقة الحساب الفلكي والمنهجية (10 كواكب · 12 بيتاً · التوقيت المحلي التاريخي)', 'Astronomical Precision & Methodology (10 Planets · 12 Houses · Local Timezone)');
+      setTxt('hg-prec-body', 'تُحسب المواقع الكوكبية بدقة فلكية عبر محرك Astronomy-Engine المعاير (الشمس، القمر، عطارد، الزهرة، المريخ، المشتري، زحل، أورانوس، نبتون، وبلوتو) مع تصحيح تلقائي للمنطقة الزمنية التاريخية للمدينة، ولا يُخصم أي رصيد عند حدوث أي خطأ تقني.', 'Planetary longitudes are calculated via the calibrated Astronomy-Engine (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, and Pluto) with automatic historical city timezone resolution — and zero credit deduction if any error occurs.');
       updateActionButtons();
     };
 
@@ -1558,7 +1832,7 @@
         const ar = document.getElementById('language').value === 'ar';
         document.getElementById('checkout-box').innerHTML = `
           <div class="checkout-panel" style="background:#fff3ef;">
-            <strong style="color:#F24F26;">${ar ? 'تم استلام دفعتك بنجاح!' : 'Payment Received!'}</strong>
+            <strong style="color:#F26F24;">${ar ? 'تم استلام دفعتك بنجاح!' : 'Payment Received!'}</strong>
             <span style="font-size:0.88rem;color:#393747;"> ${ar ? 'تمت إضافة الرصيد لحسابك — أدخل بيانات الشخص واضغط على إنشاء التقرير الآن.' : 'Your report credit has been added to your account — enter details above and generate now!'}</span>
           </div>
         `;
@@ -1630,7 +1904,7 @@
       });
       const order = await res.json();
       if (!res.ok) {
-        box.innerHTML = `<div class="checkout-panel" style="color:#F24F26;">${order.error}</div>`;
+        box.innerHTML = `<div class="checkout-panel" style="color:#F26F24;">${order.error}</div>`;
         return;
       }
 
@@ -1641,12 +1915,12 @@
           <div class="checkout-grid">
             <div class="qr-wrap">
               ${order.qrSvg}
-              <a href="${order.sep7Uri}" style="display:inline-block;margin-top:8px;color:#F24F26;font-size:0.84rem;font-weight:700;text-decoration:none;">Open in Stellar Wallet →</a>
+              <a href="${order.sep7Uri}" style="display:inline-block;margin-top:8px;color:#F26F24;font-size:0.84rem;font-weight:700;text-decoration:none;">Open in Stellar Wallet →</a>
             </div>
             <div>
               <div class="pay-detail"><strong>Amount:</strong> <span class="num">${order.amount} USDC</span> (Official Circle USDC)</div>
               <div class="pay-detail"><strong>Destination Wallet:</strong> <code class="num">${order.payTo}</code></div>
-              <div class="pay-detail"><strong>Required Memo (Text):</strong> <code class="num" style="font-size:1rem;color:#F24F26;font-weight:800;">${order.memo}</code></div>
+              <div class="pay-detail"><strong>Required Memo (Text):</strong> <code class="num" style="font-size:1rem;color:#F26F24;font-weight:800;">${order.memo}</code></div>
               <div class="btn-row" style="margin-top:12px;">
                 <button class="btn-orange" onclick="verifyOrder('${order.memo}')">I Paid — Verify &amp; Unlock Now</button>
                 <span id="pay-status" style="align-self:center;font-size:0.86rem;color:#737373;">Waiting for Stellar confirmation (~5s)...</span>
@@ -1679,7 +1953,7 @@
           vipSessionToken = null;
           document.getElementById('checkout-box').innerHTML = `
             <div class="checkout-panel" style="background:#fff3ef;">
-              <strong style="color:#F24F26;">Payment Confirmed On-Chain!</strong>
+              <strong style="color:#F26F24;">Payment Confirmed On-Chain!</strong>
               <span style="font-size:0.86rem;color:#393747;"> TX: <code class="num">${data.txHash.slice(0,16)}...</code> · ${data.chatCredits} AI Advisor questions unlocked below.</span>
             </div>
           `;
@@ -1705,7 +1979,7 @@
       });
       const d = await res.json();
       if (!res.ok) {
-        root.innerHTML = `<div class="report" style="color:#F24F26;">${d.error}</div>`;
+        root.innerHTML = `<div class="report" style="color:#F26F24;">${d.error}</div>`;
         return;
       }
       renderFullReport(d);
@@ -1907,7 +2181,7 @@
             </div>
           </section>
 
-          <section class="section no-print" style="background:#393747;color:#fff;border-radius:14px;padding:20px 22px;text-align:center;border-bottom:4px solid #F24F26;">
+          <section class="section no-print" style="background:#393747;color:#fff;border-radius:14px;padding:20px 22px;text-align:center;border-bottom:4px solid #F26F24;">
             <h3 style="margin:0 0 8px;color:#fff;font-size:1.12rem;">${d.language === 'ar' ? `✨ هل تريد مقارنة شخصية ${d.subject.name} مع شخص آخر؟` : `✨ Want to Compare ${d.subject.name} With Someone Else?`}</h3>
             <p style="margin:0 0 14px;color:#D1D1D1;font-size:0.9rem;">${d.language === 'ar' ? 'اكتشف كيمياء الشمس والقمر، نقاط التوازن، التحديات البسيطة، وفرص المكسب المشترك مع شريك الحياة أو صديق أو زميل عمل!' : 'Discover Sun & Moon chemistry, complementary balance, realistic tips, and mutual-gain opportunities with a partner, friend, or colleague!'}</p>
             <button type="button" class="btn-orange" onclick="compareSingleWithAnother(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? `قارن ${d.subject.name} مع شخص آخر الآن` : `Compare ${d.subject.name} With Another Person`}</button>
@@ -2064,7 +2338,9 @@
       el.dir = isAr ? 'rtl' : 'ltr';
       const sampleBtn = document.getElementById('btn-view-sample');
       if (sampleBtn) {
-        sampleBtn.textContent = isAr ? '👁️ شاهد مثالاً حقيقياً (تقرير ناصر)' : '👁️ View Real Sample (Nasser)';
+        const lbl = sampleBtn.querySelector('span');
+        const txt = isAr ? 'شاهد مثالاً حقيقياً (تقرير ناصر)' : 'View Real Sample (Nasser)';
+        if (lbl) lbl.textContent = txt; else sampleBtn.textContent = txt;
         sampleBtn.href = isAr ? '/sample' : '/sample?lang=en';
       }
       const sum = cachedZodiacReviews.summary || { count: 0 };
@@ -2072,10 +2348,10 @@
       const stars = (n) => '★'.repeat(Math.round(n || 5)) + '☆'.repeat(Math.max(0, 5 - Math.round(n || 5)));
 
       const sumBox = sum.count > 0 ? `
-        <div style="background:#393747;color:#fff;border-radius:14px;padding:15px 18px;margin-bottom:14px;border-inline-start:5px solid #F24F26;">
+        <div style="background:#393747;color:#fff;border-radius:14px;padding:15px 18px;margin-bottom:14px;border-inline-start:5px solid #F26F24;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div><span style="color:#fbbf24;font-size:1.2rem;">${stars(sum.avgRating)}</span> <strong>${sum.avgRating}/5</strong> · ${sum.count} ${isAr ? 'تقييم موثّق' : 'verified reviews'} · ${isAr ? 'نسبة الدقة' : 'Accuracy'} <strong>${sum.accuracyPct}%</strong></div>
-            <span style="background:rgba(242,79,38,0.22);color:#ffb8a3;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;">🤖 ${isAr ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
+            <span style="background:rgba(242,111,36,0.22);color:#ffb8a3;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:800;">🤖 ${isAr ? 'ملخص وكيل التقييمات الذكي' : 'AI Review Agent Consensus'}</span>
           </div>
           ${(isAr ? sum.summaryAr : sum.summaryEn) ? `<p style="margin:8px 0 0;color:#e2e8f0;font-size:0.9rem;">${escRev(isAr ? sum.summaryAr : sum.summaryEn)}</p>` : ''}
         </div>` : '';
@@ -2280,7 +2556,7 @@
         const reply = await res.json();
         const el = document.getElementById(pendingId);
         if (!res.ok) {
-          el.innerHTML = `<span style="color:#F24F26;">${reply.error}</span>`;
+          el.innerHTML = `<span style="color:#F26F24;">${reply.error}</span>`;
           return;
         }
         chatHistory.push({ role: 'advisor', text: reply.answer });
@@ -2288,8 +2564,8 @@
         if (badge && reply.aiLive) {
           badge.textContent = `Live AI: ${reply.engine}`;
           badge.style.background = '#fff3ef';
-          badge.style.color = '#F24F26';
-          badge.style.borderColor = '#F24F26';
+          badge.style.color = '#F26F24';
+          badge.style.borderColor = '#F26F24';
         }
         el.innerHTML = `
           <div>${reply.answer.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>

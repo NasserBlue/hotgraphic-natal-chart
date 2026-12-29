@@ -60,16 +60,16 @@ function buildArticleHeroSvg({ title, signs = [], ar = true, readMin = 4 }) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:14px;display:block;margin:14px 0 22px;direction:ltr;">
       <defs><linearGradient id="hgHeroG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#262432"/></linearGradient></defs>
       <rect width="820" height="215" rx="14" fill="url(#hgHeroG)"/>
-      <circle cx="95" cy="40" r="90" fill="#F24F26" opacity="0.09"/>
-      <circle cx="740" cy="180" r="110" fill="#F24F26" opacity="0.08"/>
-      <rect x="0" y="207" width="820" height="8" rx="4" fill="#F24F26"/>
-      <circle cx="235" cy="96" r="44" fill="#2c2a38" stroke="#F24F26" stroke-width="3"/>
+      <circle cx="95" cy="40" r="90" fill="#F26F24" opacity="0.09"/>
+      <circle cx="740" cy="180" r="110" fill="#F26F24" opacity="0.08"/>
+      <rect x="0" y="207" width="820" height="8" rx="4" fill="#F26F24"/>
+      <circle cx="235" cy="96" r="44" fill="#2c2a38" stroke="#F26F24" stroke-width="3"/>
       <text x="235" y="106" text-anchor="middle" fill="#FFFFFF" font-size="34">${s1.symbol}</text>
       <text x="235" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? `برج ${s1.ar.name}` : s1.en.name}</text>
-      <line x1="292" y1="96" x2="528" y2="96" stroke="#F24F26" stroke-width="2.2" stroke-dasharray="6,6"/>
-      <circle cx="410" cy="96" r="24" fill="#F24F26"/>
+      <line x1="292" y1="96" x2="528" y2="96" stroke="#F26F24" stroke-width="2.2" stroke-dasharray="6,6"/>
+      <circle cx="410" cy="96" r="24" fill="#F26F24"/>
       <text x="410" y="104" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800">⇄</text>
-      <circle cx="585" cy="96" r="44" fill="#2c2a38" stroke="#F24F26" stroke-width="3"/>
+      <circle cx="585" cy="96" r="44" fill="#2c2a38" stroke="#F26F24" stroke-width="3"/>
       <text x="585" y="106" text-anchor="middle" fill="#FFFFFF" font-size="34">${s2.symbol}</text>
       <text x="585" y="158" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? `برج ${s2.ar.name}` : s2.en.name}</text>
       <text x="410" y="190" text-anchor="middle" fill="#D1D1D1" font-size="12.5" font-family="Tajawal, Segoe UI, sans-serif">${escHtml(subLabel)}</text>
@@ -81,22 +81,22 @@ function buildArticleHeroSvg({ title, signs = [], ar = true, readMin = 4 }) {
     const angle = (idx * 30 - 90) * (Math.PI / 180);
     const x = 130 + 68 * Math.cos(angle);
     const y = 104 + 68 * Math.sin(angle);
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${s1 && s.key === s1.key ? "#F24F26" : "#8d8a9e"}" font-size="${s1 && s.key === s1.key ? "15" : "11"}">${s.symbol}</text>`;
+    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${s1 && s.key === s1.key ? "#F26F24" : "#8d8a9e"}" font-size="${s1 && s.key === s1.key ? "15" : "11"}">${s.symbol}</text>`;
   }).join("");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 215" role="img" aria-label="${shortTitle}" style="width:100%;height:auto;border-radius:14px;display:block;margin:14px 0 22px;direction:ltr;">
     <defs><linearGradient id="hgHeroS" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#393747"/><stop offset="100%" stop-color="#252331"/></linearGradient></defs>
     <rect width="820" height="215" rx="14" fill="url(#hgHeroS)"/>
-    <rect x="0" y="207" width="820" height="8" rx="4" fill="#F24F26"/>
-    <circle cx="130" cy="104" r="82" fill="none" stroke="rgba(242,79,38,0.28)" stroke-width="1.5" stroke-dasharray="4,4"/>
-    <circle cx="130" cy="104" r="46" fill="#2b2938" stroke="#F24F26" stroke-width="3"/>
+    <rect x="0" y="207" width="820" height="8" rx="4" fill="#F26F24"/>
+    <circle cx="130" cy="104" r="82" fill="none" stroke="rgba(242,111,36,0.28)" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <circle cx="130" cy="104" r="46" fill="#2b2938" stroke="#F26F24" stroke-width="3"/>
     ${ringGlyphs}
     <text x="130" y="116" text-anchor="middle" fill="#FFFFFF" font-size="38">${centerSymbol}</text>
-    <rect x="245" y="42" width="160" height="26" rx="13" fill="rgba(242,79,38,0.2)" stroke="#F24F26" stroke-width="1"/>
+    <rect x="245" y="42" width="160" height="26" rx="13" fill="rgba(242,111,36,0.2)" stroke="#F26F24" stroke-width="1"/>
     <text x="325" y="59" text-anchor="middle" fill="#ff9f84" font-size="11.5" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">HotGraphic Official Guide</text>
     <text x="245" y="106" text-anchor="start" fill="#FFFFFF" font-size="18" font-weight="800" font-family="Tajawal, Segoe UI, sans-serif">${shortTitle}</text>
     <text x="245" y="140" text-anchor="start" fill="#D1D1D1" font-size="13" font-family="Tajawal, Segoe UI, sans-serif">${escHtml(subLabel)}</text>
-    <text x="245" y="172" text-anchor="start" fill="#F24F26" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "الشمس (الخارجي) · القمر (الداخلي) · الكواكب العشرة · التوافق الإيجابي" : "Outer Sun · Inner Moon · 10-Planet Natal Chart · Positive Compatibility"}</text>
+    <text x="245" y="172" text-anchor="start" fill="#F26F24" font-size="12" font-weight="700" font-family="Tajawal, Segoe UI, sans-serif">${ar ? "الشمس (الخارجي) · القمر (الداخلي) · الكواكب العشرة · التوافق الإيجابي" : "Outer Sun · Inner Moon · 10-Planet Natal Chart · Positive Compatibility"}</text>
   </svg>`;
 }
 
@@ -271,14 +271,14 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   ${schemas.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join("\n  ")}
   <style>
-    :root { --orange: #F24F26; --orange-soft: #fff5f2; --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #f6f6f7; }
+    :root { --orange: #F26F24; --orange-soft: rgba(242,111,36,0.06); --purple: #393747; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #FFFFFF; }
     * { box-sizing: border-box; }
     body {
       margin: 0; background: var(--bg); color: var(--purple);
-      font-family: ${ar ? '"Tajawal", "Jannah LT", "Segoe UI", Tahoma, sans-serif' : '"Montserrat", "Segoe UI", Tahoma, sans-serif'};
+      font-family: ${ar ? '"Tajawal", "Cairo", "Jannah LT", "Segoe UI", Tahoma, sans-serif' : '"Plus Jakarta Sans", "Segoe UI", Tahoma, sans-serif'};
       line-height: 1.9;
     }
     .topbar {
@@ -336,7 +336,7 @@ function renderShell({ title, description, canonical, lang = "ar", schemaJson, f
       background: var(--white); border: 1.5px solid #e4e4ea; border-radius: 12px; overflow: hidden;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    details.faq-item[open] { border-color: var(--orange); box-shadow: 0 4px 16px rgba(242,79,38,0.1); }
+    details.faq-item[open] { border-color: var(--orange); box-shadow: 0 4px 16px rgba(242,111,36,0.1); }
     details.faq-item summary {
       list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 800; color: var(--purple);
       display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.98rem;

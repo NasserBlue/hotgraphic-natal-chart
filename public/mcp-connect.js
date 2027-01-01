@@ -98,36 +98,49 @@
         display: flex; justify-content: space-between; align-items: center; gap: 12px;
       }
       .hg-mcp-head h3 { margin: 0; color: #FFFFFF; font-size: 1.04rem; display: inline-flex; align-items: center; gap: 9px; }
-      .hg-mcp-close {
-        background: rgba(255,255,255,0.14); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.26);
-        width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
-        display: inline-flex; align-items: center; justify-content: center;
+      #hg-mcp-modal .hg-mcp-close {
+        background: rgba(255,255,255,0.16) !important; color: #FFFFFF !important; border: 1px solid rgba(255,255,255,0.34) !important;
+        width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important;
+        padding: 0 !important; margin: 0 !important; border-radius: 9px !important; cursor: pointer !important;
+        display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-shrink: 0 !important;
       }
-      .hg-mcp-close:hover { background: rgba(255,255,255,0.24); }
-      .hg-mcp-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
-      .hg-mcp-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-      .hg-mcp-tab {
-        padding: 7px 13px; border-radius: 999px; border: 1px solid #D1D1D1; background: #FAFAFC;
-        color: #393747; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      #hg-mcp-modal .hg-mcp-close:hover { background: rgba(255,255,255,0.28) !important; }
+      #hg-mcp-modal .hg-mcp-close svg { width: 17px !important; height: 17px !important; stroke: #FFFFFF !important; flex-shrink: 0 !important; }
+      #hg-mcp-modal .hg-mcp-body { padding: 18px 20px; overflow-y: auto; flex: 1; background: #FFFFFF !important; color: #393747 !important; }
+      #hg-mcp-modal .hg-mcp-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+      #hg-mcp-modal .hg-mcp-tab {
+        padding: 7px 14px !important; min-height: 34px !important; border-radius: 999px !important;
+        border: 1px solid #D1D1D1 !important; background: #F5F5F8 !important; color: #393747 !important;
+        font: inherit; font-size: 0.82rem !important; font-weight: 700 !important; cursor: pointer;
       }
-      .hg-mcp-tab.active { background: #393747; color: #FFFFFF; border-color: #393747; }
-      .hg-mcp-code-wrap {
-        position: relative; background: #F7F7FA; border: 1px solid #DCDCE4; border-radius: 10px;
-        padding: 12px 14px; margin: 8px 0 12px; direction: ltr; text-align: left;
+      #hg-mcp-modal .hg-mcp-tab.active { background: #393747 !important; color: #FFFFFF !important; border-color: #393747 !important; }
+      #hg-mcp-modal .hg-mcp-code-wrap {
+        position: relative; background: #F4F5F8 !important; border: 1px solid #CFD3DC !important; border-radius: 10px !important;
+        padding: 12px 14px !important; margin: 8px 0 12px !important; direction: ltr !important; text-align: left !important;
       }
-      .hg-mcp-code-wrap pre {
-        margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem;
-        color: #2D2B38; white-space: pre-wrap; word-break: break-all; padding-right: 72px;
+      #hg-mcp-modal .hg-mcp-code-wrap pre {
+        margin: 0 !important; padding: 2px 88px 2px 0 !important; background: transparent !important;
+        color: #1F1D2B !important; border: none !important; box-shadow: none !important; border-radius: 0 !important;
+        font-family: ui-monospace, Consolas, monospace !important; font-size: 0.82rem !important; line-height: 1.5 !important;
+        white-space: pre-wrap !important; word-break: break-all !important; overflow-x: auto !important;
       }
-      .hg-mcp-copy-btn {
-        position: absolute; top: 8px; right: 8px; background: #FFFFFF; color: #393747;
-        border: 1px solid #D1D1D1; border-radius: 7px; padding: 4px 9px; font-size: 0.74rem;
-        font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+      #hg-mcp-modal .hg-mcp-copy-btn {
+        position: absolute !important; top: 8px !important; right: 8px !important;
+        background: #FFFFFF !important; color: #2D2B38 !important; border: 1px solid #C6C9D4 !important;
+        border-radius: 7px !important; padding: 5px 10px !important; min-height: 28px !important;
+        font-size: 0.75rem !important; font-weight: 700 !important; line-height: 1.2 !important;
+        cursor: pointer !important; display: inline-flex !important; align-items: center !important; gap: 5px !important;
       }
-      .hg-mcp-copy-btn:hover { border-color: #393747; }
-      .hg-mcp-note {
-        background: #FAFAFC; border: 1px solid #E2E2E8; border-inline-start: 3.5px solid #393747;
-        border-radius: 10px; padding: 11px 14px; font-size: 0.83rem; line-height: 1.6; margin: 12px 0;
+      #hg-mcp-modal .hg-mcp-copy-btn:hover { border-color: #393747 !important; background: #F8F8FA !important; }
+      #hg-mcp-modal .hg-mcp-note {
+        background: #FAFAFC !important; color: #393747 !important; border: 1px solid #E2E2E8 !important;
+        border-inline-start: 3.5px solid #393747 !important; border-radius: 10px !important;
+        padding: 11px 14px !important; font-size: 0.83rem; line-height: 1.6; margin: 12px 0;
+      }
+      #hg-mcp-modal code { background: #EFEFF4 !important; color: #2D2B38 !important; padding: 1px 5px !important; border-radius: 5px !important; font-family: ui-monospace, Consolas, monospace !important; }
+      #hg-mcp-modal .hg-mcp-btn-primary, #hg-mcp-notice .hg-mcp-btn-primary {
+        background: #F26F24 !important; color: #FFFFFF !important; border: none !important;
+        min-height: 38px !important; padding: 9px 16px !important; border-radius: 10px !important;
       }
       .hg-mcp-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
       .hg-mcp-tool {

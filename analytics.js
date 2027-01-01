@@ -277,6 +277,8 @@ function resolveRangeBounds({ range = "all", from = "", to = "" } = {}) {
       untilIso: end && !Number.isNaN(end.getTime()) ? end.toISOString() : null
     };
   }
+  if (r === "1h") return { sinceIso: new Date(now.getTime() - 3600000).toISOString(), untilIso: null };
+  if (r === "24h") return { sinceIso: new Date(now.getTime() - 86400000).toISOString(), untilIso: null };
   if (r === "today") {
     const d = new Date(now);
     d.setHours(0, 0, 0, 0);
@@ -289,6 +291,7 @@ function resolveRangeBounds({ range = "all", from = "", to = "" } = {}) {
     return { sinceIso: d.toISOString(), untilIso: null };
   }
   if (r === "7d") return { sinceIso: new Date(now.getTime() - 7 * 86400000).toISOString(), untilIso: null };
+  if (r === "30d") return { sinceIso: new Date(now.getTime() - 30 * 86400000).toISOString(), untilIso: null };
   if (r === "month") return { sinceIso: new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).toISOString(), untilIso: null };
   if (r === "28d") return { sinceIso: new Date(now.getTime() - 28 * 86400000).toISOString(), untilIso: null };
   if (r === "90d") return { sinceIso: new Date(now.getTime() - 90 * 86400000).toISOString(), untilIso: null };
@@ -352,7 +355,12 @@ export async function getAnalyticsSummary(opts = {}) {
         .gte("created_at", since24h)
         .order("created_at", { ascending: false })
         .limit(50);
-      const [{ data: logs, error }, { count: savedCount }, { data: errRows }] = await Promise.all([logsQ, savedQ, errQ]);
+      const pulseQ = supabaseAdmin
+        .from("usage_logs")
+        .select("event_type")
+        .gte("created_at", since24h)
+        .limit(2000);
+      const [{ data: logs, error }, { count: savedCount }, { data: errRows }, { data: pulseRows }] = await Promise.all([logsQ, savedQ, errQ, pulseQ]);
 
       if (!error && Array.isArray(logs)) {
         const errByCat = {};
@@ -366,21 +374,36 @@ export async function getAnalyticsSummary(opts = {}) {
           byCategory: errByCat,
           recent: errList.slice(0, 10).map((e) => ({ at: e.created_at, category: e.mode || "error", message: e.details || "" }))
         };
+        const pulse24h = { visits: 0, profiles: 0, agentProbes: 0 };
+        for (const pr of Array.isArray(pulseRows) ? pulseRows : []) {
+          if (pr.event_type === "visit") pulse24h.visits += 1;
+          else if (pr.event_type === "profile") pulse24h.profiles += 1;
+          else if (pr.event_type === "agent_discovery") pulse24h.agentProbes += 1;
+        }
         const visitors = new Set();
         const emails = new Set();
         const byMode = { free: 0, vip: 0, "stellar-qr": 0, x402: 0 };
         const byLanguage = { ar: 0, en: 0 };
         const bySign = {};
         let visits = 0, profiles = 0, chatQuestions = 0, paidOrders = 0, revenueUsd = 0;
+        let humanUsd = 0, agentUsd = 0, agentProbes = 0, x402Challenges = 0, agentPaidCalls = 0;
 
         for (const r of logs) {
           if (r.visitor_id) visitors.add(r.visitor_id);
           if (r.user_email) emails.add(r.user_email);
           const rev = Number(r.revenue_usd || 0);
+          const isAgentMode = String(r.mode || "").startsWith("x402");
           revenueUsd += rev;
+          if (rev > 0) {
+            if (isAgentMode) { agentUsd += rev; agentPaidCalls += 1; }
+            else humanUsd += rev;
+          }
 
           if (r.event_type === "visit") visits += 1;
-          else if (r.event_type === "payment") {
+          else if (r.event_type === "agent_discovery") {
+            if (r.mode === "x402_challenge") x402Challenges += 1;
+            else agentProbes += 1;
+          } else if (r.event_type === "payment") {
             if (rev > 0) paidOrders += 1;
           } else if (r.event_type === "profile") {
             profiles += 1;
@@ -410,6 +433,9 @@ export async function getAnalyticsSummary(opts = {}) {
             paidOrders,
             revenueUsd: Number(revenueUsd.toFixed(2))
           },
+          revenueSplit: { humanUsd: Number(humanUsd.toFixed(2)), agentUsd: Number(agentUsd.toFixed(2)) },
+          agentFunnel: { probes: agentProbes, x402Challenges, paidCalls: agentPaidCalls },
+          pulse24h,
           byMode,
           byLanguage,
           topSigns,
@@ -448,12 +474,21 @@ export async function getAnalyticsSummary(opts = {}) {
   const byLanguage = { ar: 0, en: 0 };
   const bySign = {};
   let visits = 0, profiles = 0, chatQuestions = 0, paidOrders = 0, revenueUsd = 0;
+  let humanUsd = 0, agentUsd = 0, agentProbes = 0, x402Challenges = 0, agentPaidCalls = 0;
   for (const l of filteredLocal) {
     if (l.visitor) visitors.add(l.visitor);
     const rev = Number(l.revenueUsd || 0);
+    const isAgentMode = String(l.mode || "").startsWith("x402");
     revenueUsd += rev;
+    if (rev > 0) {
+      if (isAgentMode) { agentUsd += rev; agentPaidCalls += 1; }
+      else humanUsd += rev;
+    }
     if (l.type === "visit") visits += 1;
-    else if (l.type === "payment" && rev > 0) paidOrders += 1;
+    else if (l.type === "agent_discovery") {
+      if (l.mode === "x402_challenge") x402Challenges += 1;
+      else agentProbes += 1;
+    } else if (l.type === "payment" && rev > 0) paidOrders += 1;
     else if (l.type === "profile") {
       profiles += 1;
       if (l.mode) byMode[l.mode] = (byMode[l.mode] || 0) + 1;
@@ -465,6 +500,13 @@ export async function getAnalyticsSummary(opts = {}) {
   const topSigns = Object.entries(bySign).sort((a, b) => b[1] - a[1]).map(([sign, count]) => ({ sign, count }));
   const timeline = buildTimeline(filteredLocal, (l) => l.at, (l) => l.type, (l) => l.revenueUsd);
   const since24h = new Date(Date.now() - 86400000).toISOString();
+  const pulse24h = { visits: 0, profiles: 0, agentProbes: 0 };
+  for (const l of store.logs) {
+    if (!l.at || l.at < since24h) continue;
+    if (l.type === "visit") pulse24h.visits += 1;
+    else if (l.type === "profile") pulse24h.profiles += 1;
+    else if (l.type === "agent_discovery") pulse24h.agentProbes += 1;
+  }
   const localErrs = store.logs.filter((l) => l.type === "error" && l.at && l.at >= since24h);
   const errByCat = {};
   for (const e of localErrs) {
@@ -490,6 +532,9 @@ export async function getAnalyticsSummary(opts = {}) {
       paidOrders,
       revenueUsd: Number(revenueUsd.toFixed(2))
     },
+    revenueSplit: { humanUsd: Number(humanUsd.toFixed(2)), agentUsd: Number(agentUsd.toFixed(2)) },
+    agentFunnel: { probes: agentProbes, x402Challenges, paidCalls: agentPaidCalls },
+    pulse24h,
     byMode,
     byLanguage,
     topSigns,
@@ -502,11 +547,15 @@ export async function getAnalyticsSummary(opts = {}) {
 export async function getLogsCsv(opts = {}) {
   const summary = await getAnalyticsSummary(opts);
   const headers = ["timestamp", "type", "mode", "visitor_id", "user_email", "name", "gender", "city", "language", "sun_sign", "moon_sign", "revenue_usd", "details"];
-  const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const esc = (v) => {
+    let s = String(v ?? "").replace(/\r?\n/g, " ");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
   const rows = (summary.recentLogs || []).map((l) => [
     l.at, l.type, l.mode || "", l.visitor || "", l.userEmail || "", l.name || "", l.gender || "",
     l.city || "", l.language || "", l.sunSign || "", l.moonSign || "",
     l.revenueUsd || 0, l.details || l.questionPreview || l.memo || l.referrer || ""
   ].map(esc).join(","));
-  return [headers.join(","), ...rows].join("\n");
+  return "\uFEFF" + [headers.join(","), ...rows].join("\n");
 }

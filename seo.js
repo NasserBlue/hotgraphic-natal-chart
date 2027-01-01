@@ -758,6 +758,7 @@ export function renderLlmsTxt(articles, baseUrl) {
 - \`POST ${baseUrl}/paid/natal-chart\` ($0.50 USDC via x402): Full third-person Zodiac & Natal Chart character profile JSON + SVG visuals.
 - \`POST ${baseUrl}/paid/compatibility\` ($0.50 USDC via x402): Two-person positive Compatibility Guide (7 practical sections, zero negative scores).
 - \`POST ${baseUrl}/paid/natal-chat\` & \`POST ${baseUrl}/paid/compatibility-chat\` ($0.10 USDC via x402): Live AI Advisor Q&A grounded in a report.
+- \`POST ${baseUrl}/api/agent-feedback\` (FREE): Report API schema bugs, pricing friction, or requested features directly to the HotGraphic product team.
 
 ## Sister HotGraphic AI-Agent & Human Tool
 - [HotGraphic Executive DISC Behavioral Assessment & Team Match](https://disc.hotgraphicksa.com/start) — Also offers $0.05–$0.50 Solana x402 endpoints & remote MCP at \`https://disc.hotgraphicksa.com/mcp\`.

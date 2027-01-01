@@ -3,144 +3,359 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Owner Statistics & SEO Publisher — HotGraphic Asset #1</title>
+  <title>HotGraphic Zodiac — Owner Command Center</title>
   <link rel="icon" href="/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
   <style>
-    @font-face {
-      font-family: "Janna LT";
-      src: url("/fonts/Janna-LT-Regular.ttf") format("truetype");
-      font-weight: 400 600;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Janna LT";
-      src: url("/fonts/Janna-LT-Bold.ttf") format("truetype");
-      font-weight: 700 800;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Basic Sans";
-      src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype");
-      font-weight: 400 600;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Basic Sans";
-      src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
-      font-weight: 700 900;
-      font-style: normal;
-      font-display: swap;
-    }
-    @font-face {
-      font-family: "Basic Sans Heavy";
-      src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype");
-      font-weight: 700 900;
-      font-style: normal;
-      font-display: swap;
-    }
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Bold.ttf") format("truetype"); font-weight: 700 800; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans"; src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans Heavy"; src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
     :root {
-      --orange: #F26F24; --purple: #393747; --purple-deep: #2D2B38; --grey-light: #D1D1D1; --grey-dark: #737373; --white: #FFFFFF; --bg: #FFFFFF; --subtle: rgba(209, 209, 209, 0.16);
-      --font-display-en: "Basic Sans Heavy", "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif;
-      --font-en: "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif;
-      --font-ar: "Janna LT", "Tajawal", Tahoma, sans-serif;
+      --orange: #F26F24; --charcoal: #393747; --charcoal-deep: #2D2B38;
+      --border: #D1D1D1; --muted: #737373; --white: #FFFFFF; --bg: #F6F6F8;
+      --ok: #166534; --ok-bg: #F0FDF4; --warn: #991B1B; --warn-bg: #FEF2F2;
     }
     * { box-sizing: border-box; font-family: "Basic Sans", "Janna LT", "Plus Jakarta Sans", "Tajawal", system-ui, sans-serif; }
-    h1, h2, h3, h4 { font-family: "Basic Sans Heavy", "Basic Sans", "Janna LT", "Plus Jakarta Sans", system-ui, sans-serif; font-weight: 700; }
-    [dir="rtl"] { font-family: var(--font-ar); }
-    body { margin: 0; background: var(--bg); color: var(--purple); padding: 24px; font-weight: 400; -webkit-font-smoothing: antialiased; }
-    .wrap { max-width: 1140px; margin: 0 auto; }
-    .header { background: linear-gradient(135deg, var(--purple), var(--purple-deep)); color: var(--white); padding: 20px 26px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; box-shadow: 0 18px 38px -16px rgba(57, 55, 71, 0.28); }
-    .header h1 { margin: 0; font-size: 1.28rem; font-weight: 700; }
-    .login-box { background: var(--white); border: 1px solid var(--grey-light); border-radius: 18px; padding: 28px; max-width: 440px; margin: 48px auto; text-align: center; box-shadow: 0 16px 36px -14px rgba(57, 55, 71, 0.12); }
-    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--grey-light); font-size: 0.92rem; margin: 8px 0; font-family: inherit; color: var(--purple); background: var(--white); }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(57, 55, 71, 0.1); }
-    button { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 0.88rem; transition: 160ms ease; }
-    button:disabled { opacity: 0.6; cursor: wait; }
+    h1, h2, h3, h4 { font-family: "Basic Sans Heavy", "Basic Sans", "Janna LT", sans-serif; margin: 0; color: var(--charcoal); }
+    body { margin: 0; background: var(--bg); color: var(--charcoal); padding: 20px 16px 56px; -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, var(--charcoal), var(--charcoal-deep)); color: var(--white);
+      padding: 18px 24px; border-radius: 16px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; box-shadow: 0 14px 32px -16px rgba(57,55,71,0.34);
+    }
+    .header h1 { color: var(--white); font-size: 1.18rem; display: inline-flex; align-items: center; gap: 10px; }
+    .login-box { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 28px; max-width: 430px; margin: 48px auto; text-align: center; box-shadow: 0 14px 32px -16px rgba(57,55,71,0.14); }
+    input, textarea, select { padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border); font-size: 0.88rem; font-family: inherit; color: var(--charcoal); background: var(--white); }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--charcoal); }
+    .btn { border: 1px solid transparent; border-radius: 9px; padding: 8px 13px; font-weight: 700; cursor: pointer; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: 150ms ease; }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
     .btn-orange { background: var(--orange); color: var(--white); }
     .btn-orange:hover { filter: brightness(0.94); }
-    .btn-white { background: var(--white); color: var(--purple); border: 1px solid var(--grey-light); }
-    .btn-dark { background: var(--purple); color: var(--white); }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
-    .kpi { background: linear-gradient(135deg, var(--purple), var(--purple-deep)); border: 1px solid rgba(209, 209, 209, 0.16); border-radius: 14px; padding: 16px 18px; box-shadow: 0 10px 24px -14px rgba(57, 55, 71, 0.28); }
-    .kpi small { display: block; color: var(--grey-light); font-size: 0.76rem; font-weight: 600; }
-    .kpi strong { font-size: 1.62rem; color: var(--white); display: block; margin-top: 5px; font-variant-numeric: tabular-nums; }
-    .kpi:last-child strong { color: var(--orange); }
-    .panel { background: var(--white); border: 1px solid var(--grey-light); border-radius: 16px; padding: 22px; margin-top: 16px; box-shadow: 0 10px 28px -16px rgba(57, 55, 71, 0.1); }
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th { text-align: left; background: var(--purple); color: var(--white); padding: 9px 10px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
-    td { padding: 9px 10px; border-bottom: 1px solid var(--grey-light); vertical-align: top; }
-    .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: var(--subtle); color: var(--purple); border: 1px solid var(--grey-light); }
-    .tag.profile, .tag.payment { background: rgba(242, 111, 36, 0.08); color: var(--purple); border-color: var(--orange); }
-    .tag.chat { background: var(--purple); color: var(--white); border-color: var(--purple); }
-    .seo-form-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
-    @media (max-width: 680px) { .seo-form-grid { grid-template-columns: 1fr; } }
-    .article-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--grey-light); flex-wrap: wrap; }
+    .btn-dark { background: var(--charcoal); color: var(--white); }
+    .btn-white { background: var(--white); color: var(--charcoal); border-color: var(--border); }
+    .btn-white:hover { border-color: var(--charcoal); }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: var(--white); border-color: rgba(255,255,255,0.28); }
+    .btn-sm { padding: 5px 9px; font-size: 0.76rem; border-radius: 7px; }
+    .btn-danger { background: var(--white); color: var(--warn); border-color: #FCA5A5; }
+
+    /* Executive Pulse Bar */
+    .pulse-bar {
+      margin-top: 14px; background: var(--white); border: 1px solid var(--border); border-top: 3.5px solid var(--orange);
+      border-radius: 14px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .pulse-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pulse-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.03em; }
+    .pulse-active { background: var(--ok-bg); color: var(--ok); border: 1px solid #BBF7D0; }
+    .pulse-low { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+    .pulse-idle { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .health-chip { background: var(--charcoal); color: var(--white); padding: 4px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; }
+
+    /* Collapsible 4-Pillar Accordions */
+    details.pillar {
+      margin-top: 14px; background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: 0 8px 22px -16px rgba(57,55,71,0.12);
+    }
+    details.pillar > summary {
+      list-style: none; cursor: pointer; padding: 15px 20px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; background: var(--white); border-bottom: 1px solid transparent; user-select: none;
+    }
+    details.pillar[open] > summary { border-bottom-color: #E8E8EC; background: #FAFAFC; }
+    details.pillar > summary::-webkit-details-marker { display: none; }
+    .pillar-title { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 0.98rem; color: var(--charcoal); }
+    .pillar-num { width: 24px; height: 24px; border-radius: 7px; background: var(--charcoal); color: var(--white); display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; font-weight: 800; }
+    .pillar-meta { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .count-pill { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #F1F1F4; color: var(--charcoal); border: 1px solid var(--border); }
+    .count-pill.alert { background: var(--warn-bg); color: var(--warn); border-color: #FCA5A5; }
+    .pillar-body { padding: 18px 20px; }
+
+    /* KPIs & Sub-Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: #FAFAFC; border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; }
+    .kpi.dark { background: linear-gradient(135deg, var(--charcoal), var(--charcoal-deep)); border-color: var(--charcoal); color: var(--white); }
+    .kpi small { display: block; font-size: 0.73rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; }
+    .kpi.dark small { color: #D1D1D1; }
+    .kpi strong { display: block; font-size: 1.48rem; color: var(--charcoal); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi.dark strong { color: var(--white); }
+    .kpi.accent { border-top: 3px solid var(--orange); }
+
+    .range-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .range-btn { border: 1px solid var(--border); background: var(--white); color: var(--charcoal); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .range-btn.active { background: var(--orange); color: var(--white); border-color: var(--orange); }
+
+    .sub-card { border: 1px solid #E4E4E9; border-radius: 12px; padding: 14px 16px; margin-top: 14px; background: var(--white); }
+    .sub-card:first-child { margin-top: 0; }
+    .sub-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .sub-head h4 { font-size: 0.92rem; display: inline-flex; align-items: center; gap: 7px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .charts-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 14px; }
+    @media (max-width: 860px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th { text-align: left; background: var(--charcoal); color: var(--white); padding: 8px 10px; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    td { padding: 8px 10px; border-bottom: 1px solid #E6E6EB; vertical-align: top; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #F1F1F4; color: var(--charcoal); border: 1px solid var(--border); }
+    .tag-ok { background: var(--ok-bg); color: var(--ok); border-color: #BBF7D0; }
+    .tag-warn { background: var(--warn-bg); color: var(--warn); border-color: #FCA5A5; }
+    .tag-agent { background: var(--charcoal); color: var(--white); border-color: var(--charcoal); }
+    .row-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ECECF0; flex-wrap: wrap; }
+    .status-msg { font-size: 0.82rem; font-weight: 700; margin: 6px 0; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="header">
-      <h1>HotGraphic Asset #1 — Owner Dashboard &amp; SEO Agent</h1>
+    <header class="header">
+      <h1>
+        <svg width="26" height="26" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+          <circle cx="21" cy="21" r="19" fill="#FFFFFF"/>
+          <path d="M21 8 L22.8 19.2 L34 21 L22.8 22.8 L21 34 L19.2 22.8 L8 21 L19.2 19.2 Z" fill="#F26F24"/>
+          <circle cx="21" cy="21" r="2.6" fill="#393747"/>
+        </svg>
+        <span>HotGraphic Zodiac — Owner Command Center</span>
+      </h1>
       <div id="top-actions" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;">
-        <select id="time-range" onchange="onRangeChange()" style="width:auto;margin:0;padding:8px 10px;font-size:0.84rem;background:#fff;color:#393747;font-weight:700;">
-          <option value="all">All Time</option>
-          <option value="today">Today</option>
-          <option value="week">This Week</option>
-          <option value="7d">Last 7 Days</option>
-          <option value="month">This Month</option>
-          <option value="28d">Last 28 Days</option>
-          <option value="90d">Last 90 Days</option>
-          <option value="this_year">This Year</option>
-          <option value="365d">Last 365 Days</option>
-          <option value="last_year">Last Year</option>
-          <option value="custom">Custom Range...</option>
-        </select>
-        <div id="custom-range-box" style="display:none;gap:6px;align-items:center;">
-          <input id="date-from" type="date" style="width:auto;margin:0;padding:6px 8px;font-size:0.8rem;" />
-          <span style="color:#D1D1D1;font-size:0.8rem;">to</span>
-          <input id="date-to" type="date" style="width:auto;margin:0;padding:6px 8px;font-size:0.8rem;" />
-          <button class="btn-orange" style="padding:7px 12px;font-size:0.8rem;" onclick="loadStats()">Apply</button>
-        </div>
-        <button class="btn-white" onclick="loadStats()">Refresh</button>
-        <button class="btn-orange" onclick="downloadCsv()">Export CSV</button>
-        <button class="btn-white" style="color:#F26F24;" onclick="resetLogs()">Clear Logs</button>
-        <a href="/articles" target="_blank" style="color:#fff;font-size:0.85rem;text-decoration:none;margin-left:6px;">SEO Articles ↗</a>
-        <a href="/sitemap.xml" target="_blank" style="color:#D1D1D1;font-size:0.85rem;text-decoration:none;">Sitemap ↗</a>
-        <a href="/" style="color:#D1D1D1;font-size:0.85rem;text-decoration:none;">← App</a>
-        <button class="btn-white" style="padding:6px 10px;font-size:0.78rem;" onclick="logoutAdmin()">Sign Out</button>
+        <button class="btn btn-ghost" data-act="refresh-all">Refresh</button>
+        <button class="btn btn-orange" data-act="export-owner-pdf">Owner A4 PDF</button>
+        <button class="btn btn-ghost" data-act="export-csv">Logs CSV</button>
+        <a class="btn btn-ghost" href="/articles" target="_blank">Articles</a>
+        <a class="btn btn-ghost" href="/mcp" target="_blank">MCP</a>
+        <a class="btn btn-ghost" href="/">App</a>
+        <button class="btn btn-ghost" data-act="logout">Sign Out</button>
       </div>
-    </div>
+    </header>
 
     <div id="login-view" class="login-box">
-      <h2 style="margin-top:0;">Owner Sign In</h2>
-      <p style="color:var(--grey-dark);font-size:0.88rem;">Enter your <code>ADMIN_KEY</code> to view live stats, revenue logs, and publish SEO articles.</p>
-      <form onsubmit="event.preventDefault(); login();">
-        <input id="admin-key" type="password" placeholder="Enter ADMIN_KEY" autocomplete="current-password" />
-        <button id="login-btn" type="submit" class="btn-orange" style="width:100%;">Open Dashboard</button>
+      <h2 style="margin-bottom:8px;">Owner Sign In</h2>
+      <p style="color:var(--muted);font-size:0.86rem;margin:0 0 14px;">Enter your <code>ADMIN_KEY</code> to access the 4-Pillar Command Center.</p>
+      <form id="login-form">
+        <input id="admin-key" type="password" placeholder="Enter ADMIN_KEY" autocomplete="current-password" style="width:100%;margin-bottom:10px;" />
+        <button id="login-btn" type="submit" class="btn btn-orange" style="width:100%;justify-content:center;">Open Command Center</button>
       </form>
-      <div id="login-status" style="color:var(--purple);margin-top:10px;font-size:0.86rem;"></div>
-      <div id="login-err" style="color:var(--orange);margin-top:8px;font-size:0.86rem;"></div>
+      <div id="login-status" class="status-msg" style="color:var(--charcoal);"></div>
+      <div id="login-err" class="status-msg" style="color:var(--warn);"></div>
     </div>
 
-    <div id="dash-view" style="display:none;"></div>
+    <div id="dash-view" style="display:none;">
+      <!-- Executive Pulse Bar + Live Launch Mode Toggle -->
+      <div class="pulse-bar" id="pulse-bar"></div>
+      <div id="watchdog-bar" style="margin-top:10px;"></div>
+
+      <!-- PILLAR 1: Live Pulse, Dual-Economy Revenue & AI Discovery -->
+      <details class="pillar" open id="pillar-1">
+        <summary>
+          <span class="pillar-title"><span class="pillar-num">1</span><span>Live Pulse, Analytics &amp; Dual-Economy Revenue</span></span>
+          <span class="pillar-meta" id="p1-badges"></span>
+        </summary>
+        <div class="pillar-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div class="range-pills" id="range-pills">
+              <button class="range-btn" data-range="1h">1h</button>
+              <button class="range-btn" data-range="24h">24h</button>
+              <button class="range-btn active" data-range="7d">7d</button>
+              <button class="range-btn" data-range="30d">30d</button>
+              <button class="range-btn" data-range="90d">90d</button>
+              <button class="range-btn" data-range="all">All</button>
+              <button class="range-btn" data-range="custom">Custom</button>
+            </div>
+            <div id="custom-range-box" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input id="date-from" type="date" />
+              <span style="color:var(--muted);font-size:0.8rem;">to</span>
+              <input id="date-to" type="date" />
+              <button class="btn btn-dark btn-sm" data-act="apply-custom-range">Apply</button>
+            </div>
+          </div>
+          <div class="kpi-grid" id="p1-kpis"></div>
+          <div class="charts-grid">
+            <div class="sub-card" style="margin-top:0;">
+              <div class="sub-head"><h4>Visits, Profiles &amp; Revenue Trend</h4><span id="p1-gran" style="font-size:0.78rem;color:var(--muted);"></span></div>
+              <div style="position:relative;height:250px;"><canvas id="trend-chart"></canvas></div>
+            </div>
+            <div class="sub-card" style="margin-top:0;">
+              <div class="sub-head"><h4>AI-Agent Discovery Funnel &amp; Top Signs</h4></div>
+              <div id="p1-funnel" style="font-size:0.84rem;margin-bottom:12px;"></div>
+              <div id="p1-signs" style="font-size:0.84rem;"></div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- PILLAR 2: Accounts, VIP/Trials & Per-Account .md Recovery Vault -->
+      <details class="pillar" id="pillar-2">
+        <summary>
+          <span class="pillar-title"><span class="pillar-num">2</span><span>Commercial Ops, VIP/Trials &amp; Recovery Vault</span></span>
+          <span class="pillar-meta" id="p2-badges"></span>
+        </summary>
+        <div class="pillar-body">
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>VIP Unlimited, 7-Day Trials &amp; Universal Points Manager</h4>
+              <button class="btn btn-white btn-sm" data-act="refresh-users">Refresh Users</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+              <input id="adm-u-email" placeholder="User Google Email" style="flex:2;min-width:210px;" />
+              <input id="adm-u-pts" type="number" min="0" placeholder="Points" style="width:100px;" />
+              <input id="adm-u-match" type="number" min="0" placeholder="Free Match" style="width:110px;" />
+              <button class="btn btn-orange btn-sm" data-act="save-user-form">Save Balance</button>
+            </div>
+            <div id="adm-u-status" class="status-msg"></div>
+            <div id="user-credits-list" style="overflow-x:auto;"></div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>Saved Cloud Reports &amp; Per-Account .md Recovery Snapshots</h4>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input id="rep-search" placeholder="Filter name, email, or sign..." style="width:220px;padding:6px 9px;" />
+                <button class="btn btn-white btn-sm" data-act="refresh-reports">Refresh</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Date</th><th>Account &amp; Person</th><th>Sun / Moon</th><th>Lang</th><th>Recovery Export</th></tr></thead>
+                <tbody id="reports-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- PILLAR 3: Marketing Steering Queue & SEO/GEO Publisher -->
+      <details class="pillar" id="pillar-3">
+        <summary>
+          <span class="pillar-title"><span class="pillar-num">3</span><span>Marketing Steering Queue &amp; SEO/GEO Publisher</span></span>
+          <span class="pillar-meta" id="p3-badges"></span>
+        </summary>
+        <div class="pillar-body">
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>Marketing Steering Queue (Directives for Autopilot &amp; Upgrades)</h4>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <select id="dir-type" style="width:auto;">
+                <option value="new_batch">New Article Topic</option>
+                <option value="article_fix">Article Fix</option>
+                <option value="geo_upgrade">GEO / AI Citation Upgrade</option>
+                <option value="landing_hook">/start Landing Hook</option>
+              </select>
+              <select id="dir-lang" style="width:auto;"><option value="ar">Arabic</option><option value="en">English</option></select>
+              <input id="dir-title" placeholder="Directive title or topic..." style="flex:2;min-width:220px;" />
+              <button class="btn btn-orange btn-sm" data-act="add-directive">Queue Directive</button>
+            </div>
+            <input id="dir-notes" placeholder="Optional notes / target keywords..." style="width:100%;margin-bottom:8px;" />
+            <div id="dir-msg" class="status-msg"></div>
+            <div id="directives-list"></div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>Autonomous SEO/GEO Agent &amp; Article Publisher</h4>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-orange btn-sm" id="btn-run-agent" data-act="run-autopilot">Publish Next Article (+1)</button>
+              </div>
+            </div>
+            <div id="agent-status-bar" style="font-size:0.82rem;margin-bottom:8px;"></div>
+            <div id="agent-action-msg" class="status-msg"></div>
+            <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px;">
+              <input id="seo-topic" placeholder="Manual topic (Arabic or English)" />
+              <select id="seo-lang"><option value="ar">Arabic SEO</option><option value="en">English SEO</option></select>
+            </div>
+            <input id="seo-keywords" placeholder="Target keywords (optional)" style="width:100%;margin-top:6px;" />
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+              <button class="btn btn-dark btn-sm" id="seo-gen-btn" data-act="gen-article">Generate &amp; Publish</button>
+              <span id="seo-gen-status" class="status-msg" style="margin:0;"></span>
+            </div>
+            <div id="seo-articles-list" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-head"><h4>Customer Profile &amp; Search Console Lab</h4></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="cp-title" placeholder="Target customer angle..." style="flex:2;min-width:220px;" />
+              <button class="btn btn-dark btn-sm" id="btn-gen-cp" data-act="gen-cp">Generate Profile &amp; Hooks</button>
+            </div>
+            <textarea id="cp-gsc" rows="2" placeholder="Optional: Paste Google Search Console queries..." style="width:100%;margin-top:8px;"></textarea>
+            <div id="cp-result" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      </details>
+
+      <!-- PILLAR 4: Developing, Dual-Client Voice (Humans + AI Agents), Reviews & Logs -->
+      <details class="pillar" id="pillar-4">
+        <summary>
+          <span class="pillar-title"><span class="pillar-num">4</span><span>Developing, Dual-Client Voice, Reviews &amp; Logs</span></span>
+          <span class="pillar-meta" id="p4-badges"></span>
+        </summary>
+        <div class="pillar-body">
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4>Dual-Client Voice Inbox (Human Friction + AI-Agent /api/agent-feedback)</h4>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-orange btn-sm" data-act="export-voice-md">Export Client Voice .md Bundle</button>
+                <button class="btn btn-white btn-sm" data-act="refresh-feedback">Refresh</button>
+              </div>
+            </div>
+            <div id="feedback-list"></div>
+          </div>
+
+          <div class="two-col">
+            <div class="sub-card">
+              <div class="sub-head">
+                <h4>Verified Reader Reviews</h4>
+                <button class="btn btn-white btn-sm" data-act="refresh-reviews">Refresh</button>
+              </div>
+              <div id="rev-admin-summary" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;"></div>
+              <div id="rev-admin-msg" class="status-msg"></div>
+              <div id="reviews-admin-list" style="overflow-x:auto;"></div>
+            </div>
+            <div class="sub-card">
+              <div class="sub-head">
+                <h4>Client Support Tickets</h4>
+                <button class="btn btn-white btn-sm" data-act="refresh-support">Refresh</button>
+              </div>
+              <div id="support-inbox-list"></div>
+            </div>
+          </div>
+
+          <div class="sub-card">
+            <div class="sub-head">
+              <h4 id="logs-heading">Recent Activity &amp; Agent Discovery Logs</h4>
+              <button class="btn btn-danger btn-sm" data-act="reset-logs">Clear Logs</button>
+            </div>
+            <div style="overflow-x:auto;max-height:360px;overflow-y:auto;">
+              <table>
+                <thead><tr><th>Time</th><th>Type</th><th>Mode</th><th>User</th><th>Subject</th><th>Details</th></tr></thead>
+                <tbody id="logs-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
   </div>
 
   <script>
     let savedKey = sessionStorage.getItem('hg_admin_key') || '';
+    let activeRange = '7d';
     let trendChartInstance = null;
+    let cachedReports = [];
+    let liveLaunchMode = 'paid';
+
+    const ICONS = {
+      ok: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      warn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+    };
+
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const authHeaders = (json) => json ? { 'Content-Type': 'application/json', 'x-admin-key': savedKey } : { 'x-admin-key': savedKey };
 
     function buildRangeQuery() {
-      const range = document.getElementById('time-range')?.value || 'all';
-      const qs = new URLSearchParams({ range });
-      if (range === 'custom') {
+      const qs = new URLSearchParams({ range: activeRange });
+      if (activeRange === 'custom') {
         const from = document.getElementById('date-from')?.value || '';
         const to = document.getElementById('date-to')?.value || '';
         if (from) qs.set('from', from);
@@ -149,738 +364,536 @@
       return qs.toString();
     }
 
-    window.onRangeChange = function() {
-      const range = document.getElementById('time-range')?.value || 'all';
-      const box = document.getElementById('custom-range-box');
-      if (box) box.style.display = range === 'custom' ? 'flex' : 'none';
-      if (range !== 'custom') loadStats();
-    };
-
-    function esc(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    async function downloadAuthedFile(url, fallbackName) {
+      const res = await fetch(url, { headers: authHeaders(false) });
+      if (!res.ok) { alert('Download failed (HTTP ' + res.status + ')'); return; }
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = fallbackName;
+      a.click();
+      URL.revokeObjectURL(objUrl);
     }
 
-    window.logoutAdmin = function() {
-      savedKey = '';
-      sessionStorage.removeItem('hg_admin_key');
-      document.getElementById('dash-view').style.display = 'none';
-      document.getElementById('top-actions').style.display = 'none';
-      document.getElementById('login-view').style.display = 'block';
-      document.getElementById('admin-key').value = '';
-    };
-
-    window.login = function() {
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
       const val = document.getElementById('admin-key').value.trim();
-      if (!val) {
-        document.getElementById('login-err').textContent = 'Please enter your ADMIN_KEY first.';
-        return;
-      }
+      if (!val) { document.getElementById('login-err').textContent = 'Please enter your ADMIN_KEY first.'; return; }
       savedKey = val;
-      loadStats();
-    };
+      loadAll();
+    });
 
-    window.loadStats = async function() {
+    document.getElementById('rep-search').addEventListener('input', renderReportsTable);
+
+    document.getElementById('range-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.range-btn');
+      if (!btn) return;
+      activeRange = btn.dataset.range || '7d';
+      document.querySelectorAll('#range-pills .range-btn').forEach((b) => b.classList.toggle('active', b.dataset.range === activeRange));
+      const box = document.getElementById('custom-range-box');
+      if (box) box.style.display = activeRange === 'custom' ? 'flex' : 'none';
+      if (activeRange !== 'custom') loadStats();
+    });
+
+    // Global Event Delegation (Zero inline onclick string interpolation!)
+    document.body.addEventListener('click', async (e) => {
+      const el = e.target.closest('[data-act]');
+      if (!el) return;
+      const act = el.dataset.act;
+
+      if (act === 'logout') {
+        savedKey = '';
+        sessionStorage.removeItem('hg_admin_key');
+        document.getElementById('dash-view').style.display = 'none';
+        document.getElementById('top-actions').style.display = 'none';
+        document.getElementById('login-view').style.display = 'block';
+        document.getElementById('admin-key').value = '';
+      } else if (act === 'refresh-all') {
+        loadAll();
+      } else if (act === 'apply-custom-range') {
+        loadStats();
+      } else if (act === 'toggle-launch-mode') {
+        const nextMode = liveLaunchMode === 'paid' ? 'free' : 'paid';
+        if (!confirm(`Switch live LAUNCH_MODE from ${liveLaunchMode.toUpperCase()} to ${nextMode.toUpperCase()}?`)) return;
+        const r = await fetch('/api/admin/settings/launch-mode', { method: 'POST', headers: authHeaders(true), body: JSON.stringify({ mode: nextMode }) });
+        if (r.ok) loadStats();
+      } else if (act === 'export-owner-pdf') {
+        el.disabled = true;
+        try { await downloadAuthedFile('/api/admin/report.pdf?range=' + encodeURIComponent(activeRange), `HotGraphic-Zodiac-Owner-Brief-${new Date().toISOString().slice(0,10)}.pdf`); }
+        finally { el.disabled = false; }
+      } else if (act === 'export-csv') {
+        await downloadAuthedFile('/api/admin/logs.csv?' + buildRangeQuery(), `hotgraphic_zodiac_logs_${new Date().toISOString().slice(0,10)}.csv`);
+      } else if (act === 'export-voice-md') {
+        await downloadAuthedFile('/api/admin/client-voice.md', `HotGraphic-Zodiac-Client-Voice-${new Date().toISOString().slice(0,10)}.md`);
+      } else if (act === 'download-recovery-md') {
+        const id = el.dataset.id;
+        await downloadAuthedFile('/api/admin/reports/' + encodeURIComponent(id) + '/recovery.md', `HotGraphic-Zodiac-Recovery-${id.slice(0,8)}.md`);
+      } else if (act === 'refresh-users') { loadUsers(); }
+      else if (act === 'refresh-reports') { loadReports(); }
+      else if (act === 'refresh-feedback') { loadFeedback(); }
+      else if (act === 'refresh-reviews') { loadReviews(); }
+      else if (act === 'refresh-support') { loadSupport(); }
+      else if (act === 'save-user-form') {
+        const email = document.getElementById('adm-u-email').value.trim();
+        const ptsRaw = document.getElementById('adm-u-pts').value;
+        const matchRaw = document.getElementById('adm-u-match').value;
+        const body = {};
+        if (ptsRaw !== '') body.credits = Number(ptsRaw);
+        if (matchRaw !== '') body.matchCredits = Number(matchRaw);
+        await updateUserBalance(email, body);
+      } else if (act === 'user-quick') {
+        const email = el.dataset.email;
+        const patch = JSON.parse(el.dataset.patch || '{}');
+        await updateUserBalance(email, patch);
+      } else if (act === 'add-directive') {
+        await addDirective();
+      } else if (act === 'directive-status') {
+        await fetch('/api/admin/directives/' + encodeURIComponent(el.dataset.id), {
+          method: 'PATCH', headers: authHeaders(true), body: JSON.stringify({ status: el.dataset.status })
+        });
+        loadDirectives();
+      } else if (act === 'directive-del') {
+        await fetch('/api/admin/directives/' + encodeURIComponent(el.dataset.id), { method: 'DELETE', headers: authHeaders(false) });
+        loadDirectives();
+      } else if (act === 'run-autopilot') {
+        await runAutopilot(el);
+      } else if (act === 'gen-article') {
+        await generateArticle(el);
+      } else if (act === 'upgrade-article') {
+        await upgradeArticle(el.dataset.slug, el);
+      } else if (act === 'delete-article') {
+        await fetch('/api/admin/seo/articles/' + encodeURIComponent(el.dataset.id), { method: 'DELETE', headers: authHeaders(false) });
+        loadArticles();
+      } else if (act === 'gen-cp') {
+        await buildCustomerProfile(el);
+      } else if (act === 'feedback-status') {
+        await fetch('/api/admin/feedback/' + encodeURIComponent(el.dataset.id), {
+          method: 'PATCH', headers: authHeaders(true), body: JSON.stringify({ status: el.dataset.status })
+        });
+        loadFeedback();
+      } else if (act === 'review-mod') {
+        const payload = JSON.parse(el.dataset.payload || '{}');
+        const r = await fetch('/api/admin/reviews/' + encodeURIComponent(el.dataset.id), {
+          method: 'POST', headers: authHeaders(true), body: JSON.stringify(payload)
+        });
+        const msg = document.getElementById('rev-admin-msg');
+        if (msg) { msg.style.color = r.ok ? 'var(--ok)' : 'var(--warn)'; msg.textContent = r.ok ? 'Review updated & AI summary refreshed.' : 'Update failed.'; }
+        loadReviews();
+      } else if (act === 'support-status') {
+        await fetch('/api/admin/support/' + encodeURIComponent(el.dataset.id), {
+          method: 'PATCH', headers: authHeaders(true), body: JSON.stringify({ status: el.dataset.status })
+        });
+        loadSupport();
+      } else if (act === 'reset-logs') {
+        if (!confirm('Clear activity logs and reset counters?')) return;
+        const r = await fetch('/api/admin/reset-logs', { method: 'POST', headers: authHeaders(false) });
+        if (r.ok) loadStats();
+      }
+    });
+
+    async function loadAll() {
+      const ok = await loadStats();
+      if (!ok) return;
+      Promise.all([loadUsers(), loadReports(), loadDirectives(), loadAgentState(), loadArticles(), loadFeedback(), loadReviews(), loadSupport()]);
+    }
+
+    async function loadStats() {
       const errEl = document.getElementById('login-err');
       const statusEl = document.getElementById('login-status');
       const btn = document.getElementById('login-btn');
       if (errEl) errEl.textContent = '';
-      if (statusEl) statusEl.textContent = 'Connecting to server... (first load may take ~20–30s if server was sleeping)';
-      if (btn) { btn.disabled = true; btn.textContent = 'Opening...'; }
+      if (statusEl) statusEl.textContent = 'Connecting...';
+      if (btn) btn.disabled = true;
 
       try {
-        const res = await fetch('/api/admin/stats?' + buildRangeQuery(), { headers: { 'x-admin-key': savedKey } });
+        const res = await fetch('/api/admin/stats?' + buildRangeQuery(), { headers: authHeaders(false) });
         if (res.status === 401 || res.status === 403) {
           sessionStorage.removeItem('hg_admin_key');
           savedKey = '';
-          if (errEl) errEl.textContent = 'Invalid ADMIN_KEY. Check your Railway Environment variables.';
-          return;
+          if (errEl) errEl.textContent = 'Invalid ADMIN_KEY.';
+          return false;
         }
-        if (!res.ok) {
-          throw new Error('Server returned HTTP ' + res.status);
-        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const d = await res.json();
         sessionStorage.setItem('hg_admin_key', savedKey);
         document.getElementById('login-view').style.display = 'none';
         document.getElementById('top-actions').style.display = 'flex';
-        const dash = document.getElementById('dash-view');
-        dash.style.display = 'block';
+        document.getElementById('dash-view').style.display = 'block';
+
+        liveLaunchMode = d.launchMode === 'free' ? 'free' : 'paid';
+        const p = d.pulse || { status: 'IDLE', healthScore: 50 };
+        const pCls = p.status === 'ACTIVE' ? 'pulse-active' : p.status === 'LOW PULSE' ? 'pulse-low' : 'pulse-idle';
+        document.getElementById('pulse-bar').innerHTML = `
+          <div class="pulse-left">
+            <span class="pulse-badge ${pCls}"><span class="pulse-dot"></span>${esc(p.status)}</span>
+            <span class="health-chip">Health ${p.healthScore}/100</span>
+            <span class="count-pill">24h: ${p.visits24h || 0} visits · ${p.actions24h || 0} profiles · ${p.agentProbes24h || 0} AI probes</span>
+            <span class="count-pill">DB: ${esc(d.storage || 'live')}</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="count-pill">Mode: <strong>${esc(liveLaunchMode.toUpperCase())}</strong></span>
+            <button class="btn btn-white btn-sm" data-act="toggle-launch-mode">Switch to ${liveLaunchMode === 'paid' ? 'FREE' : 'PAID'}</button>
+          </div>`;
 
         const al = d.alerts24h || { count: 0, byCategory: {}, recent: [] };
-        const alertIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
-        const okIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
-        const watchdogHtml = al.count > 0
-          ? `<div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;border-radius:14px;padding:12px 16px;margin-top:16px;">
+        document.getElementById('watchdog-bar').innerHTML = al.count > 0
+          ? `<div style="background:var(--warn-bg);border:1px solid #FCA5A5;color:var(--warn);border-radius:12px;padding:11px 16px;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <strong style="display:inline-flex;align-items:center;gap:7px;">${alertIcon}<span>Watchdog Alert: ${al.count} error(s) in the last 24h</span></strong>
-                <span style="font-size:0.8rem;font-weight:700;">${Object.entries(al.byCategory || {}).map(([c, n]) => `${esc(c)}: ${n}`).join(' · ')}</span>
+                <strong style="display:inline-flex;align-items:center;gap:7px;">${ICONS.warn}<span>Watchdog Alert: ${al.count} error(s) in last 24h</span></strong>
+                <span style="font-size:0.78rem;font-weight:700;">${Object.entries(al.byCategory || {}).map(([c,n]) => `${esc(c)}: ${n}`).join(' · ')}</span>
               </div>
-              ${(al.recent || []).slice(0, 5).map(e => `<div style="font-size:0.78rem;margin-top:4px;">• <b>${esc(e.category)}</b> (${esc(String(e.at || '').slice(11, 16))} UTC) — ${esc(e.message)}</div>`).join('')}
+              ${(al.recent || []).slice(0, 5).map(e => `<div style="font-size:0.78rem;margin-top:4px;">- <strong>${esc(e.category)}</strong> (${esc(String(e.at||'').slice(11,16))} UTC): ${esc(e.message)}</div>`).join('')}
             </div>`
-          : `<div style="background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:14px;padding:10px 16px;margin-top:16px;font-size:0.84rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <span style="display:inline-flex;align-items:center;gap:7px;">${okIcon}<span>System Watchdog: Healthy · 0 errors in last 24h (AI, Reports, Chat)</span></span>
-              <span style="font-weight:500;opacity:0.85;">Storage: ${esc(d.storage || 'live')}</span>
+          : `<div style="background:var(--ok-bg);border:1px solid #BBF7D0;color:var(--ok);border-radius:12px;padding:9px 14px;font-size:0.83rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span style="display:inline-flex;align-items:center;gap:7px;">${ICONS.ok}<span>System Watchdog: Healthy · 0 errors in last 24h (AI Failover, PDF, Payments)</span></span>
+              <span style="font-weight:600;">Solana x402 + MCP Live</span>
             </div>`;
 
-        dash.innerHTML = `
-          ${watchdogHtml}
-          <div class="kpi-grid">
-            <div class="kpi"><small>Total Page Visits</small><strong>${d.totals.visits}</strong></div>
-            <div class="kpi"><small>Unique Visitors</small><strong>${d.totals.uniqueVisitors}</strong></div>
-            <div class="kpi"><small>Signed-In Users (Google)</small><strong>${d.totals.registeredUsers || 0}</strong></div>
-            <div class="kpi"><small>Saved Cloud Profiles</small><strong>${d.totals.savedReports || 0}</strong></div>
-            <div class="kpi"><small>Profiles Generated</small><strong>${d.totals.profiles}</strong></div>
-            <div class="kpi"><small>Paid Orders</small><strong>${d.totals.paidOrders || 0}</strong></div>
-            <div class="kpi"><small>Total Revenue (USD)</small><strong>$${Number(d.totals.revenueUsd || 0).toFixed(2)}</strong></div>
-          </div>
+        const rev = d.revenueSplit || { humanUsd: 0, agentUsd: 0 };
+        const fn = d.agentFunnel || { probes: 0, x402Challenges: 0, paidCalls: 0 };
+        document.getElementById('p1-badges').innerHTML = `
+          <span class="count-pill">${d.totals.visits} visits</span>
+          <span class="count-pill">${d.totals.profiles} profiles</span>
+          <span class="count-pill">$${Number(d.totals.revenueUsd || 0).toFixed(2)}</span>`;
 
-          <div class="panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-              <h3 style="margin:0;">📈 Performance Over Time — Visits, Reports &amp; Revenue (USD)</h3>
-              <span style="font-size:0.8rem;color:var(--grey-dark);">Grouped by: <strong>${esc(d.timeline?.granularity || 'day')}</strong> · Click legend items to toggle series</span>
-            </div>
-            ${(d.timeline?.points || []).length
-              ? '<div style="position:relative;height:300px;width:100%;"><canvas id="trend-chart"></canvas></div>'
-              : '<p style="color:var(--grey-dark);font-size:0.88rem;">No activity in this selected time range yet.</p>'}
-          </div>
+        document.getElementById('p1-kpis').innerHTML = `
+          <div class="kpi"><small>Page Visits</small><strong>${d.totals.visits}</strong></div>
+          <div class="kpi"><small>Unique Visitors</small><strong>${d.totals.uniqueVisitors}</strong></div>
+          <div class="kpi"><small>Profiles Generated</small><strong>${d.totals.profiles}</strong></div>
+          <div class="kpi"><small>Saved Cloud Reports</small><strong>${d.totals.savedReports || 0}</strong></div>
+          <div class="kpi accent"><small>Human Rev (PayPal)</small><strong>$${Number(rev.humanUsd || 0).toFixed(2)}</strong></div>
+          <div class="kpi dark"><small>AI-Agent Rev (x402)</small><strong>$${Number(rev.agentUsd || 0).toFixed(2)}</strong></div>`;
 
-          <div class="panel" style="border-top:4px solid var(--purple);">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-              <h3 style="margin:0;">🤖 Autonomous SEO Agent (Phase 1: Salla Blogs → Phase 2: Customer Profile &amp; Search Console)</h3>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button id="btn-scan-salla" class="btn-dark" onclick="scanSallaNow()">1. Scan HotGraphicKSA.com</button>
-                <button id="btn-run-agent" class="btn-orange" onclick="runAutopilotNow()">▶ Publish Next Article Now (+1)</button>
-              </div>
-            </div>
-            <div id="agent-status-bar" style="margin-top:10px;font-size:0.86rem;color:var(--purple);">Loading agent status...</div>
-            <div id="agent-action-msg" style="margin-top:8px;font-size:0.86rem;font-weight:700;"></div>
-
-            <div style="margin-top:16px;padding-top:14px;border-top:1px solid #ececef;">
-              <h4 style="margin:0 0 6px;color:var(--purple);">🎯 Gemini Customer Profile &amp; Google Search Console Lab</h4>
-              <div class="seo-form-grid">
-                <input id="cp-title" placeholder="Target title (e.g., تحليل الشخصية الشامل من تاريخ الميلاد والأبراج)" />
-                <button id="btn-gen-cp" class="btn-dark" style="margin:8px 0;" onclick="buildCustomerProfileNow()">Generate Customer Profile &amp; Hooks</button>
-              </div>
-              <textarea id="cp-gsc" rows="2" placeholder="Optional: Paste top keywords/queries from Google Search Console here (one per line or comma-separated)"></textarea>
-              <div id="cp-result" style="margin-top:10px;"></div>
-            </div>
-          </div>
-
-          <div class="panel" style="border-top:4px solid var(--orange);">
-            <h3 style="margin-top:0;">🚀 AI SEO Marketing Agent — Generate &amp; Publish Articles on chart.hotgraphicksa.com</h3>
-            <p style="font-size:0.86rem;color:var(--grey-dark);margin-top:0;">
-              12 Zodiac Guides (<code>/zodiac/aries</code> … <code>/zodiac/pisces</code>) + <code>/sitemap.xml</code> are already live for Google.
-              Enter any topic (or paste notes from a Salla page to rewrite 100% uniquely without duplicate-content penalty):
-            </p>
-            <div class="seo-form-grid">
-              <input id="seo-topic" placeholder="Topic (e.g., كيف تتعامل مع رجل برج الجوزاء أو تحليل الشخصية من تاريخ الميلاد)" />
-              <select id="seo-lang">
-                <option value="ar">العربية (Arabic SEO)</option>
-                <option value="en">English SEO</option>
-              </select>
-            </div>
-            <input id="seo-keywords" placeholder="Target Google keywords (optional, e.g., برج الجوزاء, تحليل الشخصية, صفات برج الجوزاء)" />
-            <textarea id="seo-notes" rows="2" placeholder="Optional: paste ideas/notes from your Salla page (AI will regenerate a 100% fresh, unique article for Google)"></textarea>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;">
-              <button id="seo-gen-btn" class="btn-orange" onclick="generateSeoArticle()">Generate &amp; Publish SEO Article</button>
-              <span id="seo-gen-status" style="font-size:0.86rem;color:var(--purple);"></span>
-            </div>
-            <div id="seo-articles-list" style="margin-top:16px;">Loading published articles...</div>
-          </div>
-
-          <div class="two-col">
-            <div class="panel">
-              <h3 style="margin-top:0;">System &amp; Usage Breakdown</h3>
-              <p><strong>Database:</strong> <span class="tag ${d.storage === 'supabase-cloud' ? 'profile' : ''}">${d.storage === 'supabase-cloud' ? 'Supabase Cloud (Permanent)' : 'Local File (Resets on Restart)'}</span></p>
-              <p><strong>Launch Mode:</strong> <span class="tag profile">${esc(d.launchMode)}</span></p>
-              <p><strong>Languages:</strong> Arabic: <strong>${d.byLanguage.ar || 0}</strong> · English: <strong>${d.byLanguage.en || 0}</strong></p>
-              <p><strong>Modes:</strong> Free: ${d.byMode.free || 0} · VIP: ${d.byMode.vip || 0} · Stellar QR: ${d.byMode['stellar-qr'] || 0} · x402 AI: ${d.byMode.x402 || 0}</p>
-            </div>
-            <div class="panel">
-              <h3 style="margin-top:0;">Top Zodiac Signs Analyzed</h3>
-              ${(d.topSigns || []).length
-                ? d.topSigns.slice(0, 6).map(s => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f0f2;"><span>${esc(s.sign)}</span><strong>${s.count}</strong></div>`).join('')
-                : '<p style="color:var(--grey-dark);">No profiles generated yet.</p>'}
-            </div>
-          </div>
-
-          <div class="panel" style="border-top:4px solid #F26F24;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-              <h3 style="margin:0;">👑 VIP Members, 1-Week Trials &amp; User Points Manager</h3>
-              <button class="btn-dark" style="padding:6px 12px;font-size:0.8rem;" onclick="loadUserCreditsAdmin()">↻ Refresh Users</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-              <input id="adm-u-email" placeholder="User Google Email (e.g. hotGraphic.KSA@gmail.com)" style="flex:2;min-width:220px;margin:0;" />
-              <input id="adm-u-pts" type="number" min="0" placeholder="Points (e.g. 5)" style="width:120px;margin:0;" />
-              <input id="adm-u-match" type="number" min="0" placeholder="Free Match (e.g. 1)" style="width:140px;margin:0;" />
-              <button class="btn-orange" style="padding:8px 14px;" onclick="saveUserCreditsFromForm()">Save Balance</button>
-            </div>
-            <div id="adm-u-status" style="font-size:0.84rem;font-weight:700;margin-bottom:8px;"></div>
-            <div id="user-credits-list" style="overflow-x:auto;font-size:0.86rem;color:var(--grey-dark);">Loading users...</div>
-          </div>
-
-          <div class="panel" style="border-top:4px solid #f59e0b;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-              <h3 style="margin:0;">⭐ Verified Reader Reviews &amp; AI Moderation Agent</h3>
-              <button class="btn-dark" style="padding:6px 12px;font-size:0.8rem;" onclick="loadReviewsAdmin()">↻ Refresh Reviews</button>
-            </div>
-            <div id="rev-admin-summary" style="font-size:0.84rem;color:var(--grey-dark);margin-bottom:8px;"></div>
-            <div id="rev-admin-msg" style="font-size:0.84rem;font-weight:700;margin-bottom:8px;"></div>
-            <div id="reviews-admin-list" style="overflow-x:auto;font-size:0.84rem;color:var(--grey-dark);">Loading reviews...</div>
-          </div>
-
-          <div class="panel" style="border-top:4px solid #16a34a;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-              <h3 style="margin:0;">💬 Client Support Messages, Payment Issues &amp; Feedback</h3>
-              <button class="btn-dark" style="padding:6px 12px;font-size:0.8rem;" onclick="loadSupportInbox()">↻ Refresh Inbox</button>
-            </div>
-            <div id="support-inbox-list" style="font-size:0.88rem;color:var(--grey-dark);">Loading client messages...</div>
-          </div>
-
-          <div class="panel" style="overflow-x:auto;">
-            <h3 style="margin-top:0;">Recent Activity &amp; Generation History (${d.recentLogs.length})</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Time</th><th>Type</th><th>User Email</th><th>Person / Sign</th><th>Lang</th><th>Details</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${d.recentLogs.map(l => `
-                  <tr>
-                    <td style="white-space:nowrap;color:var(--grey-dark);">${new Date(l.at).toLocaleString()}</td>
-                    <td><span class="tag ${esc(l.type)}">${esc(l.type)}</span></td>
-                    <td style="font-size:0.8rem;">${l.userEmail ? esc(l.userEmail) : '<span style="color:#999;">Guest</span>'}</td>
-                    <td>${l.name ? `<strong>${esc(l.name)}</strong>` : '-'}${l.sunSign ? ` (${esc(l.sunSign)} / ${esc(l.moonSign)})` : ''}</td>
-                    <td>${esc(l.language || '-')}</td>
-                    <td>${esc(l.details || l.questionPreview || l.memo || l.referrer || (l.revenueUsd ? '$' + l.revenueUsd : '-'))}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        `;
+        document.getElementById('p1-gran').textContent = `Granularity: ${d.timeline?.granularity || 'day'}`;
         renderTrendChart(d.timeline);
-        loadAgentState();
-        loadSeoArticles();
-        loadSupportInbox();
-        loadUserCreditsAdmin();
-        loadReviewsAdmin();
+
+        document.getElementById('p1-funnel').innerHTML = `
+          <div class="row-item"><span>AI Discovery Probes (/mcp, /openapi, /llms)</span><strong>${fn.probes}</strong></div>
+          <div class="row-item"><span>Unpaid x402 402 Challenges</span><strong>${fn.x402Challenges}</strong></div>
+          <div class="row-item"><span>Paid Solana x402 Calls Settled</span><strong>${fn.paidCalls}</strong></div>
+          <div class="row-item"><span>Languages (AR / EN)</span><strong>${d.byLanguage?.ar || 0} / ${d.byLanguage?.en || 0}</strong></div>`;
+
+        document.getElementById('p1-signs').innerHTML = '<div style="font-weight:700;margin-bottom:4px;">Top Signs Analyzed</div>' +
+          ((d.topSigns || []).length
+            ? d.topSigns.slice(0, 5).map(s => `<div class="row-item"><span>${esc(s.sign)}</span><strong>${s.count}</strong></div>`).join('')
+            : '<div style="color:var(--muted);">No profiles in this window.</div>');
+
+        const logs = d.recentLogs || [];
+        document.getElementById('logs-heading').textContent = `Recent Activity & Agent Discovery Logs (${logs.length})`;
+        document.getElementById('logs-body').innerHTML = logs.slice(0, 120).map(l => `
+          <tr>
+            <td style="white-space:nowrap;color:var(--muted);">${new Date(l.at).toLocaleString()}</td>
+            <td><span class="tag ${l.type === 'agent_discovery' ? 'tag-agent' : ''}">${esc(l.type)}</span></td>
+            <td>${esc(l.mode || '-')}</td>
+            <td>${esc(l.userEmail || 'Guest')}</td>
+            <td>${esc(l.name || '-')}${l.sunSign ? ` (${esc(l.sunSign)})` : ''}</td>
+            <td>${esc(l.details || l.questionPreview || l.referrer || (l.revenueUsd ? '$' + l.revenueUsd : '-'))}</td>
+          </tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted);">No logs yet.</td></tr>';
+
+        return true;
       } catch (err) {
-        if (errEl) errEl.textContent = 'Connection error: ' + err.message + ' — wait a few seconds and try again.';
+        if (errEl) errEl.textContent = 'Connection error: ' + err.message;
+        return false;
       } finally {
         if (statusEl) statusEl.textContent = '';
-        if (btn) { btn.disabled = false; btn.textContent = 'Open Dashboard'; }
+        if (btn) btn.disabled = false;
       }
-    };
-
-    window.loadReviewsAdmin = async function() {
-      const box = document.getElementById('reviews-admin-list');
-      const sumEl = document.getElementById('rev-admin-summary');
-      if (!box) return;
-      try {
-        const res = await fetch('/api/admin/reviews', { headers: { 'x-admin-key': savedKey } });
-        const d = await res.json();
-        const list = (d.reviews || []).slice().sort((a, b) => (a.status === 'flagged' ? -1 : 1) - (b.status === 'flagged' ? -1 : 1));
-        const flagged = list.filter(r => r.status === 'flagged').length;
-        const approved = list.filter(r => r.status === 'approved').length;
-        const sum = d.summary || {};
-        if (sumEl) {
-          sumEl.innerHTML = `Total: <strong>${list.length}</strong> · Approved: <strong style="color:#16a34a;">${approved}</strong> · Flagged: <strong style="color:${flagged?'#dc2626':'#64748b'};">${flagged}</strong> · Avg: <strong>${sum.avgRating||0}/5</strong> (${sum.accuracyPct||0}% accuracy)` +
-            (sum.summaryEn ? `<div style="margin-top:4px;color:#393747;">🤖 AI Summary: ${esc(sum.summaryEn)}</div>` : '');
-        }
-        if (!list.length) {
-          box.innerHTML = '<p style="margin:6px 0;color:#737373;">No reader reviews submitted yet.</p>';
-          return;
-        }
-        box.innerHTML = `
-          <table>
-            <thead><tr><th>Status</th><th>Reader &amp; Sign</th><th>Scores</th><th>Feedback</th><th>Actions</th></tr></thead>
-            <tbody>
-              ${list.map(r => {
-                const badge = r.status === 'flagged'
-                  ? `<span class="tag" style="background:#fee2e2;color:#b91c1c;">⚠ Flagged</span><div style="font-size:0.72rem;color:#b91c1c;">${esc(r.flagReason||'')}</div>`
-                  : r.status === 'hidden'
-                    ? `<span class="tag">Hidden</span>`
-                    : `<span class="tag" style="background:#dcfce7;color:#166534;">✔ Live${r.featured?' ⭐':''}</span>`;
-                return `<tr style="${r.status==='flagged'?'background:#fff5f5;':''}">
-                  <td>${badge}</td>
-                  <td><strong>${esc(r.displayName)}</strong><div style="font-size:0.76rem;color:#737373;">${esc(r.userEmail||'')} · ${esc(r.styleBadge)}</div></td>
-                  <td style="white-space:nowrap;">★ ${r.rating}/5<br/><small>Acc: ${r.accuracyRating}/5</small></td>
-                  <td style="font-size:0.8rem;">
-                    ${r.accuratePoint ? `<div><b>Accurate:</b> ${esc(r.accuratePoint)}</div>` : ''}
-                    ${r.attentionPoint ? `<div><b>Attention:</b> ${esc(r.attentionPoint)}</div>` : ''}
-                    ${r.actionTaken ? `<div><b>Action:</b> ${esc(r.actionTaken)}</div>` : ''}
-                  </td>
-                  <td style="white-space:nowrap;">
-                    ${r.status !== 'approved' ? `<button class="btn-dark" style="padding:4px 8px;font-size:0.76rem;" onclick="modZodiacReview('${esc(r.id)}',{status:'approved'})">✔ Approve</button> ` : ''}
-                    ${r.status === 'approved' ? `<button class="btn-dark" style="padding:4px 8px;font-size:0.76rem;background:#f59e0b;" onclick="modZodiacReview('${esc(r.id)}',{featured:${!r.featured}})">${r.featured?'Unstar':'⭐ Feature'}</button> ` : ''}
-                    ${r.status === 'approved' ? `<button class="btn-dark" style="padding:4px 8px;font-size:0.76rem;background:#64748b;" onclick="modZodiacReview('${esc(r.id)}',{status:'hidden'})">Hide</button> ` : ''}
-                    <button class="btn-orange" style="padding:4px 8px;font-size:0.76rem;background:#dc2626;" onclick="modZodiacReview('${esc(r.id)}',{action:'delete'})">✕</button>
-                  </td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>`;
-      } catch (e) {
-        box.innerHTML = 'Error loading reviews: ' + esc(e.message);
-      }
-    };
-
-    window.modZodiacReview = async function(id, payload) {
-      const msg = document.getElementById('rev-admin-msg');
-      const res = await fetch('/api/admin/reviews/' + encodeURIComponent(id), {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
-        body: JSON.stringify(payload)
-      });
-      const d = await res.json();
-      if (msg) {
-        msg.style.color = res.ok ? '#16a34a' : '#dc2626';
-        msg.textContent = res.ok ? '✔ Updated review & refreshed AI consensus!' : ('Error: ' + d.error);
-      }
-      loadReviewsAdmin();
-    };
-
-    window.loadUserCreditsAdmin = async function() {
-      const box = document.getElementById('user-credits-list');
-      if (!box) return;
-      try {
-        const res = await fetch('/api/admin/users/credits', { headers: { 'x-admin-key': savedKey } });
-        const data = await res.json();
-        const users = data.users || [];
-        if (!users.length) {
-          box.innerHTML = '<p style="margin:6px 0;color:#737373;">No signed-in users yet.</p>';
-          return;
-        }
-        box.innerHTML = `
-          <table>
-            <thead><tr><th>User Email</th><th>Access Tier</th><th>Points</th><th>Free Match</th><th>Quick Controls (VIP · 1-Week Trial · Points)</th></tr></thead>
-            <tbody>
-              ${users.map(u => {
-                const isVip = Boolean(u.is_vip);
-                const trialActive = Boolean(u.trial_until && new Date(u.trial_until).getTime() > Date.now());
-                const trialEndStr = trialActive ? new Date(u.trial_until).toLocaleDateString() : '';
-                const badge = isVip
-                  ? '<span class="tag" style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;">👑 VIP Unlimited</span>'
-                  : trialActive
-                    ? `<span class="tag" style="background:#dcfce7;color:#166534;">⏳ 7-Day Trial (until ${esc(trialEndStr)})</span>`
-                    : '<span class="tag">Standard</span>';
-                return `
-                <tr>
-                  <td><strong>${esc(u.user_email)}</strong></td>
-                  <td>${badge}</td>
-                  <td><strong style="color:#F26F24;">${u.credits ?? 0}</strong></td>
-                  <td><strong>${u.match_credits ?? 0}</strong></td>
-                  <td style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="btn-orange" style="padding:4px 9px;font-size:0.75rem;${isVip ? 'background:#393747;' : ''}" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { isVip: ${!isVip} })">${isVip ? 'Remove VIP' : '👑 Make VIP'}</button>
-                    <button class="btn-dark" style="padding:4px 9px;font-size:0.75rem;background:${trialActive ? '#737373' : '#16a34a'};" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { trialDays: ${trialActive ? 0 : 7} })">${trialActive ? 'End Trial' : '⏳ 1-Week Free'}</button>
-                    <button class="btn-dark" style="padding:4px 9px;font-size:0.75rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { addCredits: 1 })">+1 Pt</button>
-                    <button class="btn-dark" style="padding:4px 9px;font-size:0.75rem;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { addCredits: 5 })">+5 Pts</button>
-                    <button class="btn-dark" style="padding:4px 9px;font-size:0.75rem;background:#5b5870;" onclick="quickUpdateUserCredits('${esc(u.user_email)}', { credits: 2, matchCredits: 1 })">Reset (2+1)</button>
-                  </td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        `;
-      } catch (err) {
-        box.innerHTML = '<span style="color:#F26F24;">Error loading users: ' + esc(err.message) + '</span>';
-      }
-    };
-
-    window.quickUpdateUserCredits = async function(email, body) {
-      const st = document.getElementById('adm-u-status');
-      try {
-        const res = await fetch('/api/admin/users/credits', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
-          body: JSON.stringify({ email, ...body })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed');
-        if (st) {
-          st.style.color = '#16a34a';
-          const vipTxt = data.user.is_vip ? ' · 👑 VIP Unlimited' : (data.user.trial_until ? ` · ⏳ Trial until ${new Date(data.user.trial_until).toLocaleDateString()}` : '');
-          st.textContent = `✓ Updated ${data.user.user_email} → ${data.user.credits} Points · ${data.user.match_credits} Free Match${vipTxt}`;
-        }
-        loadUserCreditsAdmin();
-      } catch (err) {
-        if (st) { st.style.color = '#F26F24'; st.textContent = err.message; }
-      }
-    };
-
-    window.saveUserCreditsFromForm = async function() {
-      const email = document.getElementById('adm-u-email')?.value.trim();
-      const ptsRaw = document.getElementById('adm-u-pts')?.value;
-      const matchRaw = document.getElementById('adm-u-match')?.value;
-      const payload = {};
-      if (ptsRaw !== '') payload.credits = Number(ptsRaw);
-      if (matchRaw !== '') payload.matchCredits = Number(matchRaw);
-      await quickUpdateUserCredits(email, payload);
-    };
-
-    window.loadSupportInbox = async function() {
-      const box = document.getElementById('support-inbox-list');
-      if (!box) return;
-      try {
-        const res = await fetch('/api/admin/support', { headers: { 'x-admin-key': savedKey } });
-        const data = await res.json();
-        const items = data.items || [];
-        if (!items.length) {
-          box.innerHTML = '<p style="margin:6px 0;color:#737373;">No client messages or issues submitted yet.</p>';
-          return;
-        }
-        box.innerHTML = items.map(m => `
-          <div style="padding:10px 12px;border:1px solid ${m.status === 'open' ? '#F26F24' : '#e5e5e8'};background:${m.status === 'open' ? '#fffaf8' : '#fafafa'};border-radius:10px;margin-top:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <div>
-                <span class="tag ${m.status === 'open' ? 'checkout' : 'profile'}">${esc(m.category)} · ${esc(m.status)}</span>
-                <strong style="margin-inline-start:6px;">${esc(m.sender_name || m.user_email || 'Anonymous')}</strong>
-                ${m.user_email ? `<span style="color:#737373;font-size:0.82rem;"> (${esc(m.user_email)})</span>` : ''}
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="font-size:0.78rem;color:#737373;">${new Date(m.created_at).toLocaleString()}</span>
-                <button class="btn-dark" style="padding:4px 10px;font-size:0.76rem;" onclick="toggleSupportStatus('${esc(m.id)}','${m.status === 'open' ? 'resolved' : 'open'}')">${m.status === 'open' ? '✓ Mark Resolved' : 'Reopen'}</button>
-              </div>
-            </div>
-            <div style="margin-top:6px;color:#393747;white-space:pre-wrap;line-height:1.6;">${esc(m.message)}</div>
-            ${m.context ? `<div style="margin-top:4px;font-size:0.78rem;color:#737373;">Context: ${esc(m.context)}</div>` : ''}
-          </div>
-        `).join('');
-      } catch (err) {
-        box.innerHTML = '<span style="color:#F26F24;">Error loading inbox: ' + esc(err.message) + '</span>';
-      }
-    };
-
-    window.toggleSupportStatus = async function(id, nextStatus) {
-      await fetch('/api/admin/support/' + encodeURIComponent(id), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
-        body: JSON.stringify({ status: nextStatus })
-      });
-      loadSupportInbox();
-    };
-
-    window.loadAgentState = async function() {
-      const bar = document.getElementById('agent-status-bar');
-      const cpBox = document.getElementById('cp-result');
-      if (!bar) return;
-      try {
-        const res = await fetch('/api/admin/seo/agent-state', { headers: { 'x-admin-key': savedKey } });
-        const data = await res.json();
-        const st = data.state || {};
-        const totalSalla = (st.sallaQueue || []).length;
-        const doneSalla = (st.processedUrls || []).length;
-        const queuedP2 = (st.topicQueue || []).length;
-        const phaseLabel = st.phase === 'phase2-customer-profile'
-          ? 'Phase 2 — Customer Profile & Search Console Autopilot'
-          : 'Phase 1 — Rewriting HotGraphicKSA.com Zodiac Blogs (100% Original)';
-        bar.innerHTML = `
-          <span class="tag profile">${esc(phaseLabel)}</span>
-          <span class="tag">Salla Zodiac Blogs: <strong>${doneSalla} / ${totalSalla || '?'}</strong></span>
-          <span class="tag">Phase 2 Topics Queued: <strong>${queuedP2}</strong></span>
-          <span class="tag">Storage: <strong>${esc(data.storage || 'local')}</strong></span>
-          ${st.lastRunAt ? `<span style="color:var(--grey-dark);margin-left:6px;">Last run: ${new Date(st.lastRunAt).toLocaleString()}</span>` : ''}
-        `;
-        const gscInput = document.getElementById('cp-gsc');
-        if (gscInput && st.gscKeywords && !gscInput.value) gscInput.value = st.gscKeywords;
-        if (st.customerProfile && cpBox) renderCustomerProfileCard(st.customerProfile, cpBox);
-      } catch {
-        bar.textContent = 'Could not load agent status.';
-      }
-    };
-
-    function renderCustomerProfileCard(cp, container) {
-      const list = (arr) => (Array.isArray(arr) && arr.length) ? `<ul style="margin:4px 0 10px;padding-inline-start:18px;">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '-';
-      container.innerHTML = `
-        <div dir="rtl" style="background:#f6f6f7;border:1px solid #D1D1D1;border-radius:12px;padding:16px;font-size:0.86rem;line-height:1.7;">
-          <div style="font-weight:700;color:#F26F24;margin-bottom:8px;">ملف العميل المثالي — ${esc(cp.targetTitle || '')}</div>
-          <div><strong>الديموغرافيا:</strong> ${esc(cp.demographics || '')} · <strong>الأعمار:</strong> ${esc(cp.ageRanges || '')}</div>
-          <div class="two-col" style="margin-top:10px;">
-            <div><strong>المشاعر المحفّزة:</strong>${list(cp.triggerEmotions)}</div>
-            <div><strong>المخاوف والتحديات:</strong>${list(cp.fears)}</div>
-            <div><strong>أين نجدهم:</strong>${list(cp.whereToFindThem)}</div>
-            <div><strong>ماذا يبحثون عنه:</strong>${list(cp.whatTheyLookFor)}</div>
-          </div>
-          <div><strong>المحتوى القيّم لهم:</strong>${list(cp.valuableContent)}</div>
-          <div><strong>خطافات جذابة (Attractive Hooks):</strong>${list(cp.attractiveHooks)}</div>
-        </div>
-      `;
     }
-
-    window.scanSallaNow = async function() {
-      const btn = document.getElementById('btn-scan-salla');
-      const msg = document.getElementById('agent-action-msg');
-      btn.disabled = true;
-      msg.style.color = '#393747';
-      msg.textContent = 'Scanning https://hotgraphicksa.com/ar/blog-1.xml ...';
-      try {
-        const res = await fetch('/api/admin/seo/scan-salla', { method: 'POST', headers: { 'x-admin-key': savedKey } });
-        const d = await res.json();
-        if (!res.ok) throw new Error(d.error || 'Scan failed');
-        msg.style.color = '#15803d';
-        msg.textContent = `Found ${d.zodiacFound} zodiac blogs on HotGraphicKSA.com (${d.pendingCount} remaining to rewrite & publish).`;
-        loadAgentState();
-      } catch (err) {
-        msg.style.color = '#F26F24';
-        msg.textContent = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.runAutopilotNow = async function() {
-      const btn = document.getElementById('btn-run-agent');
-      const msg = document.getElementById('agent-action-msg');
-      btn.disabled = true;
-      msg.style.color = '#393747';
-      msg.textContent = 'Agent is reading source, writing 100% original SEO article with Gemini, and publishing (15–30s)...';
-      try {
-        const res = await fetch('/api/admin/seo/autopilot-step', { method: 'POST', headers: { 'x-admin-key': savedKey } });
-        const d = await res.json();
-        if (!res.ok) throw new Error(d.error || 'Autopilot step failed');
-        msg.style.color = '#15803d';
-        msg.innerHTML = `Published via ${esc(d.phase)}! <a href="${esc(d.url)}" target="_blank" style="color:#F26F24;">${esc(d.article?.title || 'View Article')} ↗</a>`;
-        loadAgentState();
-        loadSeoArticles();
-      } catch (err) {
-        msg.style.color = '#F26F24';
-        msg.textContent = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.buildCustomerProfileNow = async function() {
-      const btn = document.getElementById('btn-gen-cp');
-      const msg = document.getElementById('agent-action-msg');
-      const title = document.getElementById('cp-title').value.trim();
-      const gscKeywords = document.getElementById('cp-gsc').value.trim();
-      btn.disabled = true;
-      msg.style.color = '#393747';
-      msg.textContent = 'Generating Customer Profile, emotional triggers, hooks & 10 fresh SEO ideas with Gemini (15–25s)...';
-      try {
-        const res = await fetch('/api/admin/seo/customer-profile', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
-          body: JSON.stringify({ title, gscKeywords })
-        });
-        const d = await res.json();
-        if (!res.ok) throw new Error(d.error || 'Customer profile failed');
-        msg.style.color = '#15803d';
-        msg.textContent = `Customer Profile ready & ${d.queuedTopics} fresh Phase-2 SEO topics queued!`;
-        loadAgentState();
-      } catch (err) {
-        msg.style.color = '#F26F24';
-        msg.textContent = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.loadSeoArticles = async function() {
-      const box = document.getElementById('seo-articles-list');
-      if (!box) return;
-      try {
-        const res = await fetch('/api/admin/seo/articles', { headers: { 'x-admin-key': savedKey } });
-        const data = await res.json();
-        const list = data.articles || [];
-        if (!list.length) {
-          box.innerHTML = '<div style="font-size:0.85rem;color:var(--grey-dark);">No custom AI articles published yet. Generate your first article above — it goes live immediately!</div>';
-          return;
-        }
-        box.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-            <strong style="font-size:0.9rem;">Published SEO Articles (${list.length})</strong>
-            <span id="seo-upgrade-status" style="font-size:0.82rem;font-weight:700;"></span>
-          </div>
-          ${list.map(a => `
-            <div class="article-row">
-              <div>
-                <a href="/articles/${encodeURIComponent(a.slug)}" target="_blank" style="font-weight:700;color:var(--purple);text-decoration:none;">${esc(a.title)} ↗</a>
-                <div style="font-size:0.78rem;color:var(--grey-dark);">/articles/${esc(a.slug)} · ${esc(a.language)}</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="btn-white" style="border:1px solid var(--purple);padding:5px 10px;font-size:0.78rem;color:var(--purple);" onclick="upgradeSeoArticle('${esc(a.slug)}', this)">↻ Upgrade</button>
-                <button class="btn-white" style="border:1px solid var(--grey-light);padding:5px 10px;font-size:0.78rem;color:var(--orange);" onclick="deleteSeoArticle('${esc(a.id || a.slug)}')">Delete</button>
-              </div>
-            </div>
-          `).join('')}
-        `;
-      } catch {
-        box.innerHTML = '';
-      }
-    };
-
-    window.generateSeoArticle = async function() {
-      const topic = document.getElementById('seo-topic').value.trim();
-      const language = document.getElementById('seo-lang').value;
-      const keywords = document.getElementById('seo-keywords').value.trim();
-      const sourceNotes = document.getElementById('seo-notes').value.trim();
-      const status = document.getElementById('seo-gen-status');
-      const btn = document.getElementById('seo-gen-btn');
-      if (!topic) { status.textContent = 'Enter a topic first.'; return; }
-
-      btn.disabled = true;
-      status.style.color = '#393747';
-      status.textContent = 'Writing original SEO article with Gemini (10–20s)...';
-      try {
-        const res = await fetch('/api/admin/seo/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-admin-key': savedKey },
-          body: JSON.stringify({ topic, language, keywords, sourceNotes })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to generate article');
-        status.style.color = '#15803d';
-        status.innerHTML = `Published! <a href="${esc(data.url)}" target="_blank" style="color:#F26F24;font-weight:700;">Open Live Article ↗</a> (${esc(data.storage)})`;
-        document.getElementById('seo-topic').value = '';
-        document.getElementById('seo-keywords').value = '';
-        document.getElementById('seo-notes').value = '';
-        loadSeoArticles();
-      } catch (err) {
-        status.style.color = '#F26F24';
-        status.textContent = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    window.upgradeSeoArticle = async function(slug, btnEl) {
-      const status = document.getElementById('seo-upgrade-status');
-      const prevText = btnEl ? btnEl.textContent : '↻ Upgrade';
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Upgrading...'; }
-      if (status) {
-        status.style.color = '#393747';
-        status.textContent = `Upgrading /articles/${slug} with complete text, visuals & interactive FAQs (15–30s)...`;
-      }
-      try {
-        const res = await fetch('/api/admin/seo/upgrade/' + encodeURIComponent(slug), {
-          method: 'POST',
-          headers: { 'x-admin-key': savedKey }
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Upgrade failed');
-        if (status) {
-          status.style.color = '#15803d';
-          status.innerHTML = `Upgraded! <a href="${esc(data.url)}" target="_blank" style="color:#F26F24;font-weight:700;">Open Updated Article ↗</a>`;
-        }
-        await loadSeoArticles();
-        const st2 = document.getElementById('seo-upgrade-status');
-        if (st2) {
-          st2.style.color = '#15803d';
-          st2.innerHTML = `Upgraded! <a href="${esc(data.url)}" target="_blank" style="color:#F26F24;font-weight:700;">Open Updated Article ↗</a>`;
-        }
-      } catch (err) {
-        if (status) {
-          status.style.color = '#F26F24';
-          status.textContent = 'Upgrade error: ' + err.message;
-        }
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = prevText; }
-      }
-    };
-
-    window.deleteSeoArticle = async function(id) {
-      await fetch('/api/admin/seo/articles/' + encodeURIComponent(id), {
-        method: 'DELETE',
-        headers: { 'x-admin-key': savedKey }
-      });
-      loadSeoArticles();
-    };
 
     function renderTrendChart(timeline) {
       const pts = timeline?.points || [];
       const canvas = document.getElementById('trend-chart');
-      if (!canvas || !pts.length || typeof Chart === 'undefined') return;
+      if (!canvas || typeof Chart === 'undefined') return;
       if (trendChartInstance) { trendChartInstance.destroy(); trendChartInstance = null; }
       trendChartInstance = new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: {
           labels: pts.map(p => p.date),
           datasets: [
-            {
-              label: 'Visits',
-              data: pts.map(p => p.visits),
-              borderColor: '#393747',
-              backgroundColor: 'rgba(57, 55, 71, 0.12)',
-              fill: true,
-              tension: 0.3,
-              yAxisID: 'yCount'
-            },
-            {
-              label: 'Reports Generated',
-              data: pts.map(p => p.profiles),
-              borderColor: '#F26F24',
-              backgroundColor: 'rgba(242, 111, 36, 0.15)',
-              fill: true,
-              tension: 0.3,
-              yAxisID: 'yCount'
-            },
-            {
-              label: 'Revenue ($ USD)',
-              data: pts.map(p => p.revenueUsd),
-              borderColor: '#16a34a',
-              backgroundColor: 'rgba(22, 163, 74, 0.12)',
-              borderDash: [5, 4],
-              tension: 0.25,
-              yAxisID: 'yRev'
-            }
+            { label: 'Visits', data: pts.map(p => p.visits), borderColor: '#393747', backgroundColor: 'rgba(57,55,71,0.10)', fill: true, tension: 0.3 },
+            { label: 'Profiles', data: pts.map(p => p.profiles), borderColor: '#F26F24', backgroundColor: 'rgba(242,111,36,0.14)', fill: true, tension: 0.3 },
+            { label: 'Revenue ($)', data: pts.map(p => p.revenueUsd), borderColor: '#166534', borderDash: [4,4], tension: 0.25 }
           ]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          scales: {
-            yCount: {
-              type: 'linear',
-              position: 'left',
-              beginAtZero: true,
-              ticks: { precision: 0 },
-              title: { display: true, text: 'Visits & Reports' }
-            },
-            yRev: {
-              type: 'linear',
-              position: 'right',
-              beginAtZero: true,
-              grid: { drawOnChartArea: false },
-              title: { display: true, text: 'Revenue ($ USD)' },
-              ticks: { callback: (v) => '$' + Number(v).toFixed(2) }
-            }
-          }
-        }
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
       });
     }
 
-    window.downloadCsv = async function() {
-      const res = await fetch('/api/admin/logs.csv?' + buildRangeQuery(), { headers: { 'x-admin-key': savedKey } });
+    async function loadUsers() {
+      const res = await fetch('/api/admin/users/credits', { headers: authHeaders(false) });
       if (!res.ok) return;
-      const csv = await res.text();
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hotgraphic_asset1_logs_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    };
+      const users = (await res.json()).users || [];
+      const el = document.getElementById('user-credits-list');
+      el.innerHTML = users.length ? `<table><thead><tr><th>Email</th><th>Tier</th><th>Points</th><th>Match</th><th>Quick Controls</th></tr></thead><tbody>
+        ${users.map(u => {
+          const isVip = Boolean(u.is_vip);
+          const trialActive = Boolean(u.trial_until && new Date(u.trial_until).getTime() > Date.now());
+          const badge = isVip ? '<span class="tag tag-agent">VIP Unlimited</span>' : trialActive ? `<span class="tag tag-ok">Trial until ${esc(String(u.trial_until).slice(0,10))}</span>` : '<span class="tag">Standard</span>';
+          return `<tr>
+            <td><strong>${esc(u.user_email)}</strong></td>
+            <td>${badge}</td>
+            <td><strong>${u.credits ?? 0}</strong></td>
+            <td>${u.match_credits ?? 0}</td>
+            <td style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn ${isVip ? 'btn-white' : 'btn-orange'} btn-sm" data-act="user-quick" data-email="${esc(u.user_email)}" data-patch='${JSON.stringify({ isVip: !isVip })}'>${isVip ? 'Remove VIP' : 'Make VIP'}</button>
+              <button class="btn btn-dark btn-sm" data-act="user-quick" data-email="${esc(u.user_email)}" data-patch='${JSON.stringify({ trialDays: trialActive ? 0 : 7 })}'>${trialActive ? 'End Trial' : '+7d Trial'}</button>
+              <button class="btn btn-white btn-sm" data-act="user-quick" data-email="${esc(u.user_email)}" data-patch='{"addCredits":1}'>+1 Pt</button>
+              <button class="btn btn-white btn-sm" data-act="user-quick" data-email="${esc(u.user_email)}" data-patch='{"addCredits":5}'>+5 Pts</button>
+              <button class="btn btn-white btn-sm" data-act="user-quick" data-email="${esc(u.user_email)}" data-patch='{"credits":2,"matchCredits":1}'>Reset (2+1)</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody></table>` : '<div style="color:var(--muted);">No signed-in users yet.</div>';
+      updateP2Badges(users.length, cachedReports.length);
+    }
 
-    window.resetLogs = async function() {
-      if (!confirm('Clear all test visitor & activity logs and start fresh at 0?')) return;
-      const res = await fetch('/api/admin/reset-logs', {
-        method: 'POST',
-        headers: { 'x-admin-key': savedKey }
+    async function updateUserBalance(email, patch) {
+      const st = document.getElementById('adm-u-status');
+      try {
+        const res = await fetch('/api/admin/users/credits', { method: 'POST', headers: authHeaders(true), body: JSON.stringify({ email, ...patch }) });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Failed');
+        st.style.color = 'var(--ok)';
+        st.textContent = `Updated ${d.user.user_email}: ${d.user.credits} pts · ${d.user.match_credits} match.`;
+        loadUsers();
+      } catch (err) {
+        st.style.color = 'var(--warn)';
+        st.textContent = err.message;
+      }
+    }
+
+    async function loadReports() {
+      const res = await fetch('/api/admin/reports?limit=120', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      cachedReports = (await res.json()).reports || [];
+      renderReportsTable();
+      const usersRows = document.querySelectorAll('#user-credits-list tbody tr').length;
+      updateP2Badges(usersRows, cachedReports.length);
+    }
+
+    function updateP2Badges(userCount, reportCount) {
+      document.getElementById('p2-badges').innerHTML = `<span class="count-pill">${userCount} users</span><span class="count-pill">${reportCount} saved reports</span>`;
+    }
+
+    function renderReportsTable() {
+      const q = (document.getElementById('rep-search')?.value || '').trim().toLowerCase();
+      const list = q ? cachedReports.filter(r =>
+        (r.person_name || '').toLowerCase().includes(q) || (r.user_email || '').toLowerCase().includes(q) || (r.sun_sign || '').toLowerCase().includes(q)
+      ) : cachedReports;
+      document.getElementById('reports-body').innerHTML = list.map(r => `
+        <tr>
+          <td style="white-space:nowrap;color:var(--muted);">${esc(String(r.created_at || '').slice(0,16).replace('T',' '))}</td>
+          <td><strong>${esc(r.person_name)}</strong><div style="font-size:0.75rem;color:var(--muted);">${esc(r.user_email || 'Guest')} · ${esc(r.birth_date || '')}</div></td>
+          <td>${esc(r.sun_sign || '-')} / ${esc(r.moon_sign || '-')}</td>
+          <td><span class="tag">${esc(r.language || 'ar')}</span></td>
+          <td><button class="btn btn-dark btn-sm" data-act="download-recovery-md" data-id="${esc(r.id)}">Download .md</button></td>
+        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted);">No saved reports found.</td></tr>';
+    }
+
+    let p3Counts = { queued: 0, articles: 0 };
+    function refreshP3Badges() {
+      document.getElementById('p3-badges').innerHTML = `<span class="count-pill">${p3Counts.queued} queued</span><span class="count-pill">${p3Counts.articles} articles</span>`;
+    }
+
+    async function loadDirectives() {
+      const res = await fetch('/api/admin/directives', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const list = (await res.json()).directives || [];
+      p3Counts.queued = list.filter(x => x.status === 'queued').length;
+      document.getElementById('directives-list').innerHTML = list.map(d => `
+        <div class="row-item">
+          <div>
+            <span class="tag">${esc(d.directive_type)}</span>
+            <span class="tag">${esc(d.language)}</span>
+            <span class="tag ${d.status === 'done' ? 'tag-ok' : ''}">${esc(d.status)}</span>
+            <strong style="margin-inline-start:6px;">${esc(d.title)}</strong>
+            ${d.notes ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${esc(d.notes)}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${d.status !== 'done' ? `<button class="btn btn-white btn-sm" data-act="directive-status" data-id="${esc(d.id)}" data-status="done">Mark Done</button>` : ''}
+            <button class="btn btn-danger btn-sm" data-act="directive-del" data-id="${esc(d.id)}">Delete</button>
+          </div>
+        </div>`).join('') || '<div style="font-size:0.82rem;color:var(--muted);">No steering directives queued yet.</div>';
+      refreshP3Badges();
+    }
+
+    async function addDirective() {
+      const msg = document.getElementById('dir-msg');
+      const res = await fetch('/api/admin/directives', {
+        method: 'POST', headers: authHeaders(true),
+        body: JSON.stringify({
+          directiveType: document.getElementById('dir-type').value,
+          language: document.getElementById('dir-lang').value,
+          title: document.getElementById('dir-title').value,
+          notes: document.getElementById('dir-notes').value
+        })
       });
-      if (res.ok) loadStats();
-      else alert('Could not reset logs — check Supabase permissions.');
-    };
+      const d = await res.json();
+      msg.style.color = res.ok ? 'var(--ok)' : 'var(--warn)';
+      msg.textContent = res.ok ? 'Directive queued.' : (d.error || 'Failed');
+      if (res.ok) { document.getElementById('dir-title').value = ''; document.getElementById('dir-notes').value = ''; loadDirectives(); }
+    }
 
-    // Auto-load ONLY AFTER loadStats is defined (fixes ReferenceError on returning sessions!)
-    if (savedKey) loadStats();
+    async function loadAgentState() {
+      const res = await fetch('/api/admin/seo/agent-state', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const data = await res.json();
+      const st = data.state || {};
+      document.getElementById('agent-status-bar').innerHTML = `
+        <span class="tag">${esc(st.phase || 'autopilot')}</span>
+        <span class="tag">Queued Topics: ${ (st.topicQueue || []).length }</span>
+        ${st.lastRunAt ? `<span style="color:var(--muted);margin-inline-start:6px;">Last run: ${new Date(st.lastRunAt).toLocaleString()}</span>` : ''}`;
+      if (st.customerProfile) {
+        const cp = st.customerProfile;
+        document.getElementById('cp-result').innerHTML = `<div style="background:#FAFAFC;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:0.83rem;"><strong>${esc(cp.targetTitle || 'Customer Profile')}</strong><div style="color:var(--muted);margin-top:4px;">${esc(cp.demographics || '')}</div></div>`;
+      }
+    }
+
+    async function loadArticles() {
+      const res = await fetch('/api/admin/seo/articles', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const list = (await res.json()).articles || [];
+      document.getElementById('seo-articles-list').innerHTML = list.map(a => `
+        <div class="row-item">
+          <div>
+            <a href="/articles/${encodeURIComponent(a.slug)}" target="_blank" style="font-weight:700;color:var(--charcoal);text-decoration:none;">${esc(a.title)}</a>
+            <div style="font-size:0.75rem;color:var(--muted);">/articles/${esc(a.slug)} · ${esc(a.language)}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-white btn-sm" data-act="upgrade-article" data-slug="${esc(a.slug)}">Upgrade</button>
+            <button class="btn btn-danger btn-sm" data-act="delete-article" data-id="${esc(a.id || a.slug)}">Delete</button>
+          </div>
+        </div>`).join('') || '<div style="font-size:0.82rem;color:var(--muted);">No articles published yet.</div>';
+      p3Counts.articles = list.length;
+      refreshP3Badges();
+    }
+
+    async function runAutopilot(btn) {
+      const msg = document.getElementById('agent-action-msg');
+      btn.disabled = true; msg.style.color = 'var(--charcoal)'; msg.textContent = 'Publishing next SEO/GEO article...';
+      try {
+        const res = await fetch('/api/admin/seo/autopilot-step', { method: 'POST', headers: authHeaders(false) });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Failed');
+        msg.style.color = 'var(--ok)'; msg.innerHTML = `Published! <a href="${esc(d.url)}" target="_blank">${esc(d.article?.title || 'View')}</a>`;
+        loadAgentState(); loadArticles();
+      } catch (e) { msg.style.color = 'var(--warn)'; msg.textContent = e.message; }
+      finally { btn.disabled = false; }
+    }
+
+    async function generateArticle(btn) {
+      const topic = document.getElementById('seo-topic').value.trim();
+      const status = document.getElementById('seo-gen-status');
+      if (!topic) { status.textContent = 'Enter a topic first.'; return; }
+      btn.disabled = true; status.style.color = 'var(--charcoal)'; status.textContent = 'Generating article...';
+      try {
+        const res = await fetch('/api/admin/seo/generate', {
+          method: 'POST', headers: authHeaders(true),
+          body: JSON.stringify({ topic, language: document.getElementById('seo-lang').value, keywords: document.getElementById('seo-keywords').value })
+        });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error || 'Failed');
+        status.style.color = 'var(--ok)'; status.innerHTML = `Published! <a href="${esc(d.url)}" target="_blank">Open</a>`;
+        document.getElementById('seo-topic').value = '';
+        loadArticles();
+      } catch (e) { status.style.color = 'var(--warn)'; status.textContent = e.message; }
+      finally { btn.disabled = false; }
+    }
+
+    async function upgradeArticle(slug, btn) {
+      btn.disabled = true; btn.textContent = 'Upgrading...';
+      try {
+        const res = await fetch('/api/admin/seo/upgrade/' + encodeURIComponent(slug), { method: 'POST', headers: authHeaders(false) });
+        if (res.ok) loadArticles();
+      } finally { btn.disabled = false; btn.textContent = 'Upgrade'; }
+    }
+
+    async function buildCustomerProfile(btn) {
+      const msg = document.getElementById('agent-action-msg');
+      btn.disabled = true; msg.textContent = 'Generating customer profile...';
+      try {
+        const res = await fetch('/api/admin/seo/customer-profile', {
+          method: 'POST', headers: authHeaders(true),
+          body: JSON.stringify({ title: document.getElementById('cp-title').value, gscKeywords: document.getElementById('cp-gsc').value })
+        });
+        const d = await res.json();
+        msg.style.color = res.ok ? 'var(--ok)' : 'var(--warn)';
+        msg.textContent = res.ok ? `Profile built & ${d.queuedTopics} topics queued.` : d.error;
+        loadAgentState();
+      } finally { btn.disabled = false; }
+    }
+
+    let p4Counts = { fb: 0, sup: 0, flagged: 0 };
+    function refreshP4Badges() {
+      const totalOpen = p4Counts.fb + p4Counts.sup + p4Counts.flagged;
+      document.getElementById('p4-badges').innerHTML = `
+        <span class="count-pill ${totalOpen ? 'alert' : ''}">${totalOpen} open items</span>
+        <span class="count-pill">${p4Counts.fb} voice</span>
+        <span class="count-pill">${p4Counts.sup} support</span>`;
+    }
+
+    async function loadFeedback() {
+      const res = await fetch('/api/admin/feedback', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const list = (await res.json()).items || [];
+      p4Counts.fb = list.filter(x => x.status === 'open').length;
+      refreshP4Badges();
+      document.getElementById('feedback-list').innerHTML = list.map(f => `
+        <div class="row-item">
+          <div style="flex:1;">
+            <span class="tag ${f.client_type === 'ai_agent' ? 'tag-agent' : ''}">${esc(f.client_type)}</span>
+            <span class="tag">${esc(f.category)}</span>
+            <span class="tag ${f.status === 'open' ? 'tag-warn' : 'tag-ok'}">${esc(f.status)}</span>
+            <strong style="margin-inline-start:6px;">${esc(f.agent_name || f.user_email || 'Guest')}</strong>
+            <span style="font-size:0.75rem;color:var(--muted);"> · ${esc(f.route || '/')} · ${esc(String(f.created_at||'').slice(0,16).replace('T',' '))}</span>
+            <div style="margin-top:4px;font-size:0.84rem;">${esc(f.message)}</div>
+          </div>
+          <button class="btn btn-white btn-sm" data-act="feedback-status" data-id="${esc(f.id)}" data-status="${f.status === 'open' ? 'resolved' : 'open'}">${f.status === 'open' ? 'Resolve' : 'Reopen'}</button>
+        </div>`).join('') || '<div style="font-size:0.82rem;color:var(--muted);">No human or AI-agent feedback submitted yet.</div>';
+    }
+
+    async function loadReviews() {
+      const res = await fetch('/api/admin/reviews', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const d = await res.json();
+      const list = d.reviews || [];
+      p4Counts.flagged = list.filter(r => r.status === 'flagged').length;
+      refreshP4Badges();
+      document.getElementById('rev-admin-summary').textContent = `Total: ${list.length} · Approved: ${list.filter(r=>r.status==='approved').length} · Flagged: ${p4Counts.flagged}`;
+      document.getElementById('reviews-admin-list').innerHTML = list.length ? `<table><thead><tr><th>Status</th><th>Reader</th><th>Score</th><th>Actions</th></tr></thead><tbody>
+        ${list.map(r => `<tr>
+          <td><span class="tag ${r.status === 'flagged' ? 'tag-warn' : r.status === 'approved' ? 'tag-ok' : ''}">${esc(r.status)}</span></td>
+          <td><strong>${esc(r.displayName)}</strong><div style="font-size:0.74rem;color:var(--muted);">${esc(r.accuratePoint || '')}</div></td>
+          <td>${r.rating}/5</td>
+          <td style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${r.status !== 'approved' ? `<button class="btn btn-dark btn-sm" data-act="review-mod" data-id="${esc(r.id)}" data-payload='{"status":"approved"}'>Approve</button>` : ''}
+            <button class="btn btn-white btn-sm" data-act="review-mod" data-id="${esc(r.id)}" data-payload='${JSON.stringify({ featured: !r.featured })}'>${r.featured ? 'Unfeature' : 'Feature'}</button>
+            <button class="btn btn-danger btn-sm" data-act="review-mod" data-id="${esc(r.id)}" data-payload='{"action":"delete"}'>Delete</button>
+          </td>
+        </tr>`).join('')}</tbody></table>` : '<div style="font-size:0.82rem;color:var(--muted);">No reviews yet.</div>';
+    }
+
+    async function loadSupport() {
+      const res = await fetch('/api/admin/support', { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const items = (await res.json()).items || [];
+      p4Counts.sup = items.filter(m => m.status === 'open').length;
+      refreshP4Badges();
+      document.getElementById('support-inbox-list').innerHTML = items.map(m => `
+        <div class="row-item">
+          <div style="flex:1;">
+            <span class="tag ${m.status === 'open' ? 'tag-warn' : 'tag-ok'}">${esc(m.category)} · ${esc(m.status)}</span>
+            <strong style="margin-inline-start:6px;">${esc(m.sender_name || m.user_email || 'Guest')}</strong>
+            <div style="margin-top:4px;font-size:0.83rem;">${esc(m.message)}</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            ${m.user_email ? `<a class="btn btn-white btn-sm" href="mailto:${encodeURIComponent(m.user_email)}">Email</a>` : ''}
+            <button class="btn btn-dark btn-sm" data-act="support-status" data-id="${esc(m.id)}" data-status="${m.status === 'open' ? 'resolved' : 'open'}">${m.status === 'open' ? 'Resolve' : 'Reopen'}</button>
+          </div>
+        </div>`).join('') || '<div style="font-size:0.82rem;color:var(--muted);">No support messages yet.</div>';
+    }
+
+    if (savedKey) loadAll();
   </script>
 </body>
 </html>

@@ -3027,6 +3027,52 @@
         : '📲 Install HotGraphic Zodiac on your iPhone/iPad:\n\n1️⃣ Tap the Share button (⬆️) at the bottom of Safari\n2️⃣ Select "Add to Home Screen" (➕)\n3️⃣ Tap Add — it will open full-screen like a native app!');
     };
 
+    // Anti-Clippy Human Micro-Nudge (fires ONLY after 2+ real friction errors in a session; 1-tap mute)
+    (function initAntiClippyNudge() {
+      let errCount = 0;
+      const MUTE_KEY = 'hg_zodiac_nudge_muted';
+      function showNudge(reason) {
+        if (sessionStorage.getItem(MUTE_KEY) === '1' || document.getElementById('hg-nudge-bar')) return;
+        const ar = (document.getElementById('language')?.value || 'ar') !== 'en';
+        const bar = document.createElement('div');
+        bar.id = 'hg-nudge-bar';
+        bar.setAttribute('dir', ar ? 'rtl' : 'ltr');
+        bar.style.cssText = 'position:fixed;bottom:16px;inset-inline-end:16px;z-index:9990;max-width:340px;background:#FFFFFF;color:#393747;border:1px solid #D1D1D1;border-top:3px solid #F26F24;border-radius:14px;padding:12px 14px;box-shadow:0 16px 36px rgba(57,55,71,0.18);font-size:0.84rem;';
+        bar.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <strong style="color:#393747;">${ar ? 'هل واجهت صعوبة؟ ساعدنا نصلحها فوراً' : 'Hit a snag? Tell us in 1 line'}</strong>
+            <button type="button" id="hg-nudge-mute" style="background:none;border:none;color:#737373;cursor:pointer;font-size:0.9rem;" aria-label="Dismiss">✕</button>
+          </div>
+          <textarea id="hg-nudge-txt" rows="2" placeholder="${ar ? 'اكتب باختصار ما حدث...' : 'What went wrong?'}" style="width:100%;border-radius:8px;border:1px solid #D1D1D1;padding:7px;font-size:0.82rem;color:#393747;background:#FAFAFC;"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;">
+            <button type="button" id="hg-nudge-never" style="background:none;border:none;color:#737373;cursor:pointer;font-size:0.74rem;text-decoration:underline;">${ar ? 'لا تُظهرها في هذه الجلسة' : 'Mute this session'}</button>
+            <button type="button" id="hg-nudge-send" style="background:#F26F24;color:#FFFFFF;border:none;border-radius:8px;padding:6px 12px;font-weight:700;font-size:0.8rem;cursor:pointer;">${ar ? 'إرسال' : 'Send'}</button>
+          </div>`;
+        document.body.appendChild(bar);
+        const closeMute = () => { sessionStorage.setItem(MUTE_KEY, '1'); bar.remove(); };
+        bar.querySelector('#hg-nudge-mute').onclick = closeMute;
+        bar.querySelector('#hg-nudge-never').onclick = closeMute;
+        bar.querySelector('#hg-nudge-send').onclick = async () => {
+          const msg = (bar.querySelector('#hg-nudge-txt')?.value || '').trim();
+          if (msg.length < 3) return;
+          await fetch('/api/feedback', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ category: 'friction', route: location.pathname + location.search, message: msg, meta: { trigger: reason } })
+          }).catch(() => {});
+          closeMute();
+        };
+      }
+      const errNode = document.getElementById('form-error');
+      if (errNode && typeof MutationObserver !== 'undefined') {
+        new MutationObserver(() => {
+          if (errNode.style.display !== 'none' && errNode.textContent.trim()) {
+            errCount += 1;
+            if (errCount >= 2) showNudge('repeat_form_error');
+          }
+        }).observe(errNode, { childList: true, attributes: true, subtree: true });
+      }
+    })();
+
     document.getElementById('language')?.addEventListener('change', renderZodiacPublicReviews);
     loadZodiacReviews();
     init();

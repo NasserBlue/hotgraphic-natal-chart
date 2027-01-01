@@ -17,6 +17,24 @@ import { getNasserZodiacSampleReport, renderNasserZodiacSampleHtml } from "./zod
 import { generateZodiacPdfBuffer, getNasserZodiacSamplePdfBuffer } from "./zodiac-pdf.js";
 import { computeEphemerisMicro, computeSynastryMathMicro } from "./ephemeris-micro.js";
 import { registerZodiacMcpRoutes } from "./mcp-server.js";
+import {
+  addMarketingDirective,
+  buildClientVoiceMarkdownBundle,
+  buildZodiacRecoveryMarkdown,
+  computeExecutivePulse,
+  deleteMarketingDirective,
+  generateAdminExecutivePdfBuffer,
+  getEffectiveLaunchMode,
+  getReportByIdAdmin,
+  listAllReportsAdmin,
+  listFeedback,
+  listMarketingDirectives,
+  loadInitialLaunchMode,
+  saveFeedback,
+  setLiveLaunchMode,
+  updateFeedbackStatus,
+  updateMarketingDirectiveStatus
+} from "./admin-ops.js";
 import { computeReviewMetrics, moderateReviewWithAI, summarizeReviewsWithAI } from "./reviews-agent.js";
 import {
   consumeChatCredit,
@@ -111,6 +129,7 @@ const FACILITATOR_URL =
 const CHAT_PRICE = process.env.NATAL_CHAT_PRICE || "$0.10";
 
 const LAUNCH_MODE = process.env.DEMO_MODE === "true" ? "free" : "paid";
+loadInitialLaunchMode(LAUNCH_MODE).catch(() => {});
 
 const ADMIN_KEY = String(process.env.ADMIN_KEY || "").trim();
 
@@ -346,11 +365,166 @@ function requireAdmin(req, res, next) {
 
 app.get("/api/admin/stats", requireAdmin, async (req, res) => {
   const summary = await getAnalyticsSummary({
-    range: req.query.range || "all",
+    range: req.query.range || "7d",
     from: req.query.from || "",
     to: req.query.to || ""
   });
-  res.json({ launchMode: LAUNCH_MODE, network: NETWORK, ...summary });
+  const liveMode = getEffectiveLaunchMode(LAUNCH_MODE);
+  const pulse = computeExecutivePulse(summary);
+  res.json({ launchMode: liveMode, network: SOLANA_NETWORK, pulse, ...summary });
+});
+
+app.get("/api/admin/settings", requireAdmin, async (_req, res) => {
+  res.json({
+    launchMode: getEffectiveLaunchMode(LAUNCH_MODE),
+    aiLive: hasAnyAiKey(),
+    supabase: isSupabaseConfigured,
+    paypal: isPayPalConfigured(),
+    x402Ready
+  });
+});
+
+app.post("/api/admin/settings/launch-mode", requireAdmin, async (req, res) => {
+  try {
+    const mode = await setLiveLaunchMode(req.body?.mode);
+    res.json({ ok: true, launchMode: mode });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Admin Saved Reports Vault + Per-Account .md Recovery Snapshot
+app.get("/api/admin/reports", requireAdmin, async (req, res) => {
+  const limit = Math.max(10, Math.min(250, Number(req.query.limit) || 100));
+  res.json(await listAllReportsAdmin(limit));
+});
+
+app.get("/api/admin/reports/:id/recovery.md", requireAdmin, async (req, res) => {
+  const row = await getReportByIdAdmin(req.params.id);
+  if (!row) return res.status(404).send("Saved report not found.");
+  const md = buildZodiacRecoveryMarkdown(row);
+  const slug = String(row.person_name || row.id || "report").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 28) || "report";
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-Zodiac-Recovery-${slug}.md"`);
+  res.send(md);
+});
+
+// Pillar 3: Marketing Steering Queue
+app.get("/api/admin/directives", requireAdmin, async (_req, res) => {
+  res.json({ directives: await listMarketingDirectives(80) });
+});
+app.post("/api/admin/directives", requireAdmin, async (req, res) => {
+  try {
+    const item = await addMarketingDirective(req.body || {});
+    res.json({ ok: true, directive: item });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+app.patch("/api/admin/directives/:id", requireAdmin, async (req, res) => {
+  res.json({ ok: await updateMarketingDirectiveStatus(req.params.id, req.body?.status || "done") });
+});
+app.delete("/api/admin/directives/:id", requireAdmin, async (req, res) => {
+  res.json({ deleted: await deleteMarketingDirective(req.params.id) });
+});
+
+// Pillar 4: Dual-Client Voice (Human + AI Agent Feedback) & .md Export Bundle
+app.post("/api/feedback", async (req, res) => {
+  try {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(supportRateMap, ip, 12, 15 * 60 * 1000).allowed) {
+      return res.status(429).json({ error: "Too many feedback submissions. Please wait a few minutes." });
+    }
+    const user = await getUserFromRequest(req);
+    const body = req.body || {};
+    const saved = await saveFeedback({
+      clientType: "human",
+      category: body.category || "friction",
+      severity: body.severity || "normal",
+      route: body.route || "/",
+      userEmail: user?.email || body.email || "",
+      message: body.message || "",
+      meta: body.meta || {}
+    });
+    res.json({ ok: true, id: saved.item.id });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/agent-feedback", async (req, res) => {
+  try {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(supportRateMap, ip, 20, 15 * 60 * 1000).allowed) {
+      return res.status(429).json({ error: "Rate limit exceeded." });
+    }
+    const body = req.body || {};
+    const saved = await saveFeedback({
+      clientType: "ai_agent",
+      category: body.category || "api_friction",
+      severity: body.severity || "normal",
+      route: body.endpoint || body.route || "/mcp",
+      agentName: body.agent_name || body.agentName || req.headers["user-agent"] || "External AI Agent",
+      message: body.message || "",
+      meta: body.meta || {}
+    });
+    res.json({ ok: true, id: saved.item.id, received: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.get("/api/admin/feedback", requireAdmin, async (_req, res) => {
+  res.json({ items: await listFeedback(120) });
+});
+app.patch("/api/admin/feedback/:id", requireAdmin, async (req, res) => {
+  res.json({ ok: await updateFeedbackStatus(req.params.id, req.body?.status || "resolved") });
+});
+
+app.get("/api/admin/client-voice.md", requireAdmin, async (_req, res) => {
+  const [feedback, sup, rev, stats] = await Promise.all([
+    listFeedback(120),
+    listSupportMessages(80),
+    getReviewsStore(),
+    getAnalyticsSummary({ range: "7d" })
+  ]);
+  const md = buildClientVoiceMarkdownBundle({
+    feedback,
+    support: sup.items || [],
+    reviews: rev.reviews || [],
+    alerts24h: stats.alerts24h
+  });
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-Zodiac-Client-Voice-${new Date().toISOString().slice(0, 10)}.md"`);
+  res.send(md);
+});
+
+app.get("/api/admin/report.pdf", requireAdmin, async (req, res) => {
+  try {
+    const range = String(req.query.range || "7d");
+    const [stats, fb, sup, dirs, arts] = await Promise.all([
+      getAnalyticsSummary({ range }),
+      listFeedback(100),
+      listSupportMessages(80),
+      listMarketingDirectives(80),
+      listSeoArticles(100)
+    ]);
+    const pulse = computeExecutivePulse(stats);
+    const buf = await generateAdminExecutivePdfBuffer({
+      stats,
+      pulse,
+      launchMode: getEffectiveLaunchMode(LAUNCH_MODE),
+      feedbackCount: fb.filter((x) => x.status === "open").length,
+      supportOpen: (sup.items || []).filter((x) => x.status === "open").length,
+      directivesCount: dirs.filter((x) => x.status === "queued").length,
+      articlesCount: (arts || []).length
+    });
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-Zodiac-Owner-Brief-${new Date().toISOString().slice(0, 10)}.pdf"`);
+    res.send(buf);
+  } catch (err) {
+    res.status(500).json({ error: "Owner PDF failed: " + err.message });
+  }
 });
 
 app.get("/api/admin/logs.csv", requireAdmin, async (req, res) => {
@@ -1413,6 +1587,33 @@ function buildOpenApiSpec(baseUrl) {
           }
         }
       },
+      "/api/agent-feedback": {
+        post: {
+          operationId: "submitAgentFeedback",
+          tags: ["Utility"],
+          summary: "Submit Free AI-Agent Schema, Pricing or Friction Feedback",
+          description: "Free public endpoint for autonomous AI agents and developers to report schema issues, latency, pricing feedback, or requested astronomy capabilities directly to the HotGraphic product team.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["message"],
+                  properties: {
+                    agent_name: { type: "string", example: "claude-code-agent" },
+                    category: { type: "string", enum: ["api_friction", "schema_bug", "pricing", "feature_request"], default: "api_friction" },
+                    endpoint: { type: "string", example: "/paid/ephemeris-calc" },
+                    severity: { type: "string", enum: ["low", "normal", "high"], default: "normal" },
+                    message: { type: "string", example: "Would love rising sign support when birth_time is provided." }
+                  }
+                }
+              }
+            }
+          },
+          responses: { "200": { description: "Feedback recorded" } }
+        }
+      },
       "/paid/compatibility-chat": {
         post: {
           operationId: "askRelationshipAdvisor",
@@ -1630,12 +1831,13 @@ app.get("/.well-known/x402.json", (req, res) => {
 });
 
 app.get("/health", (_req, res) => {
+  const liveMode = getEffectiveLaunchMode(LAUNCH_MODE);
   res.json({
     ok: true,
     network: SOLANA_NETWORK,
     stellarNetwork: NETWORK,
-    launchMode: LAUNCH_MODE,
-    demoMode: LAUNCH_MODE === "free",
+    launchMode: liveMode,
+    demoMode: liveMode === "free",
     x402Ready,
     cloudDb: isSupabaseConfigured,
     paypalEnabled: isPayPalConfigured(),
@@ -1645,14 +1847,15 @@ app.get("/health", (_req, res) => {
 
 app.get("/skills", (_req, res) => {
   const paypalEnabled = isPayPalConfigured();
+  const liveMode = getEffectiveLaunchMode(LAUNCH_MODE);
   res.json({
     network: NETWORK,
     networkLabel: netCfg.networkLabel,
     facilitator: FACILITATOR_URL,
     payTo: PAY_TO,
     usdcIssuer: netCfg.usdcIssuer,
-    launchMode: LAUNCH_MODE,
-    demoMode: LAUNCH_MODE === "free",
+    launchMode: liveMode,
+    demoMode: liveMode === "free",
     x402Ready,
     cloudDb: isSupabaseConfigured,
     googleAuth: getPublicSupabaseConfig().enabled,
@@ -1781,7 +1984,7 @@ app.post("/checkout/chat", async (req, res) => {
 
 // Free Launch Mode Endpoints
 app.post("/demo/compatibility", async (req, res) => {
-  if (LAUNCH_MODE !== "free") {
+  if (getEffectiveLaunchMode(LAUNCH_MODE) !== "free") {
     return res.status(402).json({ error: "Free mode is disabled. Please use your compatibility credit." });
   }
   try {
@@ -1805,7 +2008,7 @@ app.post("/demo/compatibility", async (req, res) => {
 });
 
 app.post("/demo/compatibility-chat", async (req, res) => {
-  if (LAUNCH_MODE !== "free") {
+  if (getEffectiveLaunchMode(LAUNCH_MODE) !== "free") {
     return res.status(402).json({ error: "Free mode is disabled." });
   }
   try {
@@ -1820,7 +2023,7 @@ app.post("/demo/compatibility-chat", async (req, res) => {
 });
 
 app.post("/demo/natal-chat", async (req, res) => {
-  if (LAUNCH_MODE !== "free") {
+  if (getEffectiveLaunchMode(LAUNCH_MODE) !== "free") {
     return res.status(402).json({ error: "Free mode is disabled. Please unlock via payment or access code." });
   }
   try {
@@ -1835,7 +2038,7 @@ app.post("/demo/natal-chat", async (req, res) => {
 });
 
 app.post("/demo/:id", async (req, res) => {
-  if (LAUNCH_MODE !== "free") {
+  if (getEffectiveLaunchMode(LAUNCH_MODE) !== "free") {
     return res.status(402).json({ error: "Free mode is disabled. Please unlock via payment or access code." });
   }
   const skill = skillsById.get(req.params.id);

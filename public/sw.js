@@ -3,7 +3,7 @@
  * Keeps the installed app 100% live-connected to chart.hotgraphicksa.com (real-time credits, reports & updates)
  * while enabling native Android/Chrome/Edge installation and fast icon/asset caching.
  */
-const CACHE_NAME = "hotgraphic-zodiac-v3";
+const CACHE_NAME = "hotgraphic-zodiac-v4";
 const SHELL_ASSETS = [
   "/icon-192.png",
   "/icon-512.png",

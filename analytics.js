@@ -244,6 +244,27 @@ export function trackError(req, { category = "http_5xx", route = "", message = "
   });
 }
 
+export function trackAgentDiscovery(req, { endpoint = "", status = 200, details = "" } = {}) {
+  const ep = String(endpoint || "").slice(0, 90);
+  const ua = String(req?.headers?.["user-agent"] || "").slice(0, 80);
+  const summary = `${ep} [${status}]${details ? ` · ${String(details).slice(0, 120)}` : ""}${ua ? ` (${ua})` : ""}`;
+  pushLocalLog({
+    type: "agent_discovery",
+    mode: status === 402 ? "x402_challenge" : "agent_probe",
+    visitor: req ? hashVisitor(req) : "",
+    details: summary
+  });
+  writeCloudLog({
+    event_type: "agent_discovery",
+    mode: status === 402 ? "x402_challenge" : "agent_probe",
+    visitor_id: req ? hashVisitor(req) : null,
+    user_id: null,
+    user_email: "",
+    revenue_usd: 0,
+    details: summary
+  });
+}
+
 function resolveRangeBounds({ range = "all", from = "", to = "" } = {}) {
   const now = new Date();
   const r = String(range || "all").toLowerCase();

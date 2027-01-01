@@ -747,14 +747,20 @@ export function renderLlmsTxt(articles, baseUrl) {
 - [Two-Person Compatibility Guide](${baseUrl}/?tab=match): Positive, zero-score compatibility guide (7 practical sections) with rare mutual strengths, protective guidance, AI Knowledge (.md) export, and live Relationship Advisor.
 - [Articles & Zodiac Guides Hub](${baseUrl}/articles): Visual, interactive Arabic and English personality & zodiac guides.
 
-## AI Agent & Machine Discovery (x402 / A2A / OpenAPI)
+## AI Agent & Machine Discovery (MCP / x402 / A2A / Open Skills)
+- [Remote MCP Server (Streamable HTTP)](${baseUrl}/mcp): Direct Model Context Protocol JSON-RPC 2.0 endpoint for Claude, Cursor, Antigravity & autonomous agents.
+- [Free-to-Install Open Agent Skills](https://github.com/NasserBlue/hotgraphic-agent-skills): Zero-cost \`SKILL.md\` wrappers + local x402 MCP bridge.
 - [OpenAPI 3.1 Schema](${baseUrl}/openapi.json): Full input schemas for AI agents.
-- [x402 Discovery Manifest](${baseUrl}/.well-known/x402): Supported x402 paid resources.
+- [x402 Discovery Manifest](${baseUrl}/.well-known/x402): Supported Solana Mainnet USDC x402 resources.
 - [A2A Agent Card](${baseUrl}/.well-known/agent.json): Agent-to-Agent capability metadata.
-- \`POST ${baseUrl}/paid/natal-chart\` ($0.50 USDC via x402): Generate full structured Zodiac & Natal Chart character profile JSON + SVG visuals.
-- \`POST ${baseUrl}/paid/natal-chat\` ($0.10 USDC via x402): Ask follow-up relationship, career, or communication questions grounded in a profile.
-- \`POST ${baseUrl}/paid/compatibility\` ($0.50 USDC via x402): Two-person positive Zodiac & Natal Chart Compatibility Guide (7 practical sections, zero negative scores).
-- \`POST ${baseUrl}/paid/compatibility-chat\` ($0.10 USDC via x402): Ask follow-up questions to the live AI Relationship Advisor grounded in both charts.
+- \`POST ${baseUrl}/paid/ephemeris-calc\` (**$0.05 USDC** via x402, <30ms, deterministic): Exact VSOP87/ELP2000 10-planet ecliptic longitudes, signs, houses, element balance, major aspects & optional SVG wheel.
+- \`POST ${baseUrl}/paid/synastry-math\` (**$0.05 USDC** via x402, <30ms, deterministic): Two-person cross-aspects (0°/60°/90°/120°/180°), 4-way Sun/Moon element chemistry & 180° balancing clusters.
+- \`POST ${baseUrl}/paid/natal-chart\` ($0.50 USDC via x402): Full third-person Zodiac & Natal Chart character profile JSON + SVG visuals.
+- \`POST ${baseUrl}/paid/compatibility\` ($0.50 USDC via x402): Two-person positive Compatibility Guide (7 practical sections, zero negative scores).
+- \`POST ${baseUrl}/paid/natal-chat\` & \`POST ${baseUrl}/paid/compatibility-chat\` ($0.10 USDC via x402): Live AI Advisor Q&A grounded in a report.
+
+## Sister HotGraphic AI-Agent & Human Tool
+- [HotGraphic Executive DISC Behavioral Assessment & Team Match](https://disc.hotgraphicksa.com/start) — Also offers $0.05–$0.50 Solana x402 endpoints & remote MCP at \`https://disc.hotgraphicksa.com/mcp\`.
 
 ## All 12 Zodiac Sign Character Guides (Arabic & English)
 ${signLines}

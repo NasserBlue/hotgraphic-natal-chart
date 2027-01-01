@@ -15,6 +15,8 @@ import { generateCompatibilityReport, getInspiringExampleReport } from "./compat
 import { askCompatibilityAgent } from "./compatibility-agent.js";
 import { getNasserZodiacSampleReport, renderNasserZodiacSampleHtml } from "./zodiac-sample.js";
 import { generateZodiacPdfBuffer, getNasserZodiacSamplePdfBuffer } from "./zodiac-pdf.js";
+import { computeEphemerisMicro, computeSynastryMathMicro } from "./ephemeris-micro.js";
+import { registerZodiacMcpRoutes } from "./mcp-server.js";
 import { computeReviewMetrics, moderateReviewWithAI, summarizeReviewsWithAI } from "./reviews-agent.js";
 import {
   consumeChatCredit,
@@ -28,6 +30,7 @@ import {
   getAnalyticsSummary,
   getLogsCsv,
   resetAnalyticsLogs,
+  trackAgentDiscovery,
   trackCardPayment,
   trackChat,
   trackCheckoutCreated,
@@ -201,7 +204,17 @@ function buildAccepts(price) {
   return accepts;
 }
 
+const MICRO_PRICE = process.env.ZODIAC_MICRO_X402_PRICE || "$0.05";
+
 const PAID_ROUTES = {};
+PAID_ROUTES["POST /ephemeris-calc"] = {
+  accepts: buildAccepts(MICRO_PRICE),
+  description: "Fast deterministic VSOP87/ELP2000 10-planet birth chart math (longitudes, signs, degrees, houses, element counts, major aspects & optional SVG wheel, <30ms, $0.05 USDC)"
+};
+PAID_ROUTES["POST /synastry-math"] = {
+  accepts: buildAccepts(MICRO_PRICE),
+  description: "Fast deterministic two-person synastry geometry (inter-chart 0/60/90/120/180 aspects, orbs, 4-way Sun/Moon element chemistry & 180-deg balancing clusters, <30ms, $0.05 USDC)"
+};
 for (const skill of skills) {
   PAID_ROUTES[`POST /${skill.id}`] = {
     accepts: buildAccepts(skill.price),
@@ -1158,6 +1171,79 @@ function buildOpenApiSpec(baseUrl) {
     },
     servers: [{ url: baseUrl }],
     paths: {
+      "/paid/ephemeris-calc": {
+        post: {
+          operationId: "computeEphemerisMicro",
+          tags: ["Utility"],
+          summary: `Deterministic 10-Planet Ephemeris & Natal Chart Math (${MICRO_PRICE} USDC)`,
+          description: "Zero-LLM, <30ms VSOP87/ELP2000 astronomical calculation returning exact planetary longitudes, zodiac signs, degrees, houses, element balance, major aspects, and optional SVG wheel.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["birth_date"],
+                  properties: {
+                    birth_date: { type: "string", format: "date", description: "Gregorian birth date (YYYY-MM-DD)", example: "1992-05-26" },
+                    birth_city: { type: "string", description: "Nearest birth city for local timezone resolution", example: "Riyadh, Saudi Arabia" },
+                    language: { type: "string", enum: ["en", "ar"], default: "en" },
+                    include_svg: { type: "boolean", default: false, description: "Set true to include the Astrotheme-style Natal Wheel inline SVG" }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Deterministic 10-planet ephemeris JSON", content: { "application/json": { schema: { type: "object" } } } },
+            "402": { description: "Payment Required via x402 (USDC on Solana Mainnet)" }
+          }
+        }
+      },
+      "/paid/synastry-math": {
+        post: {
+          operationId: "computeSynastryMathMicro",
+          tags: ["Utility"],
+          summary: `Deterministic Two-Person Synastry Geometry & Element Math (${MICRO_PRICE} USDC)`,
+          description: "Zero-LLM, <30ms astronomical synastry calculator returning inter-chart aspects (0/60/90/120/180 deg with orbs), 4-way Sun/Moon element chemistry, and 180-degree balancing clusters.",
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["person_a", "person_b"],
+                  properties: {
+                    language: { type: "string", enum: ["en", "ar"], default: "en" },
+                    person_a: {
+                      type: "object",
+                      required: ["birth_date"],
+                      properties: {
+                        full_name: { type: "string", example: "Tariq" },
+                        birth_date: { type: "string", format: "date", example: "1992-05-26" },
+                        birth_city: { type: "string", example: "Riyadh, Saudi Arabia" }
+                      }
+                    },
+                    person_b: {
+                      type: "object",
+                      required: ["birth_date"],
+                      properties: {
+                        full_name: { type: "string", example: "Sara" },
+                        birth_date: { type: "string", format: "date", example: "1994-03-08" },
+                        birth_city: { type: "string", example: "Jeddah, Saudi Arabia" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          responses: {
+            "200": { description: "Deterministic cross-chart synastry geometry JSON", content: { "application/json": { schema: { type: "object" } } } },
+            "402": { description: "Payment Required via x402 (USDC on Solana Mainnet)" }
+          }
+        }
+      },
       "/paid/natal-chart": {
         post: {
           operationId: "generateNatalCharacterProfile",
@@ -1214,7 +1300,7 @@ function buildOpenApiSpec(baseUrl) {
               }
             },
             "402": {
-              description: "Payment Required via Stellar x402 (USDC on Stellar Mainnet)"
+              description: "Payment Required via x402 (USDC on Solana Mainnet)"
             }
           }
         }
@@ -1359,29 +1445,65 @@ function buildOpenApiSpec(baseUrl) {
 
 // OpenAPI 3.1 Spec for x402scan & AI-Agent Discovery
 app.get("/openapi.json", (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/openapi.json", status: 200 });
   res.json(buildOpenApiSpec(getPublicBaseUrl(req)));
 });
 
 // AI Engine Optimization (GEO / AEO): /llms.txt for ChatGPT, Gemini, Claude, Perplexity & AI crawlers
 app.get(["/llms.txt", "/llms-full.txt"], async (req, res) => {
+  trackAgentDiscovery(req, { endpoint: req.path, status: 200 });
   const baseUrl = getPublicBaseUrl(req);
   const articles = await listSeoArticles(100);
   res.type("text/plain; charset=utf-8").send(renderLlmsTxt(articles, baseUrl));
 });
 
+// Remote Streamable-HTTP MCP Server (GET /mcp manifest + POST /mcp JSON-RPC 2.0)
+registerZodiacMcpRoutes(app, {
+  getPublicBaseUrl,
+  port: PORT,
+  solanaNetwork: SOLANA_NETWORK,
+  solanaPayTo: SOLANA_PAY_TO,
+  trackAgentDiscovery,
+  getSampleSummary: async (lang) => {
+    const r = await getNasserZodiacSampleReport(lang);
+    return {
+      subject: r.subject,
+      sun: (r.planets || []).find((p) => p.planetKey === "Sun"),
+      moon: (r.planets || []).find((p) => p.planetKey === "Moon"),
+      sampleUrl: `https://chart.hotgraphicksa.com/sample${lang === "en" ? "?lang=en" : ""}`,
+      samplePdfUrl: `https://chart.hotgraphicksa.com/api/zodiac/sample-pdf?lang=${lang}`
+    };
+  }
+});
+
 // Google A2A (Agent-to-Agent) Discovery Card
 app.get("/.well-known/agent.json", (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/.well-known/agent.json", status: 200 });
   const baseUrl = getPublicBaseUrl(req);
   res.json({
     name: "HotGraphic Zodiac & Natal Chart Character Agent",
-    description: "Generates Astrotheme-accurate Zodiac & Natal Chart personality profiles (Arabic & English, Male/Female) and answers personalized communication, career, and relationship questions via live AI Advisor.",
+    description: "Deterministic VSOP87/ELP2000 planetary ephemeris & synastry math ($0.05 USDC), Astrotheme-accurate Arabic/English character profiles ($0.50 USDC), two-person compatibility guides ($0.50 USDC), and live AI Advisor via Solana x402 & remote MCP.",
     url: baseUrl,
-    provider: { organization: "HotGraphic", url: "https://www.hotgraphicksa.com" },
-    version: "1.0.0",
+    mcpEndpoint: `${baseUrl}/mcp`,
+    openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
+    provider: { organization: "HotGraphic", url: "https://chart.hotgraphicksa.com/start" },
+    version: "2.0.0",
     documentationUrl: `${baseUrl}/openapi.json`,
-    capabilities: { streaming: false, pushNotifications: false },
+    capabilities: { streaming: false, pushNotifications: false, mcp: true },
     authentication: { schemes: ["x402"], network: SOLANA_NETWORK, asset: "USDC", payTo: SOLANA_PAY_TO },
     skills: [
+      {
+        id: "ephemeris-calc",
+        name: "Deterministic 10-Planet Ephemeris Calculator",
+        description: "Exact VSOP87/ELP2000 planetary longitudes, signs, degrees, houses, element balance, aspects & optional SVG wheel (<30ms, $0.05 USDC via POST /paid/ephemeris-calc).",
+        tags: ["ephemeris", "astronomy", "zodiac", "natal-chart", "utility", "micro-api"]
+      },
+      {
+        id: "synastry-math",
+        name: "Deterministic Two-Person Synastry Geometry",
+        description: "Inter-chart cross-aspects (0/60/90/120/180 deg with orbs), 4-way Sun/Moon element chemistry & 180-deg balancing clusters (<30ms, $0.05 USDC via POST /paid/synastry-math).",
+        tags: ["synastry", "compatibility", "astronomy", "zodiac", "utility", "micro-api"]
+      },
       {
         id: "natal-chart",
         name: "Zodiac & Natal Chart Character Profile",
@@ -1412,22 +1534,28 @@ app.get("/.well-known/agent.json", (req, res) => {
 
 // Standard x402 Discovery Document (x402scan / Bazaar)
 app.get("/.well-known/x402", (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/.well-known/x402", status: 200 });
   const baseUrl = getPublicBaseUrl(req);
   res.json({
     version: 1,
     resources: [
+      `POST ${baseUrl}/paid/ephemeris-calc`,
+      `POST ${baseUrl}/paid/synastry-math`,
       `POST ${baseUrl}/paid/natal-chart`,
       `POST ${baseUrl}/paid/natal-chat`,
       `POST ${baseUrl}/paid/compatibility`,
       `POST ${baseUrl}/paid/compatibility-chat`
     ],
     openapi: `${baseUrl}/openapi.json`,
-    instructions: "Use POST /paid/natal-chart ($0.50 USDC) for a single Zodiac & Natal Chart profile, POST /paid/compatibility ($0.50 USDC) for a positive Two-Person Compatibility Guide, and /paid/natal-chat or /paid/compatibility-chat ($0.10 USDC) for follow-up AI advisor guidance."
+    mcp: `${baseUrl}/mcp`,
+    openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
+    instructions: "Fast $0.05 USDC deterministic astronomy micro-APIs: POST /paid/ephemeris-calc (10-planet birth chart math) and POST /paid/synastry-math (2-person cross-aspects & element chemistry). Full bilingual AI-enriched reports: POST /paid/natal-chart ($0.50), POST /paid/compatibility ($0.50), and advisor chats ($0.10). Remote MCP server at /mcp."
   });
 });
 
 // Extended x402 AI-Agent Discovery Manifest
 app.get("/.well-known/x402.json", (req, res) => {
+  trackAgentDiscovery(req, { endpoint: "/.well-known/x402.json", status: 200 });
   const baseUrl = getPublicBaseUrl(req);
   const spec = buildOpenApiSpec(baseUrl);
   res.json({
@@ -1438,13 +1566,33 @@ app.get("/.well-known/x402.json", (req, res) => {
     payTo: SOLANA_PAY_TO,
     stellarPayTo: PAY_TO,
     openapi: `${baseUrl}/openapi.json`,
+    mcp: `${baseUrl}/mcp`,
+    openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
     resources: [
+      `${baseUrl}/paid/ephemeris-calc`,
+      `${baseUrl}/paid/synastry-math`,
       `${baseUrl}/paid/natal-chart`,
       `${baseUrl}/paid/natal-chat`,
       `${baseUrl}/paid/compatibility`,
       `${baseUrl}/paid/compatibility-chat`
     ],
     endpoints: [
+      {
+        method: "POST",
+        url: `${baseUrl}/paid/ephemeris-calc`,
+        price: MICRO_PRICE,
+        asset: "USDC",
+        description: "Deterministic <30ms 10-planet VSOP87/ELP2000 ephemeris, houses, elements, aspects & optional SVG wheel",
+        inputSchema: spec.paths["/paid/ephemeris-calc"].post.requestBody.content["application/json"].schema
+      },
+      {
+        method: "POST",
+        url: `${baseUrl}/paid/synastry-math`,
+        price: MICRO_PRICE,
+        asset: "USDC",
+        description: "Deterministic <30ms two-person synastry cross-aspects, element chemistry & 180-deg balancing clusters",
+        inputSchema: spec.paths["/paid/synastry-math"].post.requestBody.content["application/json"].schema
+      },
       {
         method: "POST",
         url: `${baseUrl}/paid/natal-chart`,
@@ -1703,15 +1851,50 @@ app.post("/demo/:id", async (req, res) => {
   }
 });
 
-// Paid Stellar x402 Endpoints (always active for AI Agents)
-app.use("/paid", x402Middleware);
+// Paid Solana x402 Endpoints (always active for AI Agents; also tracks unpaid 402 discovery challenges)
+app.use("/paid", (req, res, next) => {
+  res.on("finish", () => {
+    if (res.statusCode === 402) {
+      trackAgentDiscovery(req, { endpoint: `/paid${req.path}`, status: 402 });
+    }
+  });
+  next();
+}, x402Middleware);
+
+app.post("/paid/ephemeris-calc", async (req, res) => {
+  try {
+    const result = await computeEphemerisMicro(req.body || {});
+    trackProfile(req, {
+      mode: "x402-micro",
+      report: { language: req.body?.language || "en", subject: { name: req.body?.birth_date || "ephemeris" }, planets: (result.planets || []).map((p) => ({ planetKey: p.planet, signKey: p.sign })) },
+      revenueUsd: Number(parseUsdPrice(MICRO_PRICE))
+    });
+    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: MICRO_PRICE, ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/paid/synastry-math", async (req, res) => {
+  try {
+    const result = await computeSynastryMathMicro(req.body || {});
+    trackProfile(req, {
+      mode: "x402-micro",
+      report: { language: req.body?.language || "en", subject: { name: `${result.personA?.name || "A"} & ${result.personB?.name || "B"}` }, planets: [] },
+      revenueUsd: Number(parseUsdPrice(MICRO_PRICE))
+    });
+    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: MICRO_PRICE, ...result });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
 
 for (const skill of skills) {
   app.post(`/paid/${skill.id}`, async (req, res) => {
     try {
       const output = await runSkill(skill, req.body || {});
       trackProfile(req, { mode: "x402", report: output, revenueUsd: Number(parseUsdPrice(skill.price)) });
-      res.json({ mode: "paid-x402", paidTo: PAY_TO, price: skill.price, ...output });
+      res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: skill.price, ...output });
     } catch (err) {
       res.status(400).json({ error: err.message });
     }

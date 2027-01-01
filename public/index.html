@@ -18,7 +18,7 @@
   <meta property="og:title" content="HotGraphic Zodiac, Natal Chart &amp; Compatibility AI | تحليل الشخصية وتوافق شخصين" />
   <meta property="og:description" content="Astrotheme-accurate Zodiac &amp; Natal Chart Character Profiles + Two-Person Positive Compatibility Guides (EN/AR) with live AI Advisor — 2 Free Reports + 1 Free Match! | تحليل الشخصية وتوافق شخصين من تاريخ الميلاد والخريطة الفلكية." />
   <meta property="og:url" content="https://chart.hotgraphicksa.com/" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HotGraphic Character Profile & Natal Chart Analyzer","url":"https://chart.hotgraphicksa.com/","applicationCategory":"LifestyleApplication","offers":{"@type":"Offer","price":"1.35","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HotGraphic Character Profile & Natal Chart Analyzer","url":"https://chart.hotgraphicksa.com/","applicationCategory":"LifestyleApplication","offers":{"@type":"Offer","price":"5.00","priceCurrency":"USD"}}</script>
   <!-- Fallback webfonts behind official self-hosted HotGraphic Janna LT & Basic Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -579,6 +579,37 @@
       padding: 2px 8px; border-radius: 999px; font-weight: 700; margin-bottom: 4px;
     }
 
+    /* Stage 1 UX Helpers: 1-Tap GCC City Chips, No-Birth-Time Hint, Help Button & Undo Toast */
+    .city-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .city-chip {
+      background: var(--white); color: var(--purple); border: 1px solid var(--grey-light);
+      border-radius: 999px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; min-height: 30px; transition: 0.14s ease;
+    }
+    .city-chip:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-soft); }
+    .field-hint {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 5px; font-size: 0.76rem; font-weight: 700; color: #166534;
+      background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 3px 9px;
+    }
+    .hg-help-btn {
+      width: 38px; height: 38px; min-height: 38px; border-radius: 50%; padding: 0;
+      background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1px solid rgba(209,209,209,0.4);
+      font-weight: 800; font-size: 0.96rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .hg-help-btn:hover { background: rgba(255,255,255,0.22); }
+    .undo-toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 9998;
+      background: #393747; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 11px 16px; display: none; align-items: center; gap: 12px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.28); font-size: 0.88rem; font-weight: 700;
+    }
+    .undo-toast.show { display: inline-flex; }
+    .invite-banner {
+      display: none; background: #FFF5EE; border: 1.5px solid var(--orange); color: var(--purple);
+      border-radius: 12px; padding: 11px 15px; margin-bottom: 14px; font-size: 0.88rem; font-weight: 700;
+    }
+
     @media (max-width: 900px) {
       .hg-hero-grid { grid-template-columns: 1fr; gap: 24px; padding: 28px 0 24px; }
       .hg-hero-copy { padding-inline-end: 0; }
@@ -647,11 +678,13 @@
           </span>
         </a>
         <div class="hg-header-actions">
+          <a href="/start" id="hg-nav-start" style="color:#E6E6EA;text-decoration:none;font-size:0.84rem;font-weight:700;padding:6px 10px;border-radius:8px;">عن التقرير</a>
           <div class="hg-lang-switch" role="group" aria-label="Language">
-            <button type="button" class="hg-lang-btn active" id="hg-lang-ar" onclick="document.getElementById('language').value='ar'; applyUiLanguage(); renderZodiacPublicReviews();">العربية</button>
-            <button type="button" class="hg-lang-btn" id="hg-lang-en" onclick="document.getElementById('language').value='en'; applyUiLanguage(); renderZodiacPublicReviews();">English</button>
+            <button type="button" class="hg-lang-btn active" id="hg-lang-ar" onclick="setUiLang('ar')">العربية</button>
+            <button type="button" class="hg-lang-btn" id="hg-lang-en" onclick="setUiLang('en')">English</button>
           </div>
-          <button class="btn-outline" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;padding:6px 13px;min-height:38px;font-size:0.82rem;background:rgba(255,255,255,0.1);border-color:rgba(209,209,209,0.4);color:#FFFFFF;">تثبيت التطبيق / Install</button>
+          <button type="button" class="hg-help-btn" id="btn-help-drawer" onclick="openHelpDrawer()" aria-label="Help & Quick Guide" title="Quick Guide / مساعدة">?</button>
+          <button class="btn-outline" id="btn-install-app" onclick="triggerInstallApp()" style="display:none;padding:6px 13px;min-height:38px;font-size:0.82rem;background:rgba(255,255,255,0.1);border-color:rgba(209,209,209,0.4);color:#FFFFFF;">تثبيت التطبيق</button>
           <div class="pill-row" id="meta"></div>
         </div>
       </header>
@@ -731,103 +764,95 @@
       <!-- Elevated Pure White Workspace Card -->
       <div class="hg-workspace-card">
         <div class="auth-bar" id="auth-bar">
-          <span id="auth-user-info" style="font-size:0.88rem;color:#393747;font-weight:700;">🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!</span>
+          <span id="auth-user-info" style="font-size:0.88rem;color:#393747;font-weight:700;">سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!</span>
           <div style="display:flex;gap:8px;align-items:center;">
-            <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">دخول بـ Google (تجربة مجانية) / Sign in</button>
-            <button class="btn-outline" id="btn-google-logout" style="display:none;padding:7px 14px;min-height:38px;font-size:0.82rem;" onclick="signOutGoogle()">خروج / Sign Out</button>
+            <button class="btn-google" id="btn-google-login" onclick="signInWithGoogle()">دخول بـ Google (تجربة مجانية)</button>
+            <button class="btn-outline" id="btn-google-logout" style="display:none;padding:7px 14px;min-height:38px;font-size:0.82rem;" onclick="signOutGoogle()">خروج</button>
           </div>
         </div>
 
         <div class="wallet-bar" id="wallet-bar"></div>
+        <div class="invite-banner" id="invite-banner"></div>
+        <input type="hidden" id="language" value="ar" />
 
         <div class="mode-tabs">
           <button id="tab-single" class="mode-tab active" onclick="switchAppMode('single')">تحليل شخصية فردية</button>
-          <button id="tab-match" class="mode-tab" onclick="switchAppMode('match')">✨ توافق شخصين ودليل العلاقة (جديد)</button>
+          <button id="tab-match" class="mode-tab" onclick="switchAppMode('match')">توافق شخصين ودليل العلاقة</button>
         </div>
 
         <div class="form-grid" id="single-form-grid">
           <div class="field">
             <label id="lbl-name">اسم الشخص *</label>
-            <input id="full_name" placeholder="مثال: ناصر" autocomplete="off" />
+            <input id="full_name" placeholder="مثال: ناصر" autocomplete="off" oninput="saveZodiacDraft()" />
           </div>
           <div class="field">
             <label id="lbl-gender">الجنس *</label>
-            <select id="gender">
-              <option value="male">ذكر / Male</option>
-              <option value="female">أنثى / Female</option>
+            <select id="gender" onchange="saveZodiacDraft()">
+              <option value="male">ذكر</option>
+              <option value="female">أنثى</option>
             </select>
           </div>
           <div class="field">
-            <label id="lbl-date">تاريخ الميلاد *</label>
-            <input id="birth_date" type="date" />
+            <label id="lbl-date">تاريخ الميلاد (ميلادي) *</label>
+            <input id="birth_date" type="date" onchange="saveZodiacDraft()" />
+            <span class="field-hint" id="hint-no-time">لا تحتاج ساعة الميلاد — التاريخ والمدينة يكفيان</span>
           </div>
           <div class="field">
             <label id="lbl-city">المدينة والدولة (أقرب مدينة)</label>
-            <input id="birth_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" />
-          </div>
-          <div class="field">
-            <label id="lbl-lang">لغة التقرير / Language</label>
-            <select id="language" onchange="applyUiLanguage()">
-              <option value="ar">العربية (Arabic)</option>
-              <option value="en">English</option>
-            </select>
+            <input id="birth_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" oninput="saveZodiacDraft()" />
+            <div class="city-chips" id="chips-single"></div>
           </div>
         </div>
 
         <div id="match-form-wrap" style="display:none;">
-          <div class="form-grid" style="margin-bottom:10px;">
-            <div class="field">
-              <label id="lbl-rel">نوع العلاقة / Relationship Type *</label>
-              <select id="rel_type">
-                <option value="" selected disabled>-- اختر نوع العلاقة / Select Relationship Type --</option>
-                <option value="love">الزواج والعلاقة العاطفية / Love & Marriage</option>
-                <option value="family">العلاقة العائلية / Family</option>
-                <option value="friendship">الصداقة / Friendship</option>
-                <option value="work">العمل والشراكة المهنية / Work & Business</option>
-                <option value="general">فهم عام للعلاقة / General</option>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+            <div class="field" style="flex:1;min-width:240px;">
+              <label id="lbl-rel">نوع العلاقة *</label>
+              <select id="rel_type" onchange="saveZodiacDraft()">
+                <option value="" selected disabled>-- اختر نوع العلاقة --</option>
+                <option value="love">الزواج والعلاقة العاطفية</option>
+                <option value="family">العلاقة العائلية</option>
+                <option value="friendship">الصداقة</option>
+                <option value="work">العمل والشراكة المهنية</option>
+                <option value="general">فهم عام للعلاقة</option>
               </select>
             </div>
-            <div class="field">
-              <label id="lbl-lang-match">لغة التقرير / Language</label>
-              <select id="language_match" onchange="document.getElementById('language').value=this.value; applyUiLanguage(); renderZodiacPublicReviews();">
-                <option value="ar">العربية (Arabic)</option>
-                <option value="en">English</option>
-              </select>
-            </div>
+            <button type="button" class="btn-outline" id="btn-match-sample" onclick="loadInspiringExample()" style="min-height:42px;color:#393747;border-color:#393747;">شاهد مثال توافق حقيقي</button>
           </div>
           <div class="match-box-grid">
             <div class="person-subbox">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                <h4 id="lbl-pa" style="margin:0;">الشخص الأول / Person A</h4>
+                <h4 id="lbl-pa" style="margin:0;">الشخص الأول</h4>
                 <select id="pick-saved-a" onchange="fillPersonFromSaved('a', this.value)" style="display:none;width:auto;min-height:34px;padding:5px 10px;font-size:0.78rem;background:#FFFFFF;color:#393747;border:1px solid #D1D1D1;border-radius:8px;"></select>
               </div>
               <div class="form-grid">
-                <div class="field"><label>الاسم / Name *</label><input id="pa_name" placeholder="مثال: طارق" autocomplete="off" /></div>
-                <div class="field"><label>الجنس / Gender</label><select id="pa_gender"><option value="male">ذكر / Male</option><option value="female">أنثى / Female</option></select></div>
-                <div class="field"><label>تاريخ الميلاد / Birth Date *</label><input id="pa_date" type="date" /></div>
-                <div class="field"><label>المدينة والدولة / City</label><input id="pa_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" /></div>
+                <div class="field"><label class="ml-name">الاسم *</label><input id="pa_name" placeholder="مثال: طارق" autocomplete="off" oninput="saveZodiacDraft()" /></div>
+                <div class="field"><label class="ml-gender">الجنس</label><select id="pa_gender" onchange="saveZodiacDraft()"><option value="male">ذكر</option><option value="female">أنثى</option></select></div>
+                <div class="field"><label class="ml-date">تاريخ الميلاد (ميلادي) *</label><input id="pa_date" type="date" onchange="saveZodiacDraft()" /></div>
+                <div class="field"><label class="ml-city">المدينة والدولة</label><input id="pa_city" placeholder="مثال: الرياض، السعودية" autocomplete="off" oninput="saveZodiacDraft()" /><div class="city-chips" id="chips-pa"></div></div>
               </div>
             </div>
             <div class="person-subbox">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                <h4 id="lbl-pb" style="margin:0;">الشخص الثاني / Person B</h4>
+                <h4 id="lbl-pb" style="margin:0;">الشخص الثاني</h4>
                 <select id="pick-saved-b" onchange="fillPersonFromSaved('b', this.value)" style="display:none;width:auto;min-height:34px;padding:5px 10px;font-size:0.78rem;background:#FFFFFF;color:#393747;border:1px solid #D1D1D1;border-radius:8px;"></select>
               </div>
               <div class="form-grid">
-                <div class="field"><label>الاسم / Name *</label><input id="pb_name" placeholder="مثال: سارة" autocomplete="off" /></div>
-                <div class="field"><label>الجنس / Gender</label><select id="pb_gender"><option value="female">أنثى / Female</option><option value="male">ذكر / Male</option></select></div>
-                <div class="field"><label>تاريخ الميلاد / Birth Date *</label><input id="pb_date" type="date" /></div>
-                <div class="field"><label>المدينة والدولة / City</label><input id="pb_city" placeholder="مثال: جدة، السعودية" autocomplete="off" /></div>
+                <div class="field"><label class="ml-name">الاسم *</label><input id="pb_name" placeholder="مثال: سارة" autocomplete="off" oninput="saveZodiacDraft()" /></div>
+                <div class="field"><label class="ml-gender">الجنس</label><select id="pb_gender" onchange="saveZodiacDraft()"><option value="female">أنثى</option><option value="male">ذكر</option></select></div>
+                <div class="field"><label class="ml-date">تاريخ الميلاد (ميلادي) *</label><input id="pb_date" type="date" onchange="saveZodiacDraft()" /></div>
+                <div class="field"><label class="ml-city">المدينة والدولة</label><input id="pb_city" placeholder="مثال: جدة، السعودية" autocomplete="off" oninput="saveZodiacDraft()" /><div class="city-chips" id="chips-pb"></div></div>
               </div>
             </div>
           </div>
+          <div style="margin-top:8px;"><span class="field-hint" id="hint-no-time-match">لا تحتاج ساعة الميلاد لأيٍّ من الشخصين — التاريخ الميلادي والمدينة يكفيان</span></div>
         </div>
 
         <div id="form-error" style="color:#F26F24;font-weight:700;font-size:0.88rem;margin-top:10px;display:none;"></div>
 
         <div class="vip-row" id="vip-row" style="display:none;">
-          <input id="vip_code" placeholder="كود التفعيل / VIP Code" />
-          <button class="btn-white" onclick="redeemVipCode()">تفعيل الكود / Unlock</button>
+          <input id="vip_code" placeholder="كود التفعيل / الهدية" />
+          <button class="btn-white" id="btn-vip-redeem" onclick="redeemVipCode()">تفعيل الكود</button>
           <span id="vip-status" style="font-size:0.82rem;color:#737373;"></span>
         </div>
 
@@ -837,7 +862,7 @@
           <button class="btn-orange" id="btn-use-match" style="display:none;" onclick="generateMatchWithCredit()">أنشئ دليل التوافق الآن</button>
           <button class="btn-orange" id="btn-buy-card" style="display:none;" onclick="startCardCheckout()">شراء التقرير بالبطاقة / Apple Pay</button>
           <button class="btn-outline" id="btn-checkout" style="display:none;" onclick="startCheckout()">أو ادفع بـ Stellar USDC ($0.50)</button>
-          <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="window.print()">تحميل / طباعة التقرير PDF</button>
+          <button class="btn-outline" id="btn-pdf" style="display:none;" onclick="downloadZodiacPdf()">تحميل التقرير PDF جاهز (A4)</button>
           <button class="btn-outline" id="btn-md" style="display:none;" onclick="downloadAiKnowledge()">حفظ ملف الذكاء الاصطناعي (.md)</button>
         </div>
       </div>
@@ -865,15 +890,15 @@
 
     <div class="support-bar" id="support-bar" dir="rtl">
       <div style="font-size:0.94rem;color:#FFFFFF;">
-        <strong id="sup-bar-title">💬 هل لديك ملاحظة، استفسار، أو مشكلة في الدفع أو التقرير؟</strong>
+        <strong id="sup-bar-title">هل لديك ملاحظة، استفسار، أو مشكلة في الدفع أو التقرير؟</strong>
         <div id="sup-bar-sub" style="font-size:0.84rem;color:#D1D1D1;margin-top:3px;">نحن هنا لخدمتك ومعالجة أي مشكلة بسرعة — أرسل رسالتك مباشرة من هنا.</div>
       </div>
       <button type="button" class="btn-orange" id="sup-bar-btn" onclick="openSupportModal()">تواصل مع الدعم / إرسال ملاحظة</button>
     </div>
 
     <footer id="seo-footer" dir="rtl" style="margin-top:22px;padding:22px 24px;background:linear-gradient(135deg,#393747 0%,#2D2B38 100%);border:1px solid rgba(209,209,209,0.16);border-radius:18px;font-size:0.85rem;color:#D1D1D1;text-align:center;">
-      <div style="margin-bottom:12px;font-weight:700;color:#FFFFFF;line-height:1.9;">
-        <a href="/articles" style="color:#F26F24;text-decoration:none;margin:0 8px;">مقالات وأدلة تحليل الشخصية</a> ·
+      <div id="seo-footer-links" style="margin-bottom:12px;font-weight:700;color:#FFFFFF;line-height:1.9;">
+        <a href="/articles" style="color:#FFFFFF;text-decoration:underline;margin:0 8px;">مقالات وأدلة تحليل الشخصية</a> ·
         <a href="/zodiac/aries" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الحمل</a> ·
         <a href="/zodiac/taurus" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الثور</a> ·
         <a href="/zodiac/gemini" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الجوزاء</a> ·
@@ -887,7 +912,7 @@
         <a href="/zodiac/aquarius" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الدلو</a> ·
         <a href="/zodiac/pisces" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">الحوت</a>
       </div>
-      <div>HotGraphic · <a href="https://www.hotgraphicksa.com" target="_blank" rel="noopener" style="color:#D1D1D1;">متجر HotGraphic</a> · <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#D1D1D1;">HotGraphic.KSA@gmail.com</a> · <a href="/sitemap.xml" style="color:#D1D1D1;">Sitemap</a></div>
+      <div id="seo-footer-meta">HotGraphic · <a href="/start" style="color:#D1D1D1;">عن التقرير</a> · <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#D1D1D1;">HotGraphic.KSA@gmail.com</a> · <a href="/sitemap.xml" style="color:#D1D1D1;">Sitemap</a></div>
     </footer>
   </div>
 
@@ -898,6 +923,12 @@
   <div id="support-modal-backdrop" class="pay-modal-backdrop" onclick="if(event.target===this) closeSupportModal()">
     <div id="support-modal" class="support-modal"></div>
   </div>
+
+  <div id="help-modal-backdrop" class="pay-modal-backdrop" onclick="if(event.target===this) closeHelpDrawer()">
+    <div id="help-modal" class="support-modal"></div>
+  </div>
+
+  <div id="undo-toast" class="undo-toast" role="status" aria-live="polite"></div>
 
   <script>
     if (new URLSearchParams(location.search).get('embed') === '1') {
@@ -925,9 +956,192 @@
     let cardPaymentsEnabled = false;
     let paypalEnabled = false;
     let paypalSdkLoaded = false;
-    let cardPriceLabel = '$1.35';
+    let cardPriceLabel = '$5.00';
     let selectedPackId = 'pack_5';
     let availablePacks = [];
+    const DRAFT_KEY = 'hg_zodiac_draft_v1';
+    let pendingDeleteTimer = null;
+    let pendingDeleteItem = null;
+
+    window.setUiLang = function(nextLang) {
+      const el = document.getElementById('language');
+      if (el) el.value = nextLang === 'en' ? 'en' : 'ar';
+      saveZodiacDraft();
+      applyUiLanguage();
+      renderZodiacPublicReviews();
+    };
+
+    window.saveZodiacDraft = function() {
+      try {
+        const draft = {
+          language: document.getElementById('language')?.value || 'ar',
+          appMode,
+          full_name: document.getElementById('full_name')?.value || '',
+          gender: document.getElementById('gender')?.value || 'male',
+          birth_date: document.getElementById('birth_date')?.value || '',
+          birth_city: document.getElementById('birth_city')?.value || '',
+          rel_type: document.getElementById('rel_type')?.value || '',
+          pa_name: document.getElementById('pa_name')?.value || '',
+          pa_gender: document.getElementById('pa_gender')?.value || 'male',
+          pa_date: document.getElementById('pa_date')?.value || '',
+          pa_city: document.getElementById('pa_city')?.value || '',
+          pb_name: document.getElementById('pb_name')?.value || '',
+          pb_gender: document.getElementById('pb_gender')?.value || 'female',
+          pb_date: document.getElementById('pb_date')?.value || '',
+          pb_city: document.getElementById('pb_city')?.value || ''
+        };
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch {}
+    };
+
+    function restoreZodiacDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el && v && !el.value) el.value = v; };
+        if (d.language && !new URLSearchParams(location.search).get('lang')) {
+          document.getElementById('language').value = d.language === 'en' ? 'en' : 'ar';
+        }
+        setVal('full_name', d.full_name);
+        if (d.gender) document.getElementById('gender').value = d.gender;
+        setVal('birth_date', d.birth_date);
+        setVal('birth_city', d.birth_city);
+        if (d.rel_type) document.getElementById('rel_type').value = d.rel_type;
+        setVal('pa_name', d.pa_name);
+        if (d.pa_gender) document.getElementById('pa_gender').value = d.pa_gender;
+        setVal('pa_date', d.pa_date);
+        setVal('pa_city', d.pa_city);
+        setVal('pb_name', d.pb_name);
+        if (d.pb_gender) document.getElementById('pb_gender').value = d.pb_gender;
+        setVal('pb_date', d.pb_date);
+        setVal('pb_city', d.pb_city);
+        if (d.appMode === 'match' && !new URLSearchParams(location.search).get('tab')) {
+          appMode = 'match';
+        }
+      } catch {}
+    }
+
+    function renderCityChips() {
+      const ar = document.getElementById('language')?.value !== 'en';
+      const cities = ar
+        ? ['الرياض، السعودية', 'جدة، السعودية', 'الدمام، السعودية', 'الجبيل، السعودية', 'دبي، الإمارات', 'الكويت', 'القاهرة، مصر']
+        : ['Riyadh, Saudi Arabia', 'Jeddah, Saudi Arabia', 'Dammam, Saudi Arabia', 'Jubail, Saudi Arabia', 'Dubai, UAE', 'Kuwait City, Kuwait', 'Cairo, Egypt'];
+      const shortLbl = (c) => c.split(/[،,]/)[0].trim();
+      const bind = [
+        ['chips-single', 'birth_city'],
+        ['chips-pa', 'pa_city'],
+        ['chips-pb', 'pb_city']
+      ];
+      for (const [boxId, inputId] of bind) {
+        const box = document.getElementById(boxId);
+        if (!box) continue;
+        box.innerHTML = cities.map(c => `<button type="button" class="city-chip" onclick="pickCityChip('${inputId}', ${JSON.stringify(c).replace(/"/g, '&quot;')})">${shortLbl(c)}</button>`).join('');
+      }
+    }
+
+    window.pickCityChip = function(inputId, cityVal) {
+      const el = document.getElementById(inputId);
+      if (el) { el.value = cityVal; saveZodiacDraft(); }
+    };
+
+    window.openHelpDrawer = function() {
+      const ar = document.getElementById('language')?.value !== 'en';
+      const backdrop = document.getElementById('help-modal-backdrop');
+      const modal = document.getElementById('help-modal');
+      if (!backdrop || !modal) return;
+      modal.setAttribute('dir', ar ? 'rtl' : 'ltr');
+      modal.innerHTML = `
+        <h3 style="margin:0 0 8px;">${ar ? 'دليل سريع في 15 ثانية' : '15-Second Quick Guide'}</h3>
+        <p style="margin:0 0 12px;">${ar ? 'لا تحتاج معرفة ساعة الميلاد أبداً! فقط 3 خطوات بسيطة:' : 'No birth time needed! Just 3 simple steps:'}</p>
+        <ol style="margin:0 0 14px;padding-inline-start:18px;font-size:0.9rem;color:#393747;line-height:1.75;">
+          <li><strong>${ar ? 'أدخل الاسم وتاريخ الميلاد الميلادي والمدينة' : 'Enter Name, Gregorian Birth Date & City'}</strong> — ${ar ? 'اختر مدينتك بضغطة واحدة من الأزرار الجاهزة.' : 'Tap any quick city chip below the box.'}</li>
+          <li><strong>${ar ? 'احصل على الخريطة الفلكية وتقرير A4 PDF جاهز' : 'Get Your 10-Planet Report & Ready A4 PDF'}</strong> — ${ar ? 'بياناتك تُحفظ تلقائياً ولن تضيع عند تسجيل الدخول.' : 'Your draft saves automatically across Google Sign-In.'}</li>
+          <li><strong>${ar ? 'قارن توافقك أو شارك رابط التوافق عبر واتساب' : 'Compare Compatibility or Share via WhatsApp'}</strong> — ${ar ? 'أرسل رابطك لصديق أو شريك ليُدخل بياناته فقط ويظهر التوافق فوراً.' : 'Send a 1-tap link with your chart pre-filled for friends or partners.'}</li>
+        </ol>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn-orange" style="text-decoration:none;flex:1;text-align:center;" href="${ar ? '/sample' : '/sample?lang=en'}">${ar ? 'شاهد المثال الكامل' : 'View Real Sample'}</a>
+          <button type="button" class="btn-outline" style="color:#393747;border-color:#D1D1D1;" onclick="closeHelpDrawer();openSupportModal();">${ar ? 'تواصل مع الدعم' : 'Support'}</button>
+          <button type="button" class="btn-outline" style="color:#393747;border-color:#D1D1D1;" onclick="closeHelpDrawer()">${ar ? 'إغلاق' : 'Close'}</button>
+        </div>
+      `;
+      backdrop.classList.add('open');
+    };
+
+    window.closeHelpDrawer = function() {
+      document.getElementById('help-modal-backdrop')?.classList.remove('open');
+    };
+
+    window.downloadZodiacPdf = async function() {
+      if (!currentReport) return;
+      const btn = document.getElementById('btn-pdf');
+      const ar = document.getElementById('language')?.value !== 'en';
+      const origTxt = btn?.textContent || '';
+      if (btn) { btn.disabled = true; btn.textContent = ar ? 'جاري تجهيز ملف A4 PDF...' : 'Preparing A4 PDF...'; }
+      try {
+        const res = await fetch('/api/zodiac/pdf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ report: currentReport })
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || 'PDF export failed');
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const safeName = currentReport.type === 'compatibility'
+          ? 'HotGraphic-Zodiac-Match.pdf'
+          : `HotGraphic-Zodiac-${String(currentReport.subject?.name || 'Profile').replace(/\s+/g, '_')}.pdf`;
+        a.download = safeName;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert((ar ? 'تعذر تجهيز ملف PDF: ' : 'Could not build PDF: ') + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origTxt; }
+      }
+    };
+
+    function buildCompareInviteUrl(subj) {
+      const ar = document.getElementById('language')?.value !== 'en';
+      const qs = new URLSearchParams({
+        tab: 'match',
+        lang: ar ? 'ar' : 'en',
+        pa_name: subj?.name || '',
+        pa_date: subj?.birthDate || '',
+        pa_city: subj?.city || subj?.birthCity || '',
+        pa_gender: subj?.gender === 'female' ? 'female' : 'male'
+      });
+      return `${window.location.origin}/?${qs.toString()}`;
+    }
+
+    window.shareCompareWhatsApp = function(subj) {
+      const ar = document.getElementById('language')?.value !== 'en';
+      const link = buildCompareInviteUrl(subj);
+      const msg = ar
+        ? `اكتشفت تحليل شخصيتي الفلكي على HotGraphic! أدخل تاريخ ميلادك عبر هذا الرابط لنرى نقاط التوافق والتكامل بيننا (بياناتي معبّأة تلقائياً):\n${link}`
+        : `I just generated my HotGraphic Zodiac profile! Tap this link (my details are pre-filled) and add yours to see our positive compatibility guide:\n${link}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+
+    window.copyCompareInviteLink = function(subj) {
+      const ar = document.getElementById('language')?.value !== 'en';
+      const link = buildCompareInviteUrl(subj);
+      navigator.clipboard?.writeText(link).then(() => {
+        showSimpleToast(ar ? 'تم نسخ رابط «قارن معي»! أرسله لصديقك أو شريكك.' : '"Compare With Me" link copied! Send it to a friend or partner.');
+      }).catch(() => prompt(ar ? 'انسخ الرابط:' : 'Copy link:', link));
+    };
+
+    function showSimpleToast(msg) {
+      const t = document.getElementById('undo-toast');
+      if (!t) return;
+      t.innerHTML = `<span>${msg}</span>`;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
 
     function authHeaders() {
       const h = { 'Content-Type': 'application/json' };
@@ -975,6 +1189,7 @@
 
     window.signInWithGoogle = async function() {
       if (!supabaseClient) return;
+      saveZodiacDraft();
       await supabaseClient.auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: window.location.origin + window.location.pathname }
@@ -1177,7 +1392,7 @@
         userHasUnlimited = Boolean(data.hasUnlimited);
         paypalEnabled = Boolean(data.paypalEnabled);
         cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
-        cardPriceLabel = data.cardPrice || '$1.35';
+        cardPriceLabel = data.cardPrice || '$5.00';
         updateActionButtons();
       } catch {}
     }
@@ -1189,6 +1404,7 @@
       document.getElementById('single-form-grid').style.display = appMode === 'single' ? 'grid' : 'none';
       document.getElementById('match-form-wrap').style.display = appMode === 'match' ? 'block' : 'none';
       document.getElementById('form-error').style.display = 'none';
+      saveZodiacDraft();
       applyUiLanguage();
     };
 
@@ -1377,7 +1593,7 @@
           const cfg = await (await fetch('/api/paypal/config')).json();
           if (!cfg.enabled || !cfg.clientId) throw new Error('PayPal is not configured yet.');
           availablePacks = Array.isArray(cfg.packs) && cfg.packs.length ? cfg.packs : [
-            { id: 'pack_1', credits: 1, priceUsd: cfg.priceUsd || '1.35', priceLabel: cfg.priceLabel || '$1.35', titleAr: '1 نقطة', titleEn: '1 Point', subAr: 'تقرير أو توافق', subEn: '1 Report or Match', badgeAr: '', badgeEn: '' }
+            { id: 'pack_1', credits: 1, priceUsd: cfg.priceUsd || '5.00', priceLabel: cfg.priceLabel || '$5.00', titleAr: '1 نقطة — 19 ر.س', titleEn: '1 Point — $5', subAr: 'تقرير أو توافق', subEn: '1 Report or Match', badgeAr: '', badgeEn: '' }
           ];
           if (!availablePacks.some(p => p.id === selectedPackId)) selectedPackId = availablePacks[0].id;
           const activePack = availablePacks.find(p => p.id === selectedPackId) || availablePacks[0];
@@ -1530,9 +1746,49 @@
       }
     };
 
-    window.deleteSavedReport = async function(id) {
-      await fetch('/api/reports/' + id, { method: 'DELETE', headers: authHeaders() });
-      loadSavedReports();
+    window.deleteSavedReport = function(id) {
+      const ar = document.getElementById('language')?.value !== 'en';
+      if (pendingDeleteTimer) {
+        clearTimeout(pendingDeleteTimer);
+        if (pendingDeleteItem) {
+          fetch('/api/reports/' + pendingDeleteItem.id, { method: 'DELETE', headers: authHeaders() }).catch(() => {});
+        }
+      }
+      const idx = savedReportsCache.findIndex(r => String(r.id) === String(id));
+      if (idx === -1) return;
+      pendingDeleteItem = { id, item: savedReportsCache[idx], idx };
+      savedReportsCache.splice(idx, 1);
+      if (savedReportsCache.length) renderSavedReportsPanel();
+      else document.getElementById('saved-panel').style.display = 'none';
+      populateSavedPersonPickers();
+
+      const toast = document.getElementById('undo-toast');
+      if (toast) {
+        toast.innerHTML = `<span>${ar ? 'تم حذف التقرير المحفوظ' : 'Saved report deleted'}</span><button type="button" class="btn-orange" style="padding:5px 12px;min-height:32px;font-size:0.8rem;" onclick="undoDeleteSavedReport()">${ar ? 'تراجع (Undo)' : 'Undo'}</button>`;
+        toast.classList.add('show');
+      }
+      pendingDeleteTimer = setTimeout(async () => {
+        const delId = pendingDeleteItem?.id;
+        pendingDeleteItem = null;
+        pendingDeleteTimer = null;
+        toast?.classList.remove('show');
+        if (delId) {
+          await fetch('/api/reports/' + delId, { method: 'DELETE', headers: authHeaders() }).catch(() => {});
+          loadSavedReports();
+        }
+      }, 5000);
+    };
+
+    window.undoDeleteSavedReport = function() {
+      if (!pendingDeleteItem) return;
+      clearTimeout(pendingDeleteTimer);
+      savedReportsCache.splice(pendingDeleteItem.idx, 0, pendingDeleteItem.item);
+      pendingDeleteItem = null;
+      pendingDeleteTimer = null;
+      document.getElementById('undo-toast')?.classList.remove('show');
+      document.getElementById('saved-panel').style.display = 'block';
+      renderSavedReportsPanel();
+      populateSavedPersonPickers();
     };
 
     window.generateMatchWithCredit = async function() {
@@ -1789,56 +2045,116 @@
 
     window.applyUiLanguage = function() {
       const ar = document.getElementById('language').value === 'ar';
-      const lm = document.getElementById('language_match');
-      if (lm) lm.value = ar ? 'ar' : 'en';
       const bar = document.getElementById('control-bar');
       bar.setAttribute('dir', ar ? 'rtl' : 'ltr');
       document.getElementById('tab-single').textContent = ar ? 'تحليل شخصية فردية' : 'Single Character Profile';
-      document.getElementById('tab-match').textContent = ar ? '✨ توافق شخصين ودليل العلاقة (جديد)' : '✨ Two-Person Compatibility Guide (New)';
+      document.getElementById('tab-match').textContent = ar ? 'توافق شخصين ودليل العلاقة' : 'Two-Person Compatibility Guide';
+      const navStart = document.getElementById('hg-nav-start');
+      if (navStart) { navStart.textContent = ar ? 'عن التقرير' : 'Overview'; navStart.href = ar ? '/start' : '/start?lang=en'; }
       if (appMode === 'match') {
         document.getElementById('hero-title').textContent = ar
           ? 'دليل التوافق وفهم العلاقة بين شخصين'
           : 'Two-Person Zodiac & Character Compatibility Guide';
         document.getElementById('hero-cta').textContent = ar
-          ? 'بدون نسب توافق جامدة! أدخل بيانات الشخصين ونوع العلاقة لتكتشف كيمياء الشخصية الخارجية والداخلية (الشمس والقمر)، نقاط التوازن والتناغم، التحديات البسيطة مع أمثلة عملية، وفرص المكسب المشترك بينكما!'
-          : 'No rigid percentage scores! Enter both people & your relationship type to uncover outer & inner chemistry (Sun & Moon), balance and natural flow, realistic challenges with examples, and untapped mutual-gain opportunities!';
+          ? 'بدون نسب توافق جامدة وبدون الحاجة لساعة الميلاد! أدخل بيانات الشخصين ونوع العلاقة لتكتشف كيمياء الشمس والقمر، نقاط التوازن، وفرص المكسب المشترك بينكما.'
+          : 'No rigid percentage scores and no birth time needed! Enter both people & your relationship type to uncover outer & inner chemistry, complementary balance, and mutual-gain opportunities.';
       } else {
         document.getElementById('hero-title').textContent = ar
           ? 'تحليل الشخصية الشامل من البرج والخريطة الفلكية'
           : 'Official Zodiac & Natal Chart Character Report';
         document.getElementById('hero-cta').textContent = ar
-          ? 'أدخل الاسم وتاريخ الميلاد والمدينة أدناه لإنشاء تقرير شخصية احترافي ومفصّل من البرج والخريطة الفلكية (نقاط القوة، الشخصية الخارجية والداخلية، ودليل التعامل) — بالإضافة إلى مستشار ذكي يجيب عن أسئلتك فوراً!'
-          : 'Enter a person’s name, birth date, and city & country below to instantly generate an official Zodiac & Natal Chart character report (strengths, outer & inner traits, how to deal with them) — plus a live AI Advisor!';
+          ? 'بدون الحاجة لساعة الميلاد! أدخل الاسم وتاريخ الميلاد الميلادي وأقرب مدينة لإنشاء تقرير شخصية تنفيذي بصيغة A4 PDF ومستشار ذكي يجيب عن أسئلتك فوراً.'
+          : 'No birth time needed! Enter Name, Gregorian Birth Date, and nearest city to generate an executive A4 PDF Zodiac & Natal Chart report plus a live AI Advisor.';
       }
       populateSavedPersonPickers();
       renderSavedReportsPanel();
+      renderCityChips();
+      const setOpts = (id, pairs) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = pairs.map(([v, t, dis]) => `<option value="${v}" ${dis ? 'disabled' : ''}>${t}</option>`).join('');
+        if (prev && pairs.some(([v]) => v === prev)) sel.value = prev;
+      };
+      const gOpts = ar ? [['male', 'ذكر'], ['female', 'أنثى']] : [['male', 'Male'], ['female', 'Female']];
+      setOpts('gender', gOpts);
+      setOpts('pa_gender', gOpts);
+      setOpts('pb_gender', ar ? [['female', 'أنثى'], ['male', 'ذكر']] : [['female', 'Female'], ['male', 'Male']]);
+      setOpts('rel_type', ar
+        ? [['', '-- اختر نوع العلاقة --', true], ['love', 'الزواج والعلاقة العاطفية'], ['family', 'العلاقة العائلية'], ['friendship', 'الصداقة'], ['work', 'العمل والشراكة المهنية'], ['general', 'فهم عام للعلاقة']]
+        : [['', '-- Select Relationship Type --', true], ['love', 'Marriage & Romantic Partnership'], ['family', 'Family Bond'], ['friendship', 'Friendship'], ['work', 'Work & Business Partnership'], ['general', 'General Understanding']]);
+      document.querySelectorAll('.ml-name').forEach(el => el.textContent = ar ? 'الاسم *' : 'Name *');
+      document.querySelectorAll('.ml-gender').forEach(el => el.textContent = ar ? 'الجنس' : 'Gender');
+      document.querySelectorAll('.ml-date').forEach(el => el.textContent = ar ? 'تاريخ الميلاد (ميلادي) *' : 'Birth Date (Gregorian) *');
+      document.querySelectorAll('.ml-city').forEach(el => el.textContent = ar ? 'المدينة والدولة' : 'City & Country');
+      const paName = document.getElementById('pa_name'); if (paName) paName.placeholder = ar ? 'مثال: طارق' : 'e.g., Tariq';
+      const pbName = document.getElementById('pb_name'); if (pbName) pbName.placeholder = ar ? 'مثال: سارة' : 'e.g., Sara';
+      const paCity = document.getElementById('pa_city'); if (paCity) paCity.placeholder = ar ? 'مثال: الرياض، السعودية' : 'e.g., Riyadh, Saudi Arabia';
+      const pbCity = document.getElementById('pb_city'); if (pbCity) pbCity.placeholder = ar ? 'مثال: جدة، السعودية' : 'e.g., Jeddah, Saudi Arabia';
       const supBar = document.getElementById('support-bar');
       if (supBar) {
         supBar.setAttribute('dir', ar ? 'rtl' : 'ltr');
-        document.getElementById('sup-bar-title').textContent = ar ? '💬 هل لديك ملاحظة، استفسار، أو مشكلة في الدفع أو التقرير؟' : '💬 Need help, have feedback, or a payment/report issue?';
+        document.getElementById('sup-bar-title').textContent = ar ? 'هل لديك ملاحظة، استفسار، أو مشكلة في الدفع أو التقرير؟' : 'Need help, have feedback, or a payment/report issue?';
         document.getElementById('sup-bar-sub').textContent = ar ? 'نحن هنا لخدمتك ومعالجة أي مشكلة بسرعة — أرسل رسالتك مباشرة من هنا.' : 'We are here to help and fix any issue quickly — send us a message directly here.';
         document.getElementById('sup-bar-btn').textContent = ar ? 'تواصل مع الدعم / إرسال ملاحظة' : 'Contact Support / Send Note';
       }
       document.getElementById('lbl-name').textContent = ar ? 'اسم الشخص *' : 'Person Name *';
       document.getElementById('full_name').placeholder = ar ? 'مثال: ناصر' : 'e.g., Nasser';
       document.getElementById('lbl-gender').textContent = ar ? 'الجنس *' : 'Gender *';
-      document.getElementById('lbl-date').textContent = ar ? 'تاريخ الميلاد *' : 'Birth Date *';
+      document.getElementById('lbl-date').textContent = ar ? 'تاريخ الميلاد (ميلادي) *' : 'Birth Date (Gregorian) *';
       document.getElementById('lbl-city').textContent = ar ? 'المدينة والدولة (أقرب مدينة)' : 'City & Country (Nearest City)';
       document.getElementById('birth_city').placeholder = ar ? 'مثال: الرياض، السعودية' : 'e.g., Riyadh, Saudi Arabia';
+      document.getElementById('lbl-rel').textContent = ar ? 'نوع العلاقة *' : 'Relationship Type *';
+      document.getElementById('lbl-pa').textContent = ar ? 'الشخص الأول' : 'Person A';
+      document.getElementById('lbl-pb').textContent = ar ? 'الشخص الثاني' : 'Person B';
+      const bms = document.getElementById('btn-match-sample');
+      if (bms) bms.textContent = ar ? 'شاهد مثال توافق حقيقي' : 'Preview Real Match Sample';
+      const h1 = document.getElementById('hint-no-time');
+      if (h1) h1.textContent = ar ? 'لا تحتاج ساعة الميلاد — التاريخ والمدينة يكفيان' : 'No birth time needed — date & city are enough';
+      const h2 = document.getElementById('hint-no-time-match');
+      if (h2) h2.textContent = ar ? 'لا تحتاج ساعة الميلاد لأيٍّ من الشخصين — التاريخ الميلادي والمدينة يكفيان' : 'No birth time needed for either person — Gregorian date & city are enough';
       document.getElementById('btn-free').textContent = ar ? 'أنشئ تقرير تحليل الشخصية الآن (مجاناً)' : 'Generate Zodiac Character Report Now (Free)';
       document.getElementById('btn-checkout').textContent = ar ? 'فتح التقرير الكامل ($0.50 USDC)' : 'Unlock Full Character Report ($0.50 USDC)';
-      document.getElementById('btn-pdf').textContent = ar ? 'تحميل / طباعة التقرير PDF' : 'Download / Print PDF Report';
+      document.getElementById('btn-pdf').textContent = ar ? 'تحميل التقرير PDF جاهز (A4)' : 'Download Ready A4 PDF';
       document.getElementById('btn-md').textContent = ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Knowledge (.md)';
       if (!authUser) {
         document.getElementById('auth-user-info').textContent = ar
-          ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!'
-          : '🎁 Sign in with Google now for 2 Free Reports + 1 Free Compatibility Match!';
+          ? 'سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!'
+          : 'Sign in with Google now for 2 Free Reports + 1 Free Compatibility Match!';
       }
+      document.title = ar
+        ? 'تحليل الشخصية الشامل من البرج والخريطة الفلكية | HotGraphic'
+        : 'HotGraphic Zodiac — Official Natal Chart Character & Compatibility Report';
       document.documentElement.lang = ar ? 'ar' : 'en';
       document.documentElement.dir = ar ? 'rtl' : 'ltr';
       document.getElementById('hg-lang-ar')?.classList.toggle('active', ar);
       document.getElementById('hg-lang-en')?.classList.toggle('active', !ar);
       const setTxt = (id, a, e) => { const el = document.getElementById(id); if (el) el.textContent = ar ? a : e; };
+      setTxt('btn-install-app', 'تثبيت التطبيق', 'Install App');
+      setTxt('btn-google-login', 'دخول بـ Google (تجربة مجانية)', 'Sign in with Google (Free Trial)');
+      setTxt('btn-google-logout', 'خروج', 'Sign Out');
+      setTxt('btn-vip-redeem', 'تفعيل الكود', 'Unlock');
+      const vipIn = document.getElementById('vip_code');
+      if (vipIn) vipIn.placeholder = ar ? 'كود التفعيل / الهدية' : 'VIP / Gift Code';
+      const seoFoot = document.getElementById('seo-footer');
+      if (seoFoot) {
+        seoFoot.setAttribute('dir', ar ? 'rtl' : 'ltr');
+        const signs = [
+          ['aries', 'الحمل', 'Aries'], ['taurus', 'الثور', 'Taurus'], ['gemini', 'الجوزاء', 'Gemini'],
+          ['cancer', 'السرطان', 'Cancer'], ['leo', 'الأسد', 'Leo'], ['virgo', 'العذراء', 'Virgo'],
+          ['libra', 'الميزان', 'Libra'], ['scorpio', 'العقرب', 'Scorpio'], ['sagittarius', 'القوس', 'Sagittarius'],
+          ['capricorn', 'الجدي', 'Capricorn'], ['aquarius', 'الدلو', 'Aquarius'], ['pisces', 'الحوت', 'Pisces']
+        ];
+        const linksEl = document.getElementById('seo-footer-links');
+        if (linksEl) {
+          linksEl.innerHTML = `<a href="${ar ? '/articles' : '/articles?lang=en'}" style="color:#FFFFFF;text-decoration:underline;margin:0 8px;">${ar ? 'مقالات وأدلة تحليل الشخصية' : 'Character & Zodiac Guides'}</a> · ` +
+            signs.map(([slug, sAr, sEn]) => `<a href="/zodiac/${slug}${ar ? '' : '?lang=en'}" style="color:#FFFFFF;text-decoration:none;margin:0 4px;">${ar ? sAr : sEn}</a>`).join(' · ');
+        }
+        const metaEl = document.getElementById('seo-footer-meta');
+        if (metaEl) {
+          metaEl.innerHTML = `HotGraphic · <a href="${ar ? '/start' : '/start?lang=en'}" style="color:#D1D1D1;">${ar ? 'عن التقرير' : 'Overview'}</a> · <a href="mailto:HotGraphic.KSA@gmail.com" style="color:#D1D1D1;">HotGraphic.KSA@gmail.com</a> · <a href="/sitemap.xml" style="color:#D1D1D1;">Sitemap</a>`;
+        }
+      }
       setTxt('hg-brand-name', 'خريطة HotGraphic الفلكية', 'HotGraphic Zodiac');
       setTxt('hg-brand-sub', 'تحليل الشخصية وتوافق شخصين', 'Natal Character Profile & Compatibility');
       setTxt('hg-step1-t', 'بيانات الميلاد', 'Birth Details');
@@ -1853,7 +2169,33 @@
     };
 
     async function init() {
-      if (new URLSearchParams(location.search).get('tab') === 'match') {
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('lang') === 'en' || sp.get('lang') === 'ar') {
+        document.getElementById('language').value = sp.get('lang');
+      }
+      restoreZodiacDraft();
+
+      // Handle 1-tap "Compare With Me" WhatsApp / Invite URL (?tab=match&pa_name=...&pa_date=...)
+      if (sp.get('pa_name') || sp.get('pa_date')) {
+        appMode = 'match';
+        if (sp.get('pa_name')) document.getElementById('pa_name').value = sp.get('pa_name');
+        if (sp.get('pa_date')) document.getElementById('pa_date').value = sp.get('pa_date');
+        if (sp.get('pa_city')) document.getElementById('pa_city').value = sp.get('pa_city');
+        if (sp.get('pa_gender') === 'female' || sp.get('pa_gender') === 'male') {
+          document.getElementById('pa_gender').value = sp.get('pa_gender');
+        }
+        const inv = document.getElementById('invite-banner');
+        const isArInit = document.getElementById('language').value !== 'en';
+        if (inv) {
+          const invName = String(sp.get('pa_name') || '').replace(/</g, '&lt;');
+          inv.style.display = 'block';
+          inv.textContent = isArInit
+            ? `دعاك ${invName || 'صديقك'} لمقارنة التوافق بينكما! تم تعبئة بيانات الشخص الأول تلقائياً — اختر نوع العلاقة وأدخل بياناتك في (الشخص الثاني).`
+            : `${invName || 'Your friend'} invited you to compare compatibility! Person A is already pre-filled — pick the relationship type and enter your details under Person B.`;
+        }
+      }
+
+      if (sp.get('tab') === 'match' || appMode === 'match') {
         switchAppMode('match');
       } else {
         applyUiLanguage();
@@ -1871,7 +2213,7 @@
       isDemoMode = data.launchMode === 'free';
       paypalEnabled = Boolean(data.paypalEnabled);
       cardPaymentsEnabled = Boolean(data.cardPaymentsEnabled);
-      cardPriceLabel = data.cardPrice || '$1.35';
+      cardPriceLabel = data.cardPrice || '$5.00';
       updateActionButtons();
 
       // Show friendly confirmation if returning from Lemon Squeezy payment
@@ -2230,8 +2572,12 @@
 
           <section class="section no-print" style="background:linear-gradient(135deg,#393747,#2D2B38);color:#FFFFFF;border-radius:16px;padding:24px 24px;text-align:center;">
             <h3 style="margin:0 0 8px;color:#FFFFFF;font-size:1.15rem;">${d.language === 'ar' ? `هل تريد مقارنة شخصية ${d.subject.name} مع شخص آخر؟` : `Want to Compare ${d.subject.name} With Someone Else?`}</h3>
-            <p style="margin:0 0 16px;color:#D1D1D1;font-size:0.9rem;">${d.language === 'ar' ? 'اكتشف كيمياء الشمس والقمر، نقاط التوازن، التحديات البسيطة، وفرص المكسب المشترك مع شريك الحياة أو صديق أو زميل عمل!' : 'Discover Sun & Moon chemistry, complementary balance, realistic tips, and mutual-gain opportunities with a partner, friend, or colleague!'}</p>
-            <button type="button" class="btn-orange" style="border:1px solid rgba(255,255,255,0.22);" onclick="compareSingleWithAnother(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? `قارن ${d.subject.name} مع شخص آخر الآن` : `Compare ${d.subject.name} With Another Person`}</button>
+            <p style="margin:0 0 16px;color:#D1D1D1;font-size:0.9rem;">${d.language === 'ar' ? 'اكتشف كيمياء الشمس والقمر، نقاط التوازن، التحديات البسيطة، وفرص المكسب المشترك — أو أرسل رابطك لصديقك ليقارن نفسه معك بنقرة واحدة!' : 'Discover Sun & Moon chemistry, complementary balance, and mutual gains — or send a 1-tap invite link so a friend compares with you!'}</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn-orange" style="border:1px solid rgba(255,255,255,0.22);" onclick="compareSingleWithAnother(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? `قارن ${d.subject.name} مع شخص آخر الآن` : `Compare ${d.subject.name} With Another Person`}</button>
+              <button type="button" class="btn-white" onclick="shareCompareWhatsApp(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? 'شارك رابط «قارن معي» (واتساب)' : 'Share "Compare With Me" (WhatsApp)'}</button>
+              <button type="button" class="btn-outline" style="color:#FFFFFF;border-color:rgba(255,255,255,0.35);" onclick="copyCompareInviteLink(${JSON.stringify(d.subject || {}).replace(/"/g, '&quot;')})">${d.language === 'ar' ? 'نسخ رابط المقارنة' : 'Copy Invite Link'}</button>
+            </div>
           </section>
         </article>
       `;

@@ -14,6 +14,7 @@ import { askCharacterAgent } from "./natal-agent.js";
 import { generateCompatibilityReport, getInspiringExampleReport } from "./compatibility-engine.js";
 import { askCompatibilityAgent } from "./compatibility-agent.js";
 import { getNasserZodiacSampleReport, renderNasserZodiacSampleHtml } from "./zodiac-sample.js";
+import { generateZodiacPdfBuffer, getNasserZodiacSamplePdfBuffer } from "./zodiac-pdf.js";
 import { computeReviewMetrics, moderateReviewWithAI, summarizeReviewsWithAI } from "./reviews-agent.js";
 import {
   consumeChatCredit,
@@ -256,7 +257,15 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(PUBLIC_DIR));
+app.use(express.static(PUBLIC_DIR, {
+  setHeaders(res, filePath) {
+    if (/\.(html|js|css)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+    } else if (/\.(ttf|woff2|png|ico|webp|svg)$/i.test(filePath)) {
+      res.setHeader("Cache-Control", "public, max-age=604800");
+    }
+  }
+}));
 
 // Branded HotGraphic favicon for browsers & x402scan directory listing
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#393747"/><circle cx="32" cy="32" r="21" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/><circle cx="32" cy="32" r="16" fill="none" stroke="#F26F24" stroke-width="3.2"/><path d="M32 14 L34.5 29.5 L50 32 L34.5 34.5 L32 50 L29.5 34.5 L14 32 L29.5 29.5 Z" fill="#F26F24"/><circle cx="32" cy="32" r="4" fill="#FFFFFF"/></svg>`;
@@ -268,6 +277,7 @@ app.get(["/favicon.ico", "/favicon.svg"], (_req, res) => {
 
 // Private Owner Dashboard page & APIs
 app.get("/admin", (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache, must-revalidate");
   res.sendFile(path.join(PUBLIC_DIR, "admin.html"));
 });
 
@@ -284,6 +294,7 @@ function safeCompareKey(a, b) {
 
 const adminFailMap = new Map();
 const supportRateMap = new Map();
+const pdfRateMap = new Map();
 
 function checkRateLimit(map, ip, maxCount, windowMs) {
   const now = Date.now();
@@ -620,6 +631,52 @@ app.post("/api/admin/reviews/:id", requireAdmin, async (req, res) => {
   }
 });
 
+// Dedicated Bilingual 7-Step Landing Page (/start)
+app.get(["/start", "/landing"], (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  res.sendFile(path.join(PUBLIC_DIR, "landing.html"));
+});
+
+// Server-Side Executive A4 PDF Export (Single Character Profile + Two-Person Compatibility)
+app.post("/api/zodiac/pdf", async (req, res) => {
+  try {
+    const rl = checkRateLimit(pdfRateMap, getClientIp(req), 12, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return res.status(429).json({ error: "Too many PDF requests. Please wait a few minutes." });
+    }
+    const report = req.body?.report || req.body;
+    if (!report || (!report.planets && report.type !== "compatibility")) {
+      return res.status(400).json({ error: "Invalid report payload for PDF generation." });
+    }
+    const { buffer, pages } = await generateZodiacPdfBuffer(report);
+    const rawSlug = report.type === "compatibility"
+      ? `HotGraphic-Zodiac-Match`
+      : `HotGraphic-Zodiac-${String(report.subject?.name || "Profile").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 28) || "Profile"}`;
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="${rawSlug}.pdf"`);
+    res.setHeader("X-PDF-Pages", String(pages || 0));
+    res.send(buffer);
+  } catch (err) {
+    console.error("Zodiac PDF generation error:", err);
+    trackError(req, { category: "pdf_fail", route: "/api/zodiac/pdf", message: err.message });
+    res.status(err.statusCode || 500).json({ error: "PDF generation failed: " + err.message });
+  }
+});
+
+app.get("/api/zodiac/sample-pdf", async (req, res) => {
+  try {
+    const lang = req.query.lang === "en" ? "en" : "ar";
+    const { buffer, pages } = await getNasserZodiacSamplePdfBuffer(lang, getNasserZodiacSampleReport);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-Zodiac-Sample-Nasser-${lang.toUpperCase()}.pdf"`);
+    res.setHeader("X-PDF-Pages", String(pages || 0));
+    res.send(buffer);
+  } catch (err) {
+    trackError(req, { category: "pdf_fail", route: "/api/zodiac/sample-pdf", message: err.message });
+    res.status(500).json({ error: "Sample PDF failed: " + err.message });
+  }
+});
+
 // Real Full Sample Report Preview (Nasser Al-Jubaili — May 26, 1992, Jubail Industrial City, KSA)
 app.get("/sample", async (req, res) => {
   try {
@@ -653,10 +710,29 @@ app.post("/api/admin/users/credits", requireAdmin, async (req, res) => {
   }
 });
 
-// Public SEO Pages, Zodiac Guides, Articles Hub, Sitemap & Robots.txt
+// Public SEO Pages, Zodiac Guides, Articles Hub, Sitemap & Robots.txt (Welcoming AI Search & GEO Crawlers)
 app.get("/robots.txt", (req, res) => {
   const baseUrl = getPublicBaseUrl(req);
-  res.type("text/plain").send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/admin/\nSitemap: ${baseUrl}/sitemap.xml\n`);
+  res.type("text/plain; charset=utf-8").send([
+    "User-agent: *",
+    "Allow: /",
+    "Disallow: /admin",
+    "Disallow: /api/admin/",
+    "",
+    "User-agent: GPTBot",
+    "Allow: /",
+    "User-agent: OAI-SearchBot",
+    "Allow: /",
+    "User-agent: PerplexityBot",
+    "Allow: /",
+    "User-agent: ClaudeBot",
+    "Allow: /",
+    "User-agent: Google-Extended",
+    "Allow: /",
+    "",
+    `Sitemap: ${baseUrl}/sitemap.xml`,
+    `# AI Agents & LLMs: ${baseUrl}/llms.txt`
+  ].join("\n"));
 });
 
 app.get("/sitemap.xml", async (req, res) => {
@@ -954,7 +1030,7 @@ app.post("/api/compatibility/generate-with-credit", async (req, res) => {
     const bal = await getUserBalances(user);
     if (!bal.hasUnlimited && (bal.matchCredits || 0) <= 0 && (bal.credits || 0) <= 0) {
       return res.status(402).json({
-        error: "No compatibility credits remaining. Purchase a credit ($1.35) to unlock another match guide.",
+        error: "No compatibility credits remaining. Top up a Universal Point Pack to unlock another match guide.",
         credits: bal.credits,
         matchCredits: bal.matchCredits
       });
@@ -976,7 +1052,7 @@ app.post("/api/compatibility/generate-with-credit", async (req, res) => {
     const spent = await consumeMatchCredit(user);
     if (!spent.ok) {
       return res.status(402).json({
-        error: "No compatibility credits remaining. Purchase a credit ($1.35) to unlock another match guide.",
+        error: "No compatibility credits remaining. Top up a Universal Point Pack to unlock another match guide.",
         credits: spent.credits,
         matchCredits: spent.matchCredits
       });

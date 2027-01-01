@@ -123,7 +123,7 @@ function buildDualEmblemSvg(reportA, reportB, relLabel, ar) {
   <!-- Person A (Right in Arabic RTL, Left in English LTR — matches form!) -->
   <circle cx="${xA}" cy="102" r="46" fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.2"/>
   <circle cx="${xA}" cy="102" r="41" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
-  <text x="${xA}" y="100" text-anchor="middle" fill="#FFFFFF" font-size="28">${sunA?.signSymbol || "✦"}</text>
+  <text x="${xA}" y="100" text-anchor="middle" fill="#FFFFFF" font-size="26" font-family="'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', sans-serif">${(sunA?.signSymbol || "✦") + "\uFE0E"}</text>
   <text x="${xA}" y="124" text-anchor="middle" fill="#D1D1D1" font-size="12" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${sunA?.signName || ""}</text>
   <text x="${xA}" y="166" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${nameA}</text>
   <text x="${xA}" y="185" text-anchor="middle" fill="#D1D1D1" font-size="11" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${subA}</text>
@@ -137,7 +137,7 @@ function buildDualEmblemSvg(reportA, reportB, relLabel, ar) {
   <!-- Person B (Left in Arabic RTL, Right in English LTR — matches form!) -->
   <circle cx="${xB}" cy="102" r="46" fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.2"/>
   <circle cx="${xB}" cy="102" r="41" fill="#2D2B38" stroke="#F26F24" stroke-width="2.5"/>
-  <text x="${xB}" y="100" text-anchor="middle" fill="#FFFFFF" font-size="28">${sunB?.signSymbol || "✦"}</text>
+  <text x="${xB}" y="100" text-anchor="middle" fill="#FFFFFF" font-size="26" font-family="'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', sans-serif">${(sunB?.signSymbol || "✦") + "\uFE0E"}</text>
   <text x="${xB}" y="124" text-anchor="middle" fill="#D1D1D1" font-size="12" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${sunB?.signName || ""}</text>
   <text x="${xB}" y="166" text-anchor="middle" fill="#FFFFFF" font-size="13.5" font-weight="700" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans Heavy', 'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${nameB}</text>
   <text x="${xB}" y="185" text-anchor="middle" fill="#D1D1D1" font-size="11" font-family="${ar ? "'Janna LT', 'Tajawal', sans-serif" : "'Basic Sans', 'Plus Jakarta Sans', sans-serif"}">${subB}</text>
@@ -865,8 +865,8 @@ export async function generateCompatibilityReport(input = {}) {
     mutualGains: narrative.mutualGains,
     giftsFromAToB: narrative.giftsFromAToB,
     giftsFromBToA: narrative.giftsFromBToA,
-    avoidToKeepA: narrative.avoidToKeepA,
-    avoidToKeepB: narrative.avoidToKeepB,
+    avoidToKeepA: narrative.avoidToKeepA || narrative.avoidByBForA || [],
+    avoidToKeepB: narrative.avoidToKeepB || narrative.avoidByAForB || [],
     suggestedQuestions: ar
       ? [
           `كيف يتحاور ${reportA.subject.name} و${reportB.subject.name} عند اختلاف الرأي بهدوء؟`,

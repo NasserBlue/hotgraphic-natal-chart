@@ -547,9 +547,9 @@ export function renderZodiacGuidePage(signSlug, baseUrl, lang = "ar") {
         <h3>${ar ? `🎁 اكتشف الخريطة الفلكية الكاملة أو قارن توافقك مع برج ${d.name}` : `🎁 Unlock the Full Natal Chart or Compare Your Match With ${d.name}`}</h3>
         <p>${ar ? "سجّل الدخول بحساب Google واحصل فوراً على تقريرين فرديين + توافق شخصين مجاناً مع مستشار ذكي وملف PDF." : "Sign in with Google for 2 Free Character Profiles + 1 Free Compatibility Match with live AI Advisor & PDF export."}</p>
         <div class="cta-row">
-          <a class="cta-btn" href="/">${ar ? "تحليل الشخصية الكامل مجاناً" : "Free Character Report"}</a>
-          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser)"}</a>
-          <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ جرّب توافق شخصين مجاناً" : "✨ Try Compatibility Match"}</a>
+          <a class="cta-btn" href="${ar ? "/" : "/?lang=en"}">${ar ? "تحليل الشخصية الكامل مجاناً" : "Free Character Report"}</a>
+          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "View Full Real Sample (Nasser)"}</a>
+          <a class="cta-btn alt" href="${ar ? "/?tab=match" : "/?tab=match&lang=en"}">${ar ? "جرّب توافق شخصين مجاناً" : "Try Compatibility Match"}</a>
         </div>
       </div>
 
@@ -612,9 +612,9 @@ export function renderArticlesHubPage(articles, baseUrl, lang = "ar") {
         <h3>${ar ? "🎁 2 تقرير شخصية + 1 توافق شخصين مجاناً عند الدخول بحساب Google!" : "🎁 2 Free Character Profiles + 1 Free Compatibility Match!"}</h3>
         <p>${ar ? "اكتشف الشخصية الخارجية والداخلية والكواكب العشرة مع مستشار ذكاء اصطناعي فوري وتصدير PDF وملف الذكاء الاصطناعي." : "Unlock outer & inner personality, all 10 planets, live AI Advisor, PDF & AI Knowledge export."}</p>
         <div class="cta-row">
-          <a class="cta-btn" href="/">${ar ? "جرّب تحليل الشخصية الآن" : "Open Character Analyzer"}</a>
-          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser)"}</a>
-          <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ جرّب توافق شخصين الآن" : "✨ Try Compatibility Guide"}</a>
+          <a class="cta-btn" href="${ar ? "/" : "/?lang=en"}">${ar ? "جرّب تحليل الشخصية الآن" : "Open Character Analyzer"}</a>
+          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "View Full Real Sample (Nasser)"}</a>
+          <a class="cta-btn alt" href="${ar ? "/?tab=match" : "/?tab=match&lang=en"}">${ar ? "جرّب توافق شخصين الآن" : "Try Compatibility Guide"}</a>
         </div>
       </div>
 
@@ -687,9 +687,9 @@ export function renderSingleArticlePage(article, baseUrl, allArticles = []) {
         <h3>${ar ? "🎁 اكتشف تحليل الشخصية الكامل أو التوافق بين شخصين الآن!" : "🎁 Discover Full Character Analysis or Two-Person Compatibility Now!"}</h3>
         <p>${ar ? "سجّل الدخول بحساب Google واحصل فوراً على تقريرين فرديين + توافق شخصين مجاناً مع مستشار ذكاء اصطناعي وتصدير PDF وملف .md!" : "Sign in with Google for 2 Free Character Reports + 1 Free Compatibility Match + Live AI Advisor!"}</p>
         <div class="cta-row">
-          <a class="cta-btn" href="/">${ar ? "تحليل الشخصية الكامل مجاناً" : "Free Character Report"}</a>
-          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "👁️ شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "👁️ View Full Real Sample (Nasser)"}</a>
-          <a class="cta-btn alt" href="/?tab=match">${ar ? "✨ دليل التوافق بين شخصين" : "✨ Two-Person Compatibility"}</a>
+          <a class="cta-btn" href="${ar ? "/" : "/?lang=en"}">${ar ? "تحليل الشخصية الكامل مجاناً" : "Free Character Report"}</a>
+          <a class="cta-btn alt" href="/sample${ar ? "" : "?lang=en"}">${ar ? "شاهد مثالاً حقيقياً كاملاً (تقرير ناصر)" : "View Full Real Sample (Nasser)"}</a>
+          <a class="cta-btn alt" href="${ar ? "/?tab=match" : "/?tab=match&lang=en"}">${ar ? "دليل التوافق بين شخصين" : "Two-Person Compatibility"}</a>
         </div>
       </div>
 
@@ -740,7 +740,7 @@ export function renderLlmsTxt(articles, baseUrl) {
 
   return `# HotGraphic Official Zodiac, Astrology & Natal Chart Character Profile
 
-> Instant Astrotheme-accurate Zodiac & Natal Chart Personality Analysis (Arabic & English, Male/Female) + Two-Person Positive Compatibility Guide + Live AI Advisor. Built for both humans (2 Free Reports + 1 Free Match with Google Sign-In, then $1.35 USD via PayPal/Card) and autonomous AI agents via HTTP x402 (USDC).
+> Instant Astrotheme-accurate Zodiac & Natal Chart Personality Analysis (Arabic & English, Male/Female) + Two-Person Positive Compatibility Guide + Live AI Advisor + Executive A4 PDF export. Built for both humans (Universal Point Packs from $5 USD / 19 SAR via PayPal/Card) and autonomous AI agents via HTTP x402 (Solana USDC).
 
 ## Core Web App
 - [Character & Natal Chart Analyzer](${baseUrl}/): Enter Name, Gender, Birth Date, and Birth City to compute exact local-noon planetary placements (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto), SVG Zodiac Emblem & Natal Wheel, strengths, Things to Do/Avoid, How-to-Deal guide, AI Knowledge (.md) file, and a live AI Character Advisor.

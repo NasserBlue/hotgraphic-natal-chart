@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HotGraphic Zodiac — افهم شخصيتك ومن تحب بدون ساعة ميلاد | Natal Chart &amp; Compatibility Guide</title>
+  <meta name="description" content="تحليل شخصية شامل من تاريخ الميلاد الميلادي والمدينة فقط (بدون الحاجة لساعة الميلاد) + دليل التوافق الإيجابي بين شخصين بدون نسب محبطة + ملف PDF تنفيذي A4 ومستشار ذكي." />
+  <link rel="canonical" href="https://chart.hotgraphicksa.com/start" />
+  <link rel="icon" href="/favicon.ico" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "HotGraphic Zodiac & Natal Chart Character Profile",
+    "description": "Astrotheme-accurate 10-planet Zodiac & Natal Chart Character Profile + Two-Person Positive Compatibility Guide with server-side A4 PDF, AI Knowledge (.md) export, and Live AI Advisor. No birth time required.",
+    "brand": { "@type": "Brand", "name": "HotGraphic" },
+    "url": "https://chart.hotgraphicksa.com/start",
+    "offers": [
+      { "@type": "Offer", "name": "1 Universal Point", "price": "5.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
+      { "@type": "Offer", "name": "5 Universal Points Pack", "price": "13.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock" },
+      { "@type": "Offer", "name": "12 Universal Points Pack", "price": "24.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Janna LT"; src: url("/fonts/Janna-LT-Bold.ttf") format("truetype"); font-weight: 700 800; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans"; src: url("/fonts/Basic-Sans-Regular.ttf") format("truetype"); font-weight: 400 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Basic Sans Heavy"; src: url("/fonts/Basic-Sans-Heavy.ttf") format("truetype"); font-weight: 700 900; font-style: normal; font-display: swap; }
+    :root {
+      --navy: #393747; --navy-deep: #2D2B38; --orange: #F26F24; --orange-hover: #DC5E17;
+      --border: #D1D1D1; --muted: #737373; --soft: #F8F8FA; --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--white); color: var(--navy); font-family: "Janna LT", "Tajawal", sans-serif; line-height: 1.75; -webkit-font-smoothing: antialiased; }
+    html[dir="ltr"] body { font-family: "Basic Sans", "Plus Jakarta Sans", system-ui, sans-serif; }
+    h1, h2, h3, h4 { font-family: "Janna LT", "Tajawal", sans-serif; font-weight: 800; color: var(--navy); margin-top: 0; }
+    html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3 { font-family: "Basic Sans Heavy", "Plus Jakarta Sans", sans-serif; letter-spacing: -0.02em; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 20px 64px; }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--navy-deep)); color: var(--white);
+      border-radius: 18px; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      box-shadow: 0 18px 38px -16px rgba(57,55,71,0.28);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-weight: 800; font-size: 1.05rem; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border-radius: 11px; padding: 11px 20px; min-height: 44px; font-family: inherit;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: 0.16s ease;
+    }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-orange:hover { background: var(--orange-hover); }
+    .btn-navy { background: var(--navy); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--navy); }
+    .btn-ghost { background: rgba(255,255,255,0.12); color: var(--white); border-color: rgba(255,255,255,0.28); padding: 8px 14px; min-height: 38px; font-size: 0.84rem; }
+
+    /* Step 1: Golden Ratio Hero + Future Pacing Preview */
+    .hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center; padding: 34px 0 26px; }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+    .kicker { display: inline-flex; align-items: center; gap: 6px; background: #FFF5EE; border: 1px solid var(--orange); color: var(--navy); border-radius: 999px; padding: 4px 13px; font-size: 0.8rem; font-weight: 800; margin-bottom: 12px; }
+    .hero h1 { font-size: clamp(1.75rem, 3.2vw, 2.45rem); line-height: 1.28; margin-bottom: 12px; }
+    .hero p { color: var(--muted); font-size: 1.02rem; margin: 0 0 20px; }
+    .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+    .preview-card {
+      background: linear-gradient(155deg, var(--navy), var(--navy-deep)); color: var(--white);
+      border-radius: 20px; padding: 22px 24px; border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 22px 48px -18px rgba(57,55,71,0.34);
+    }
+    .preview-badge { display: inline-block; background: #FFFFFF; color: var(--navy); padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 8px; }
+    .preview-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.12); font-size: 0.88rem; }
+    .preview-row:last-child { border-bottom: none; }
+
+    .sec { margin-top: 38px; }
+    .sec-head { text-align: center; max-width: 720px; margin: 0 auto 22px; }
+    .sec-head h2 { font-size: 1.55rem; margin-bottom: 6px; }
+    .sec-head p { color: var(--muted); margin: 0; font-size: 0.96rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; box-shadow: 0 10px 28px -16px rgba(57,55,71,0.12); }
+    .card-soft { background: var(--soft); }
+    .card-top-orange { border-top: 3.5px solid var(--orange); }
+    .card-top-navy { border-top: 3.5px solid var(--navy); }
+    .card h3 { font-size: 1.06rem; margin-bottom: 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .dark-band {
+      background: linear-gradient(135deg, var(--navy), var(--navy-deep)); color: var(--white);
+      border-radius: 20px; padding: 28px 26px; margin-top: 38px;
+    }
+    .dark-band h2, .dark-band h3 { color: var(--white); }
+    .dark-band p { color: #D8D8DF; }
+
+    .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .price-card { background: var(--white); border: 1.5px solid var(--border); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .price-card.pop { border-color: var(--orange); box-shadow: 0 16px 36px -14px rgba(242,111,36,0.22); }
+    .price-val { font-size: 1.85rem; font-weight: 900; color: var(--orange); line-height: 1.1; }
+
+    .faq-list { display: flex; flex-direction: column; gap: 10px; }
+    details.faq-item { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+    details.faq-item summary { cursor: pointer; font-weight: 800; color: var(--navy); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    details.faq-item summary::-webkit-details-marker { display: none; }
+    details.faq-item p { margin: 10px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .foot { margin-top: 40px; text-align: center; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 20px; }
+    .foot a { color: var(--navy); font-weight: 700; text-decoration: none; margin: 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <svg width="34" height="34" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+          <circle cx="21" cy="21" r="19.5" stroke="#D1D1D1" stroke-opacity="0.55" stroke-width="1.4" />
+          <path d="M21 7.5 L22.6 19.4 L34.5 21 L22.6 22.6 L21 34.5 L19.4 22.6 L7.5 21 L19.4 19.4 Z" fill="#F26F24" />
+          <circle cx="21" cy="21" r="2.2" fill="#FFFFFF" />
+        </svg>
+        <span id="l-brand">خريطة HotGraphic الفلكية</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="/sample" id="l-nav-sample">مثال حقيقي كامل</a>
+        <a class="btn btn-ghost" href="/articles" id="l-nav-art">المقالات</a>
+        <button class="btn btn-ghost" type="button" id="l-lang-btn" onclick="toggleLandingLang()">English</button>
+        <a class="btn btn-orange" style="min-height:38px;padding:8px 16px;font-size:0.86rem;" href="/" id="l-nav-cta">ابدأ مجاناً</a>
+      </div>
+    </header>
+
+    <!-- STEP 1: HOOK + FUTURE PACING PAYOFF -->
+    <section class="hero">
+      <div>
+        <span class="kicker" id="l-kicker">بدون الحاجة لساعة الميلاد · دقة 10 كواكب و12 منزلاً</span>
+        <h1 id="l-h1">افهم نفسك وشريكك بعمق خلال 30 ثانية — بدون تعقيد ولا نسب توافق محبطة</h1>
+        <p id="l-sub">أدخل الاسم وتاريخ الميلاد الميلادي وأقرب مدينة فقط، لتحصل على تقرير شخصية احترافي قابل للتحميل بصيغة A4 PDF + دليل توافق شخصين عملي + مستشار ذكاء اصطناعي يجيب عن مواقفك اليومية.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-orange" href="/" id="l-cta1">جرّب مجاناً الآن (تقريران + توافق مجاني)</a>
+          <a class="btn btn-outline" href="/sample" id="l-cta2">استعرض مثالاً حقيقياً كاملاً</a>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <div class="preview-badge" id="l-prev-badge">معاينة حية لما ستحصل عليه فوراً</div>
+        <h3 style="color:#FFFFFF;margin-bottom:10px;" id="l-prev-name">ناصر الجبيلي — الجوزاء (خارجي) / الحوت (داخلي)</h3>
+        <div class="preview-row"><span id="l-p1k">الخريطة الفلكية (10 كواكب)</span><strong style="color:#FFFFFF;" id="l-p1v">دقيقة بالتوقيت المحلي</strong></div>
+        <div class="preview-row"><span id="l-p2k">توازن الطاقة (متزن / عالٍ / منخفض)</span><strong style="color:#FFFFFF;" id="l-p2v">للشمس والقمر</strong></div>
+        <div class="preview-row"><span id="l-p3k">دليل التعامل الذكي (افعل / تجنّب)</span><strong style="color:#FFFFFF;" id="l-p3v">7 محاور عملية</strong></div>
+        <div class="preview-row"><span id="l-p4k">ملف A4 PDF جاهز + ملف AI (.md)</span><strong style="color:#FFFFFF;" id="l-p4v">تحميل فوري بنقرة واحدة</strong></div>
+        <div style="margin-top:14px;">
+          <a class="btn btn-orange" style="width:100%;" href="/api/zodiac/sample-pdf?lang=ar" id="l-prev-pdf" download>تحميل مثال PDF جاهز (4 صفحات A4)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: PROBLEM -->
+    <section class="sec">
+      <div class="sec-head">
+        <h2 id="l-prob-h">لماذا تفشل معظم قراءات الأبراج السريعة؟</h2>
+        <p id="l-prob-p">لأن الإنسان أعمق بكثير من جملة عامة عن «برجه الشمسي» أو رقم توافق عشوائي يزرع الشك.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card card-soft"><h3 id="l-pr1-h">قراءات سطحية تنطبق على الجميع</h3><p id="l-pr1-p">الكلام العام لا يشرح لماذا يختلف حضورك أمام الناس عن عالمك الداخلي الهادئ مع المقربين.</p></div>
+        <div class="card card-soft"><h3 id="l-pr2-h">عقدة «ساعة الميلاد غير المعروفة»</h3><p id="l-pr2-p">الكثيرون يتوقفون لأنهم لا يعرفون ساعة ولادتهم الدقيقة، رغم أن التاريخ الميلادي والمدينة يكفيان لقراءة 10 كواكب بدقة.</p></div>
+        <div class="card card-soft"><h3 id="l-pr3-h">نسب التوافق المحبطة (مثل 42%)</h3><p id="l-pr3-p">الأرقام الجامدة تصنع توتراً دون حلول. ما تحتاجه فعلاً هو فهم نقاط التكامل وكيف تكسب تقدير الطرف الآخر.</p></div>
+      </div>
+    </section>
+
+    <!-- STEP 3 & 4: SOLUTION + FEATURES -->
+    <section class="sec">
+      <div class="sec-head">
+        <h2 id="l-sol-h">منهج HotGraphic: وضوح نفسي عملي في 7 أقسام متكاملة</h2>
+        <p id="l-sol-p">صُمم ليجمع دقة الحساب الفلكي مع بساطة اللغة الإنسانية القابلة للتطبيق في نفس اليوم.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card card-top-orange"><h3 id="l-f1-h">1. الشخصية الخارجية (الشمس) والداخلية (القمر)</h3><p id="l-f1-p">يشرح بوضوح حالتك المتوازنة، ماذا يحدث عند ارتفاع الضغط، وكيف تشحن طاقتك عند الإرهاق.</p></div>
+        <div class="card card-top-navy"><h3 id="l-f2-h">2. قراءة 10 كواكب مرتّبة من الأقوى تأثيراً</h3><p id="l-f2-p">ترتيب منطقي يبدأ بالتأثير اليومي المباشر (عطارد، الزهرة، المريخ) حتى التحولات العميقة طويلة المدى.</p></div>
+        <div class="card card-top-orange"><h3 id="l-f3-h">3. دليل توافق شخصين إيجابي 100%</h3><p id="l-f3-p">للزواج، الأسرة، الصداقة، أو العمل — يبرز فرص المكسب المشترك، نقاط القوة النادرة، وخطوات عملية للتقارب.</p></div>
+        <div class="card card-top-navy"><h3 id="l-f4-h">4. ملف A4 PDF تنفيذي + مستشار ذكاء اصطناعي</h3><p id="l-f4-p">حمّل تقريرك كملف PDF منسّق باحترافية، واطرح 10 أسئلة مباشرة على المستشار الذكي عن أي موقف واقعي.</p></div>
+      </div>
+    </section>
+
+    <!-- STEP 5 & 6: FEELING + GUARANTEE -->
+    <section class="dark-band">
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <h2 id="l-feel-h">كيف ستشعر بعد قراءة تقريرك؟</h2>
+          <p id="l-feel-p">بدلاً من الحيرة أمام ردود أفعال شريكك أو زميلك، ستملك «خريطة واضحة» تمنحك هدوءاً وثقة ومعرفة دقيقة بما يُسعد الطرف الآخر وما يُستحسن تجنّبه.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:18px 20px;">
+          <h3 style="color:#FFFFFF;margin-bottom:6px;" id="l-guar-h">ضمان الوضوح والرصيد المحمي 100%</h3>
+          <p style="margin:0;font-size:0.9rem;" id="l-guar-p">• شاهد مثالاً حقيقياً كاملاً قبل أن تبدأ.<br/>• ابدأ مجاناً عند تسجيل الدخول بحساب Google.<br/>• لا يُخصم أي رصيد مطلقاً إذا تعثّر خادم الذكاء الاصطناعي.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 7: SIMPLE UNIVERSAL PRICING + CTA (NO SALLA) -->
+    <section class="sec">
+      <div class="sec-head">
+        <h2 id="l-price-h">باقات النقاط الشاملة (لا تنتهي صلاحيتها)</h2>
+        <p id="l-price-p">كل نقطة واحدة تُستخدم إما لتقرير شخصية فردية كامل (A4 PDF) أو لدليل توافق شخصين.</p>
+      </div>
+      <div class="price-grid">
+        <div class="price-card">
+          <strong id="l-pk1-t">1 نقطة شاملة</strong>
+          <div class="price-val">$5 <span style="font-size:0.9rem;color:var(--muted);font-weight:700;" id="l-pk1-s">(~19 ر.س)</span></div>
+          <p style="color:var(--muted);font-size:0.88rem;margin:0;" id="l-pk1-d">تقرير شخصية كامل أو توافق شخصين + A4 PDF + مستشار ذكي.</p>
+          <a class="btn btn-outline" href="/" id="l-pk1-b">ابدأ الآن</a>
+        </div>
+        <div class="price-card pop">
+          <span style="display:inline-block;align-self:flex-start;background:var(--orange);color:#fff;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:800;" id="l-pk2-tag">الأكثر طلباً · وفّر 48%</span>
+          <strong id="l-pk2-t">5 نقاط شاملة</strong>
+          <div class="price-val">$13 <span style="font-size:0.9rem;color:var(--muted);font-weight:700;" id="l-pk2-s">(~49 ر.س)</span></div>
+          <p style="color:var(--muted);font-size:0.88rem;margin:0;" id="l-pk2-d">مثالية لك ولشريكك والعائلة — تشمل PDF وملف .md للذكاء الاصطناعي.</p>
+          <a class="btn btn-orange" href="/" id="l-pk2-b">اختر باقة الـ5 نقاط</a>
+        </div>
+        <div class="price-card">
+          <span style="display:inline-block;align-self:flex-start;background:var(--navy);color:#fff;padding:2px 10px;border-radius:999px;font-size:0.75rem;font-weight:800;" id="l-pk3-tag">أفضل قيمة · وفّر 60%</span>
+          <strong id="l-pk3-t">12 نقطة شاملة</strong>
+          <div class="price-val">$24 <span style="font-size:0.9rem;color:var(--muted);font-weight:700;" id="l-pk3-s">(~89 ر.س)</span></div>
+          <p style="color:var(--muted);font-size:0.88rem;margin:0;" id="l-pk3-d">للعائلة كاملة والأصدقاء وفريق العمل — رصيد دائم لا ينتهي.</p>
+          <a class="btn btn-navy" href="/" id="l-pk3-b">اختر باقة الـ12 نقطة</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE FAQ -->
+    <section class="sec">
+      <div class="sec-head"><h2 id="l-faq-h">الأسئلة الشائعة</h2></div>
+      <div class="faq-list" id="l-faq-list"></div>
+    </section>
+
+    <footer class="foot">
+      <a href="/" id="l-ft-app">الأداة الرئيسية</a> ·
+      <a href="/?tab=match" id="l-ft-match">توافق شخصين</a> ·
+      <a href="/sample" id="l-ft-sample">المثال الكامل</a> ·
+      <a href="/articles" id="l-ft-art">المقالات</a> ·
+      <a href="mailto:HotGraphic.KSA@gmail.com">HotGraphic.KSA@gmail.com</a>
+    </footer>
+  </div>
+
+  <script>
+    let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ar';
+    function renderLanding() {
+      const ar = lang !== 'en';
+      document.documentElement.lang = ar ? 'ar' : 'en';
+      document.documentElement.dir = ar ? 'rtl' : 'ltr';
+      document.title = ar
+        ? 'خريطة HotGraphic الفلكية — تحليل الشخصية الشامل وتوافق شخصين'
+        : 'HotGraphic Zodiac — Official Natal Chart Character & Compatibility Guide';
+      const set = (id, a, e) => { const el = document.getElementById(id); if (el) el.innerHTML = ar ? a : e; };
+      set('l-brand', 'خريطة HotGraphic الفلكية', 'HotGraphic Zodiac');
+      set('l-nav-sample', 'مثال حقيقي كامل', 'Real Sample');
+      set('l-nav-art', 'المقالات', 'Articles');
+      set('l-lang-btn', 'English', 'العربية');
+      set('l-nav-cta', 'ابدأ مجاناً', 'Start Free');
+      set('l-kicker', 'بدون الحاجة لساعة الميلاد · دقة 10 كواكب و12 منزلاً', 'No Birth Time Needed · 10-Planet Precision');
+      set('l-h1', 'افهم نفسك وشريكك بعمق خلال 30 ثانية — بدون تعقيد ولا نسب توافق محبطة', 'Understand Yourself & Anyone Close in 30 Seconds — Zero Rigid Scores');
+      set('l-sub', 'أدخل الاسم وتاريخ الميلاد الميلادي وأقرب مدينة فقط، لتحصل على تقرير شخصية احترافي قابل للتحميل بصيغة A4 PDF + دليل توافق شخصين عملي + مستشار ذكاء اصطناعي يجيب عن مواقفك اليومية.', 'Just enter Name, Gregorian Birth Date, and nearest city to generate a print-ready A4 PDF Character Profile, a positive Two-Person Compatibility Guide, and a live AI Advisor.');
+      set('l-cta1', 'جرّب مجاناً الآن (تقريران + توافق مجاني)', 'Start Free Now (2 Reports + 1 Match Free)');
+      set('l-cta2', 'استعرض مثالاً حقيقياً كاملاً', 'Explore Full Real Sample');
+      set('l-prev-badge', 'معاينة حية لما ستحصل عليه فوراً', 'LIVE PREVIEW OF YOUR REPORT');
+      set('l-prev-name', 'ناصر الجبيلي — الجوزاء (خارجي) / الحوت (داخلي)', 'Nasser Al-Jubaili — Gemini (Outer) / Pisces (Inner)');
+      set('l-p1k', 'الخريطة الفلكية (10 كواكب)', '10-Planet Natal Chart Wheel');
+      set('l-p1v', 'دقيقة بالتوقيت المحلي', 'Exact Local Timezone');
+      set('l-p2k', 'توازن الطاقة (متزن / عالٍ / منخفض)', 'Energy Balance (Balanced / High / Low)');
+      set('l-p2v', 'للشمس والقمر', 'Sun & Moon Core');
+      set('l-p3k', 'دليل التعامل الذكي (افعل / تجنّب)', 'Practical How-to-Deal Guide');
+      set('l-p3v', '7 محاور عملية', '7 Actionable Pillars');
+      set('l-p4k', 'ملف A4 PDF جاهز + ملف AI (.md)', 'Ready A4 PDF + AI (.md) File');
+      set('l-p4v', 'تحميل فوري بنقرة واحدة', '1-Click Instant Download');
+      set('l-prev-pdf', 'تحميل مثال PDF جاهز (4 صفحات A4)', 'Download Ready Sample PDF (4 A4 Pages)');
+      const pdfA = document.getElementById('l-prev-pdf');
+      if (pdfA) pdfA.href = '/api/zodiac/sample-pdf?lang=' + (ar ? 'ar' : 'en');
+      const appHref = ar ? '/' : '/?lang=en';
+      ['l-nav-cta','l-cta1','l-pk1-b','l-pk2-b','l-pk3-b','l-ft-app'].forEach(id => { const el = document.getElementById(id); if (el) el.href = appHref; });
+      const smpHref = ar ? '/sample' : '/sample?lang=en';
+      ['l-nav-sample','l-cta2','l-ft-sample'].forEach(id => { const el = document.getElementById(id); if (el) el.href = smpHref; });
+      const matchEl = document.getElementById('l-ft-match'); if (matchEl) matchEl.href = ar ? '/?tab=match' : '/?tab=match&lang=en';
+      const artHref = ar ? '/articles' : '/articles?lang=en';
+      ['l-nav-art','l-ft-art'].forEach(id => { const el = document.getElementById(id); if (el) el.href = artHref; });
+      set('l-ft-app', 'الأداة الرئيسية', 'Main Tool');
+      set('l-ft-match', 'توافق شخصين', '2-Person Match');
+      set('l-ft-sample', 'المثال الكامل', 'Full Sample');
+      set('l-ft-art', 'المقالات', 'Articles');
+
+      set('l-prob-h', 'لماذا تفشل معظم قراءات الأبراج السريعة؟', 'Why Most Quick Zodiac Readings Fall Flat');
+      set('l-prob-p', 'لأن الإنسان أعمق بكثير من جملة عامة عن «برجه الشمسي» أو رقم توافق عشوائي يزرع الشك.', 'Real human dynamics go far deeper than a one-line Sun-sign cliché or a discouraging percentage score.');
+      set('l-pr1-h', 'قراءات سطحية تنطبق على الجميع', 'Generic One-Size-Fits-All Copy');
+      set('l-pr1-p', 'الكلام العام لا يشرح لماذا يختلف حضورك أمام الناس عن عالمك الداخلي الهادئ مع المقربين.', 'Generic blurbs never explain why your outer social presence differs from your private inner world.');
+      set('l-pr2-h', 'عقدة «ساعة الميلاد غير المعروفة»', 'The "Unknown Birth Time" Blocker');
+      set('l-pr2-p', 'الكثيرون يتوقفون لأنهم لا يعرفون ساعة ولادتهم الدقيقة، رغم أن التاريخ الميلادي والمدينة يكفيان لقراءة 10 كواكب بدقة.', 'Most tools stall without an exact birth minute — our calibrated local-noon engine needs only your Gregorian date and city.');
+      set('l-pr3-h', 'نسب التوافق المحبطة (مثل 42%)', 'Discouraging Compatibility Scores');
+      set('l-pr3-p', 'الأرقام الجامدة تصنع توتراً دون حلول. ما تحتاجه فعلاً هو فهم نقاط التكامل وكيف تكسب تقدير الطرف الآخر.', 'Rigid percentages create anxiety without answers. What actually helps is knowing how you balance each other.');
+
+      set('l-sol-h', 'منهج HotGraphic: وضوح نفسي عملي في 7 أقسام متكاملة', 'The HotGraphic Method: 7 Practical Sections');
+      set('l-sol-p', 'صُمم ليجمع دقة الحساب الفلكي مع بساطة اللغة الإنسانية القابلة للتطبيق في نفس اليوم.', 'Built to combine calibrated astronomy with warm, practical everyday guidance.');
+      set('l-f1-h', '1. الشخصية الخارجية (الشمس) والداخلية (القمر)', '1. Outer (Sun) & Inner (Moon) Character');
+      set('l-f1-p', 'يشرح بوضوح حالتك المتوازنة، ماذا يحدث عند ارتفاع الضغط، وكيف تشحن طاقتك عند الإرهاق.', 'Clearly maps your balanced strengths, overextended stress cues, and how you recharge.');
+      set('l-f2-h', '2. قراءة 10 كواكب مرتّبة من الأقوى تأثيراً', '2. All 10 Planets Ranked Strongest to Deepest');
+      set('l-f2-p', 'ترتيب منطقي يبدأ بالتأثير اليومي المباشر (عطارد، الزهرة، المريخ) حتى التحولات العميقة طويلة المدى.', 'Organized from immediate daily traits (Mercury, Venus, Mars) to long-term life growth.');
+      set('l-f3-h', '3. دليل توافق شخصين إيجابي 100%', '3. Positive Zero-Score 2-Person Compatibility');
+      set('l-f3-p', 'للزواج، الأسرة، الصداقة، أو العمل — يبرز فرص المكسب المشترك، نقاط القوة النادرة، وخطوات عملية للتقارب.', 'Tailored for marriage, family, friendship, or business — spotlighting mutual gains and rare strengths.');
+      set('l-f4-h', '4. ملف A4 PDF تنفيذي + مستشار ذكاء اصطناعي', '4. Executive A4 PDF + Live AI Advisor');
+      set('l-f4-p', 'حمّل تقريرك كملف PDF منسّق باحترافية، واطرح 10 أسئلة مباشرة على المستشار الذكي عن أي موقف واقعي.', 'Download a clean print-ready A4 PDF and ask 10 grounded follow-up questions to the live AI Advisor.');
+
+      set('l-feel-h', 'كيف ستشعر بعد قراءة تقريرك؟', 'What Changes After Reading Your Report?');
+      set('l-feel-p', 'بدلاً من الحيرة أمام ردود أفعال شريكك أو زميلك، ستملك «خريطة واضحة» تمنحك هدوءاً وثقة ومعرفة دقيقة بما يُسعد الطرف الآخر وما يُستحسن تجنّبه.', 'Instead of guessing why a partner, family member, or colleague reacts a certain way, you get calm clarity on what wins their trust and keeps communication effortless.');
+      set('l-guar-h', 'ضمان الوضوح والرصيد المحمي 100%', '100% Clarity & Protected Credit Guarantee');
+      set('l-guar-p', '• شاهد مثالاً حقيقياً كاملاً قبل أن تبدأ.<br/>• ابدأ مجاناً عند تسجيل الدخول بحساب Google.<br/>• لا يُخصم أي رصيد مطلقاً إذا تعثّر خادم الذكاء الاصطناعي.', '• Inspect a full real sample report before signing up.<br/>• Start free when signing in with Google.<br/>• Zero credit is ever deducted if an AI call fails.');
+
+      set('l-price-h', 'باقات النقاط الشاملة (لا تنتهي صلاحيتها)', 'Universal Point Packs (Never Expire)');
+      set('l-price-p', 'كل نقطة واحدة تُستخدم إما لتقرير شخصية فردية كامل (A4 PDF) أو لدليل توافق شخصين.', 'Use each point for either a full Character Profile (A4 PDF) or a 2-Person Compatibility Guide.');
+      set('l-pk1-t', '1 نقطة شاملة', '1 Universal Point');
+      set('l-pk1-s', '(~19 ر.س)', '(~19 SAR)');
+      set('l-pk1-d', 'تقرير شخصية كامل أو توافق شخصين + A4 PDF + مستشار ذكي.', '1 full Profile or Compatibility Guide + A4 PDF + AI Advisor.');
+      set('l-pk1-b', 'ابدأ الآن', 'Start Now');
+      set('l-pk2-tag', 'الأكثر طلباً · وفّر 48%', 'Most Popular · Save 48%');
+      set('l-pk2-t', '5 نقاط شاملة', '5 Universal Points');
+      set('l-pk2-s', '(~49 ر.س)', '(~49 SAR)');
+      set('l-pk2-d', 'مثالية لك ولشريكك والعائلة — تشمل PDF وملف .md للذكاء الاصطناعي.', 'Ideal for partner, family & friends — includes PDF & AI .md files.');
+      set('l-pk2-b', 'اختر باقة الـ5 نقاط', 'Get 5-Point Pack');
+      set('l-pk3-tag', 'أفضل قيمة · وفّر 60%', 'Best Value · Save 60%');
+      set('l-pk3-t', '12 نقطة شاملة', '12 Universal Points');
+      set('l-pk3-s', '(~89 ر.س)', '(~89 SAR)');
+      set('l-pk3-d', 'للعائلة كاملة والأصدقاء وفريق العمل — رصيد دائم لا ينتهي.', 'For extended family, friends, and teams — permanent balance.');
+      set('l-pk3-b', 'اختر باقة الـ12 نقطة', 'Get 12-Point Pack');
+      set('l-faq-h', 'الأسئلة الشائعة', 'Frequently Asked Questions');
+
+      const faqs = ar ? [
+        ['هل أحتاج معرفة ساعة الميلاد الدقيقة؟', 'لا أبداً! يكفي إدخال تاريخ الميلاد بالميلادي وأقرب مدينة فقط، ويحسب المحرك جميع الكواكب العشرة تلقائياً بالتوقيت المحلي.'],
+        ['هل يمكنني تحميل التقرير كملف PDF منسّق بدون تشوّه؟', 'نعم، يتم توليد ملف A4 PDF حقيقي من الخادم مباشرة بخطوط عربية واضحة وتنسيق متوازن جاهز للطباعة والقراءة على الجوال.'],
+        ['هل يفقد التقرير بياناتي عند تسجيل الدخول بحساب Google؟', 'لا، تُحفظ جميع الحقول التي أدخلتها تلقائياً وتعود كما هي فور إتمام تسجيل الدخول.'],
+        ['هل يُخصم من رصيدي إذا حدث خطأ أو انقطاع مؤقت؟', 'أبداً. لا يُخصم أي رصيد إلا بعد نجاح توليد التقرير الكامل وظهوره أمامك.']
+      ] : [
+        ['Do I need an exact birth time?', 'No! Only your Gregorian birth date and nearest city are needed. Our calibrated engine resolves historical local time automatically.'],
+        ['Do I get a real formatted A4 PDF?', 'Yes! Every report downloads as a server-rendered A4 PDF with crisp typography and balanced pages — never a broken browser printout.'],
+        ['Will I lose what I typed if I sign in with Google?', 'Never. Your form draft is saved automatically and restored right after Google Sign-In.'],
+        ['Will I lose a credit if AI is busy?', 'Never. Credits are only deducted after your full report succeeds.']
+      ];
+      document.getElementById('l-faq-list').innerHTML = faqs.map(([q, a]) => `<details class="faq-item"><summary><span>${q}</span><span style="color:var(--orange);">+</span></summary><p>${a}</p></details>`).join('');
+    }
+    window.toggleLandingLang = function() { lang = lang === 'ar' ? 'en' : 'ar'; renderLanding(); };
+    renderLanding();
+  </script>
+</body>
+</html>

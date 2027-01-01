@@ -223,8 +223,8 @@ export function renderNasserZodiacSampleHtml(r, lang = "ar", reviewsBundle = nul
     </a>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
       <a class="btn btn-ghost" href="/sample?lang=${ar ? "en" : "ar"}">${ar ? "English Sample" : "النسخة العربية"}</a>
-      <button class="btn btn-ghost" onclick="window.print()">${ar ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button>
-      <a class="btn btn-orange" href="/">${ar ? "أنشئ تقريرك الخاص الآن" : "Generate Your Own Report"}</a>
+      <a class="btn btn-ghost" href="/api/zodiac/sample-pdf?lang=${ar ? "ar" : "en"}" download>${ar ? "تحميل PDF جاهز (A4)" : "Download Ready PDF (A4)"}</a>
+      <a class="btn btn-orange" href="/${ar ? "" : "?lang=en"}">${ar ? "أنشئ تقريرك الخاص الآن" : "Generate Your Own Report"}</a>
     </div>
   </header>
 
@@ -242,8 +242,8 @@ export function renderNasserZodiacSampleHtml(r, lang = "ar", reviewsBundle = nul
         </p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" style="background:#FFFFFF;color:#393747;border:1px solid #D1D1D1;" onclick="window.print()">${ar ? "حفظ PDF" : "Save PDF"}</button>
-        <a class="btn btn-orange" href="/">${ar ? "أنشئ تقريرك الآن" : "Get Your Report"}</a>
+        <a class="btn" style="background:#FFFFFF;color:#393747;border:1px solid #D1D1D1;" href="/api/zodiac/sample-pdf?lang=${ar ? "ar" : "en"}" download>${ar ? "تحميل PDF (A4)" : "Download PDF (A4)"}</a>
+        <a class="btn btn-orange" href="/${ar ? "" : "?lang=en"}">${ar ? "أنشئ تقريرك الآن" : "Get Your Report"}</a>
       </div>
     </div>
 

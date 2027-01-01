@@ -30,8 +30,8 @@ export function isPayPalConfigured() {
 }
 
 export function getPayPalPriceUsd() {
-  const raw = Number.parseFloat(String(process.env.FORCE_PRICE_USD || "1.35"));
-  return Number.isFinite(raw) && raw > 0 ? raw.toFixed(2) : "1.35";
+  const raw = Number.parseFloat(String(process.env.FORCE_PRICE_USD || "5.00"));
+  return Number.isFinite(raw) && raw > 0 ? raw.toFixed(2) : "5.00";
 }
 
 export function getPayPalPriceLabel() {
@@ -51,36 +51,39 @@ export function getCreditPacks() {
       credits: 1,
       priceUsd: singlePrice,
       priceLabel: `$${singlePrice}`,
-      titleAr: "1 نقطة (رصيد واحد)",
-      titleEn: "1 Point (1 Credit)",
-      subAr: "تقرير شخصية أو توافق شخصين",
-      subEn: "1 Profile or 1 Compatibility Match",
+      sarLabel: "19 ر.س",
+      titleAr: "1 نقطة — 19 ر.س ($5)",
+      titleEn: "1 Point — $5 (~19 SAR)",
+      subAr: "تقرير شخصية A4 PDF أو توافق شخصين",
+      subEn: "1 A4 PDF Profile or 1 Compatibility Guide",
       badgeAr: "",
       badgeEn: ""
     },
     {
       id: "pack_5",
       credits: 5,
-      priceUsd: "5.00",
-      priceLabel: "$5.00",
-      titleAr: "5 نقاط (وفّر 26%)",
-      titleEn: "5 Points (Save 26%)",
+      priceUsd: "13.00",
+      priceLabel: "$13.00",
+      sarLabel: "49 ر.س",
+      titleAr: "5 نقاط — 49 ر.س (وفّر 48%)",
+      titleEn: "5 Points — $13 (Save 48%)",
       subAr: "مثالية للعائلة والأصدقاء والشريك",
       subEn: "Great for partner, family & friends",
-      badgeAr: "الأكثر طلباً 🔥",
-      badgeEn: "Most Popular 🔥"
+      badgeAr: "الأكثر طلباً",
+      badgeEn: "Most Popular"
     },
     {
       id: "pack_12",
       credits: 12,
-      priceUsd: "10.00",
-      priceLabel: "$10.00",
-      titleAr: "12 نقطة (وفّر 38%)",
-      titleEn: "12 Points (Save 38%)",
+      priceUsd: "24.00",
+      priceLabel: "$24.00",
+      sarLabel: "89 ر.س",
+      titleAr: "12 نقطة — 89 ر.س (وفّر 60%)",
+      titleEn: "12 Points — $24 (Save 60%)",
       subAr: "للعائلة كاملة وفريق العمل — لا تنتهي صلاحيتها",
       subEn: "Whole family & team — never expires",
-      badgeAr: "أفضل قيمة 💎",
-      badgeEn: "Best Value 💎"
+      badgeAr: "أفضل قيمة",
+      badgeEn: "Best Value"
     }
   ];
 }

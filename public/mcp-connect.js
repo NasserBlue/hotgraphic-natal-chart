@@ -77,12 +77,12 @@
         display: inline-flex; align-items: center; gap: 6px;
       }
       .hg-mcp-btn-quiet:hover { border-color: #393747; }
-      .hg-mcp-header-pill {
-        background: rgba(255,255,255,0.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.28);
-        border-radius: 9px; padding: 7px 11px; font: inherit; font-size: 0.8rem; font-weight: 700;
-        cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background 140ms ease;
+      #hg-mcp-header-pill {
+        background: rgba(255,255,255,0.12) !important; color: #FFFFFF !important; border: 1px solid rgba(255,255,255,0.28) !important;
+        border-radius: 9px !important; padding: 6px 12px !important; min-height: 34px !important; font: inherit; font-size: 0.8rem !important; font-weight: 700 !important;
+        cursor: pointer; display: inline-flex !important; align-items: center !important; gap: 6px !important; transition: background 140ms ease;
       }
-      .hg-mcp-header-pill:hover { background: rgba(255,255,255,0.22); }
+      #hg-mcp-header-pill:hover { background: rgba(255,255,255,0.22) !important; }
       .hg-mcp-backdrop {
         position: fixed; inset: 0; background: rgba(34, 32, 44, 0.62); z-index: 9999;
         display: none; align-items: center; justify-content: center; padding: 16px;
@@ -97,7 +97,7 @@
         background: #393747; color: #FFFFFF; padding: 16px 20px;
         display: flex; justify-content: space-between; align-items: center; gap: 12px;
       }
-      .hg-mcp-head h3 { margin: 0; color: #FFFFFF; font-size: 1.04rem; display: inline-flex; align-items: center; gap: 9px; }
+      #hg-mcp-modal .hg-mcp-head h3 { margin: 0 !important; color: #FFFFFF !important; background: transparent !important; font-size: 1.04rem; display: inline-flex; align-items: center; gap: 9px; }
       #hg-mcp-modal .hg-mcp-close {
         background: rgba(255,255,255,0.16) !important; color: #FFFFFF !important; border: 1px solid rgba(255,255,255,0.34) !important;
         width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important;
@@ -119,7 +119,7 @@
         padding: 12px 14px !important; margin: 8px 0 12px !important; direction: ltr !important; text-align: left !important;
       }
       #hg-mcp-modal .hg-mcp-code-wrap pre {
-        margin: 0 !important; padding: 2px 88px 2px 0 !important; background: transparent !important;
+        margin: 0 !important; padding: 2px 114px 2px 0 !important; background: transparent !important;
         color: #1F1D2B !important; border: none !important; box-shadow: none !important; border-radius: 0 !important;
         font-family: ui-monospace, Consolas, monospace !important; font-size: 0.82rem !important; line-height: 1.5 !important;
         white-space: pre-wrap !important; word-break: break-all !important; overflow-x: auto !important;
@@ -127,7 +127,7 @@
       #hg-mcp-modal .hg-mcp-copy-btn {
         position: absolute !important; top: 8px !important; right: 8px !important;
         background: #FFFFFF !important; color: #2D2B38 !important; border: 1px solid #C6C9D4 !important;
-        border-radius: 7px !important; padding: 5px 10px !important; min-height: 28px !important;
+        border-radius: 7px !important; padding: 5px 10px !important; min-height: 28px !important; white-space: nowrap !important;
         font-size: 0.75rem !important; font-weight: 700 !important; line-height: 1.2 !important;
         cursor: pointer !important; display: inline-flex !important; align-items: center !important; gap: 5px !important;
       }
@@ -147,7 +147,8 @@
         background: #FFFFFF; border: 1px solid #E4E4EA; border-radius: 10px; padding: 9px 11px; font-size: 0.8rem;
       }
       .hg-mcp-tool-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; direction: ltr; }
-      .hg-mcp-price { background: #FFF2EA; color: #C24E0E; border: 1px solid #FBD3BA; border-radius: 999px; padding: 1px 7px; font-size: 0.72rem; font-weight: 800; }
+      .hg-mcp-price { background: #FFF2EA; color: #A84009; border: 1px solid #FBD3BA; border-radius: 999px; padding: 1px 7px; font-size: 0.72rem; font-weight: 800; }
+      @media print { #hg-mcp-notice, #hg-mcp-modal, #hg-mcp-header-pill { display: none !important; } }
       .hg-mcp-foot {
         padding: 12px 20px; border-top: 1px solid #E4E4EA; background: #FAFAFC;
         display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.8rem;

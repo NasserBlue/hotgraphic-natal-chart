@@ -1172,8 +1172,8 @@
             userCredits = 0;
             userMatchCredits = 0;
             document.getElementById('auth-user-info').textContent = ar
-              ? '🎁 سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!'
-              : '🎁 Sign in with Google now for 2 Free Reports + 1 Free Compatibility Match!';
+              ? 'سجّل الدخول بحساب Google الآن واحصل على تقريرين فرديين + توافق واحد مجاناً!'
+              : 'Sign in with Google now for 2 Free Reports + 1 Free Compatibility Match!';
             document.getElementById('btn-google-login').style.display = 'inline-flex';
             document.getElementById('btn-google-logout').style.display = 'none';
             document.getElementById('saved-panel').style.display = 'none';
@@ -1229,7 +1229,7 @@
       const count = savedReportsCache.length;
       panel.innerHTML = `
         <button type="button" class="saved-toggle" onclick="toggleSavedReports()">
-          <span>📁 ${ar ? `تقاريري المحفوظة (${count})` : `My Saved Reports (${count})`}</span>
+          <span>${ar ? `تقاريري المحفوظة (${count})` : `My Saved Reports (${count})`}</span>
           <span style="font-size:0.82rem;color:#737373;font-weight:700;">${savedReportsExpanded ? (ar ? 'إخفاء ▲' : 'Collapse ▲') : (ar ? 'اضغط للعرض ▾' : 'Click to expand ▾')}</span>
         </button>
         ${savedReportsExpanded ? `
@@ -1259,14 +1259,14 @@
       const emailVal = (authUser?.email || '').replace(/"/g, '&quot;');
       const ctxVal = currentReport?.subject?.name ? `Report: ${currentReport.subject.name}` : `Mode: ${appMode}`;
       modal.innerHTML = `
-        <h3>${ar ? '💬 تواصل مع الدعم أو أرسل ملاحظتك' : '💬 Contact Support / Send Feedback'}</h3>
+        <h3>${ar ? 'تواصل مع الدعم أو أرسل ملاحظتك' : 'Contact Support / Send Feedback'}</h3>
         <p>${ar ? 'إذا واجهت أي مشكلة في الدفع أو الرصيد أو التقرير، أو كان لديك اقتراح أو شكوى، اكتب لنا هنا وسنراجعها ونصلحها فوراً.' : 'Facing a payment, credit, or report issue—or have feedback? Send us a note directly and we will fix it promptly.'}</p>
         <label>${ar ? 'نوع الرسالة' : 'Topic'}</label>
         <select id="sup-cat">
-          <option value="payment" ${presetCategory==='payment'?'selected':''}>${ar ? '💳 مشكلة في الدفع أو الرصيد' : '💳 Payment or Credit Issue'}</option>
-          <option value="report" ${presetCategory==='report'?'selected':''}>${ar ? '📄 ملاحظة أو مشكلة في التقرير' : '📄 Report Note or Issue'}</option>
-          <option value="feedback" ${presetCategory==='feedback'?'selected':''}>${ar ? '💡 اقتراح أو تعليق عام' : '💡 Suggestion or Feedback'}</option>
-          <option value="complaint" ${presetCategory==='complaint'?'selected':''}>${ar ? '⚠️ شكوى' : '⚠️ Complaint'}</option>
+          <option value="payment" ${presetCategory==='payment'?'selected':''}>${ar ? 'مشكلة في الدفع أو الرصيد' : 'Payment or Credit Issue'}</option>
+          <option value="report" ${presetCategory==='report'?'selected':''}>${ar ? 'ملاحظة أو مشكلة في التقرير' : 'Report Note or Issue'}</option>
+          <option value="feedback" ${presetCategory==='feedback'?'selected':''}>${ar ? 'اقتراح أو تعليق عام' : 'Suggestion or Feedback'}</option>
+          <option value="complaint" ${presetCategory==='complaint'?'selected':''}>${ar ? 'شكوى' : 'Complaint'}</option>
         </select>
         <label>${ar ? 'الاسم (اختياري)' : 'Your Name (optional)'}</label>
         <input id="sup-name" placeholder="${ar ? 'اسمك' : 'Your name'}" />
@@ -1425,21 +1425,21 @@
           if (userIsVip) {
             walletBar.innerHTML = `
               <div class="wallet-items">
-                <span class="wallet-chip highlight" style="background:rgba(245,158,11,0.28);border-color:#f59e0b;">👑 ${ar ? 'عضوية VIP مفتوحة بلا حدود — جميع التقارير والتوافق والمستشار الذكي مجاناً!' : 'VIP Unlimited Member — Free Profiles, Matches & AI Advisor!'}</span>
+                <span class="wallet-chip highlight" style="background:rgba(245,158,11,0.28);border-color:#f59e0b;">${ar ? 'عضوية VIP مفتوحة بلا حدود — جميع التقارير والتوافق والمستشار الذكي مجاناً!' : 'VIP Unlimited Member — Free Profiles, Matches & AI Advisor!'}</span>
               </div>
             `;
           } else if (userHasUnlimited && userTrialUntil) {
             const endStr = new Date(userTrialUntil).toLocaleDateString(ar ? 'ar-SA' : 'en-US');
             walletBar.innerHTML = `
               <div class="wallet-items">
-                <span class="wallet-chip highlight" style="background:rgba(22,163,74,0.28);border-color:#22c55e;">⏳ ${ar ? `تجربة أسبوع مفتوحة مجاناً حتى ${endStr}` : `Unlimited 1-Week Free Trial until ${endStr}`}</span>
+                <span class="wallet-chip highlight" style="background:rgba(22,163,74,0.28);border-color:#22c55e;">${ar ? `تجربة أسبوع مفتوحة مجاناً حتى ${endStr}` : `Unlimited 1-Week Free Trial until ${endStr}`}</span>
               </div>
             `;
           } else {
             walletBar.innerHTML = `
               <div class="wallet-items">
-                <span class="wallet-chip highlight">💎 ${ar ? `رصيد النقاط الشامل: ${userCredits} نقطة` : `Universal Points: ${userCredits}`}</span>
-                <span class="wallet-chip">🎁 ${ar ? `توافق مجاني: ${userMatchCredits}` : `Free Match Trial: ${userMatchCredits}`}</span>
+                <span class="wallet-chip highlight">${ar ? `رصيد النقاط الشامل: ${userCredits} نقطة` : `Universal Points: ${userCredits}`}</span>
+                <span class="wallet-chip">${ar ? `توافق مجاني: ${userMatchCredits}` : `Free Match Trial: ${userMatchCredits}`}</span>
                 <span style="font-size:0.78rem;color:#D1D1D1;">${ar ? '(كل 1 نقطة = تقرير شخصية أو توافق شخصين)' : '(1 Point = 1 Character Profile or 1 Compatibility Match)'}</span>
               </div>
               ${cardPaymentsEnabled ? `<button type="button" class="btn-orange" style="padding:6px 14px;font-size:0.82rem;" onclick="startCardCheckout()">+ ${ar ? 'شحن النقاط' : 'Top Up Points'}</button>` : ''}
@@ -1466,7 +1466,7 @@
 
         const totalForMatch = userMatchCredits + userCredits;
         if (authUser && userHasUnlimited) {
-          meta.innerHTML = `<span class="pill price">${userIsVip ? (ar ? '👑 عضوية VIP مفتوحة' : '👑 VIP Unlimited') : (ar ? '⏳ تجربة أسبوع مجانية' : '⏳ 1-Week Free Trial')}</span>`;
+          meta.innerHTML = `<span class="pill price">${userIsVip ? (ar ? 'عضوية VIP مفتوحة' : 'VIP Unlimited') : (ar ? 'تجربة أسبوع مجانية' : '1-Week Free Trial')}</span>`;
           btnUseMatch.style.display = 'inline-block';
           btnUseMatch.textContent = ar ? 'أنشئ دليل التوافق بين الشخصين الآن (مجاناً — VIP)' : 'Generate Two-Person Compatibility Guide (Free VIP)';
           btnBuyCard.style.display = 'none';
@@ -1485,8 +1485,8 @@
           btnBuyCard.style.display = 'inline-block';
           btnBuyCard.className = 'btn-orange';
           btnBuyCard.textContent = ar
-            ? '🎁 سجّل بـ Google واحصل على 2 تقرير + 1 توافق مجاناً'
-            : '🎁 Sign in with Google — 2 Reports + 1 Match FREE';
+            ? 'سجّل بـ Google واحصل على 2 تقرير + 1 توافق مجاناً'
+            : 'Sign in with Google — 2 Reports + 1 Match FREE';
         } else {
           meta.innerHTML = `<span class="pill price">${cardPriceLabel} (PayPal / Card)</span>`;
           btnUseMatch.style.display = 'none';
@@ -1513,7 +1513,7 @@
       btnStellar.style.display = cardPaymentsEnabled ? 'none' : 'inline-block';
 
       if (authUser && userHasUnlimited) {
-        meta.innerHTML = `<span class="pill price">${userIsVip ? (ar ? '👑 عضوية VIP مفتوحة' : '👑 VIP Unlimited') : (ar ? '⏳ تجربة أسبوع مجانية' : '⏳ 1-Week Free Trial')}</span>`;
+        meta.innerHTML = `<span class="pill price">${userIsVip ? (ar ? 'عضوية VIP مفتوحة' : 'VIP Unlimited') : (ar ? 'تجربة أسبوع مجانية' : '1-Week Free Trial')}</span>`;
         btnUseCredit.style.display = 'inline-block';
         btnUseCredit.textContent = ar ? 'أنشئ تقرير تحليل الشخصية الآن (مجاناً — VIP)' : 'Generate Character Profile Now (Free VIP)';
         btnBuyCard.style.display = 'none';
@@ -1533,8 +1533,8 @@
         btnBuyCard.style.display = 'inline-block';
         btnBuyCard.className = 'btn-orange';
         btnBuyCard.textContent = ar
-          ? '🎁 سجّل بحساب Google واحصل على 2 تقرير + 1 توافق مجاناً'
-          : '🎁 Sign in with Google — 2 Reports + 1 Match FREE';
+          ? 'سجّل بحساب Google واحصل على 2 تقرير + 1 توافق مجاناً'
+          : 'Sign in with Google — 2 Reports + 1 Match FREE';
       } else {
         meta.innerHTML = `<span class="pill price">${cardPaymentsEnabled ? `${cardPriceLabel} (PayPal / Visa / Card)` : '$0.50 USDC (Stellar)'}</span>`;
         btnUseCredit.style.display = 'none';
@@ -1601,7 +1601,7 @@
           box.innerHTML = `
             <div class="checkout-panel" dir="${ar ? 'rtl' : 'ltr'}" style="display:flex;flex-direction:column;align-items:stretch;gap:10px;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-                <strong style="color:#393747;">💎 ${ar ? 'اشحن رصيد النقاط الشامل (تُستخدم لتحليل الشخصية أو توافق شخصين)' : 'Top Up Universal Points (Works for Profiles & Compatibility Matches)'}</strong>
+                <strong style="color:#393747;">${ar ? 'اشحن رصيد النقاط الشامل (تُستخدم لتحليل الشخصية أو توافق شخصين)' : 'Top Up Universal Points (Works for Profiles & Compatibility Matches)'}</strong>
                 <span style="font-size:0.82rem;color:#737373;">${ar ? 'يُضاف الرصيد فوراً ولا تنتهي صلاحيته' : 'Added instantly · never expires'}</span>
               </div>
               <div class="pack-grid">
@@ -1828,7 +1828,7 @@
           <div class="spinner"></div>
           <h3 style="margin:0 0 8px;color:#393747;">${ar ? 'جاري تحليل الخريطتين الفلكيتين وصياغة دليل التوافق المفصّل...' : 'Reading both natal charts & crafting your detailed Relationship Guide...'}</h3>
           <p style="margin:0;color:#737373;font-size:0.92rem;line-height:1.7;">
-            ${ar ? '⏳ قد تستغرق القراءة العميقة من 30 ثانية حتى <strong>دقيقتين</strong> لضمان أعلى دقة وتخصيص — يرجى الانتظار وعدم إغلاق الصفحة.' : '⏳ Deep personalized analysis may take 30 seconds up to <strong>2 minutes</strong> for maximum accuracy — please keep this page open.'}
+            ${ar ? 'قد تستغرق القراءة العميقة من 30 ثانية حتى <strong>دقيقتين</strong> لضمان أعلى دقة وتخصيص — يرجى الانتظار وعدم إغلاق الصفحة.' : 'Deep personalized analysis may take 30 seconds up to <strong>2 minutes</strong> for maximum accuracy — please keep this page open.'}
           </p>
         </div>
       `;
@@ -1849,7 +1849,7 @@
       }
       const data = await res.json();
       if (!res.ok) {
-        root.innerHTML = `<div class="report" dir="${ar ? 'rtl' : 'ltr'}" style="color:#F26F24;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>${data.error}</span><div style="display:flex;gap:8px;flex-wrap:wrap;">${data.retryable ? `<button type="button" class="btn-orange" onclick="generateMatchWithCredit()">↻ ${ar ? 'إعادة المحاولة الآن' : 'Retry Now'}</button>` : ''}<button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openSupportModal('report')">💬 ${ar ? 'تواصل مع الدعم' : 'Contact Support'}</button></div></div>`;
+        root.innerHTML = `<div class="report" dir="${ar ? 'rtl' : 'ltr'}" style="color:#F26F24;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;"><span>${data.error}</span><div style="display:flex;gap:8px;flex-wrap:wrap;">${data.retryable ? `<button type="button" class="btn-orange" onclick="generateMatchWithCredit()">↻ ${ar ? 'إعادة المحاولة الآن' : 'Retry Now'}</button>` : ''}<button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openSupportModal('report')">${ar ? 'تواصل مع الدعم' : 'Contact Support'}</button></div></div>`;
         return;
       }
       if (data.remainingCredits !== undefined) userCredits = Number(data.remainingCredits);
@@ -1894,13 +1894,13 @@
       document.getElementById('report-root').innerHTML = `
         <article class="report" dir="${ar ? 'rtl' : 'ltr'}">
           ${isExample ? `<div style="background:rgba(242,111,36,0.06);border:1px solid #F26F24;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.88rem;color:#393747;"><strong>${ar ? 'مثال واقعي ملهم (الجوزاء الهوائي + الحوت المائي):' : 'Inspiring Real-Life Example (Gemini Air + Pisces Water):'}</strong> ${ar ? 'شاهد عمق ووضوح دليل التوافق والأمثلة العملية — ثم أدخل بياناتك بالأعلى لإنشاء دليلك الخاص!' : 'Explore how rich and practical your custom Relationship Guide is — then enter your own details above!'}</div>` : ''}
-          ${d.aiLive === false ? `<div style="background:rgba(242,111,36,0.06);border:1px solid #F26F24;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.88rem;color:#393747;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span>⚠️ ${ar ? 'تعذّر توليد الصياغة التفصيلية بالذكاء الاصطناعي في هذه اللحظة فتم عرض الملخص الأساسي — اضغط إعادة المحاولة للحصول على التحليل العميق الكامل.' : 'Live AI narrative timed out briefly, so the basic summary is shown — click Retry for the full deep analysis.'}</span><button type="button" class="btn-orange" style="padding:7px 14px;font-size:0.82rem;" onclick="generateMatchWithCredit()">${ar ? '↻ إعادة المحاولة الآن' : '↻ Retry Full AI Report'}</button></div>` : ''}
+          ${d.aiLive === false ? `<div style="background:rgba(242,111,36,0.06);border:1px solid #F26F24;border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.88rem;color:#393747;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><span>${ar ? 'تعذّر توليد الصياغة التفصيلية بالذكاء الاصطناعي في هذه اللحظة فتم عرض الملخص الأساسي — اضغط إعادة المحاولة للحصول على التحليل العميق الكامل.' : 'Live AI narrative timed out briefly, so the basic summary is shown — click Retry for the full deep analysis.'}</span><button type="button" class="btn-orange" style="padding:7px 14px;font-size:0.82rem;" onclick="generateMatchWithCredit()">${ar ? '↻ إعادة المحاولة الآن' : '↻ Retry Full AI Report'}</button></div>` : ''}
           <div style="margin-bottom:14px;">${d.headerSvg || ''}</div>
 
           <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;">
-            <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pAJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personA?.name)}` : `Open Full Report for ${esc(d.personA?.name)}`}</button>
-            <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pBJson})">📄 ${ar ? `افتح التقرير الكامل لـ ${esc(d.personB?.name)}` : `Open Full Report for ${esc(d.personB?.name)}`}</button>
-            <button type="button" class="btn-outline" style="color:#F26F24;border-color:#F26F24;" onclick="downloadAiKnowledge()">🤖 ${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Agent File (.md)'}</button>
+            <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pAJson})">${ar ? `افتح التقرير الكامل لـ ${esc(d.personA?.name)}` : `Open Full Report for ${esc(d.personA?.name)}`}</button>
+            <button type="button" class="btn-outline" style="color:#393747;border-color:#393747;" onclick="openFullProfileForPerson(${pBJson})">${ar ? `افتح التقرير الكامل لـ ${esc(d.personB?.name)}` : `Open Full Report for ${esc(d.personB?.name)}`}</button>
+            <button type="button" class="btn-outline" style="color:#F26F24;border-color:#F26F24;" onclick="downloadAiKnowledge()">${ar ? 'حفظ ملف الذكاء الاصطناعي (.md)' : 'Save AI Agent File (.md)'}</button>
           </div>
 
           <div class="section-note" style="margin-bottom:18px;">${esc(d.disclaimer)}</div>
@@ -1967,7 +1967,7 @@
           </section>
 
           <section class="section">
-            <div class="section-title"><span class="section-num">5</span>${ar ? '✨ فرص المكسب المشترك التي لا يجب أن تفوّتاها معاً' : '✨ Untapped Mutual-Gain Opportunities You Shouldn’t Miss Together'}</div>
+            <div class="section-title"><span class="section-num">5</span>${ar ? 'فرص المكسب المشترك التي لا يجب أن تفوّتاها معاً' : 'Untapped Mutual-Gain Opportunities You Shouldn’t Miss Together'}</div>
             <div class="summary-grid">
               ${(d.mutualGains || []).map(g => `
                 <div class="gain-card">
@@ -1982,7 +1982,7 @@
 
           ${((d.giftsFromAToB || []).length || (d.giftsFromBToA || []).length) ? `
           <section class="section">
-            <div class="section-title"><span class="section-num">6</span>${ar ? `💎 نقاط قوة نادرة في كل طرف يستفيد منها الآخر (ميزات فريدة لا تُعثر عليها بسهولة في غيره)` : `💎 Rare Strengths in Each Person That Directly Serve the Other`}</div>
+            <div class="section-title"><span class="section-num">6</span>${ar ? `نقاط قوة نادرة في كل طرف يستفيد منها الآخر (ميزات فريدة لا تُعثر عليها بسهولة في غيره)` : `Rare Strengths in Each Person That Directly Serve the Other`}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="sum-card" style="border-top:3px solid #393747;background:#FFFFFF;">
                 <h3 style="color:#393747;">${ar ? `نقاط قوة نادرة في ${esc(d.personA?.name)} ${d.personB?.gender === 'female' ? 'تستفيد' : 'يستفيد'} منها ${esc(d.personB?.name)}` : `Rare Strengths in ${esc(d.personA?.name)} for ${esc(d.personB?.name)}`}</h3>
@@ -2009,13 +2009,13 @@
 
           ${((d.avoidToKeepA || d.avoidByBForA || []).length || (d.avoidToKeepB || d.avoidByAForB || []).length) ? `
           <section class="section">
-            <div class="section-title"><span class="section-num">7</span>${ar ? '🛡️ إرشادات وقائية للحفاظ على القرب والمودة' : '🛡️ Protective Guidance to Keep Each Other Close'}</div>
+            <div class="section-title"><span class="section-num">7</span>${ar ? 'إرشادات وقائية للحفاظ على القرب والمودة' : 'Protective Guidance to Keep Each Other Close'}</div>
             <div class="two-col" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
               <div class="donts-card">
                 <h3>${ar ? `للحفاظ على قرب وود ${esc(d.personA?.name)}` : `To Keep ${esc(d.personA?.name)} Close & Comfortable`}</h3>
                 ${(d.avoidToKeepA || d.avoidByBForA || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #D1D1D1;">
-                    <strong style="color:#393747;">🛡️ ${esc(x.title)}</strong>
+                    <strong style="color:#393747;">${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
                     ${(x.instead || x.example) ? `<div style="background:#FFFFFF;border:1px solid #D1D1D1;border-radius:10px;padding:8px 11px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#393747;">${ar ? 'الخطوة الأذكى:' : 'Practical step:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
                   </div>
@@ -2025,7 +2025,7 @@
                 <h3>${ar ? `للحفاظ على قرب وود ${esc(d.personB?.name)}` : `To Keep ${esc(d.personB?.name)} Close & Comfortable`}</h3>
                 ${(d.avoidToKeepB || d.avoidByAForB || []).map(x => `
                   <div style="margin:12px 0;padding-bottom:10px;border-bottom:1px solid #D1D1D1;">
-                    <strong style="color:#393747;">🛡️ ${esc(x.title)}</strong>
+                    <strong style="color:#393747;">${esc(x.title)}</strong>
                     <div style="font-size:0.89rem;margin-top:4px;color:#393747;line-height:1.75;">${esc(x.detail)}</div>
                     ${(x.instead || x.example) ? `<div style="background:#FFFFFF;border:1px solid #D1D1D1;border-radius:10px;padding:8px 11px;font-size:0.84rem;color:#393747;margin-top:6px;"><strong style="color:#393747;">${ar ? 'الخطوة الأذكى:' : 'Practical step:'}</strong> ${esc(x.instead || x.example)}</div>` : ''}
                   </div>
@@ -2675,12 +2675,12 @@
       const isAr = (document.getElementById('language')?.value || 'ar') !== 'en';
       if (!zRevStars.rating || !zRevStars.accuracy) {
         msg.style.color = '#dc2626';
-        msg.textContent = isAr ? '⚠ يرجى اختيار عدد النجوم للتقييم العام ومدى الدقة أولاً.' : '⚠ Please select both your Overall and Accuracy star ratings first.';
+        msg.textContent = isAr ? 'يرجى اختيار عدد النجوم للتقييم العام ومدى الدقة أولاً.' : 'Please select both your Overall and Accuracy star ratings first.';
         return;
       }
       if (btn) btn.disabled = true;
       msg.style.color = '#393747';
-      msg.textContent = isAr ? '🤖 جاري مراجعة ونشر تقييمك...' : '🤖 Reviewing & publishing...';
+      msg.textContent = isAr ? 'جاري مراجعة ونشر تقييمك...' : 'Reviewing & publishing...';
       try {
         const headers = { 'Content-Type': 'application/json' };
         if (authToken) headers.Authorization = 'Bearer ' + authToken;
@@ -2706,12 +2706,12 @@
         if (!res.ok) throw new Error(d.error || 'Failed');
         msg.style.color = '#16a34a';
         msg.textContent = d.status === 'approved'
-          ? (isAr ? '✅ شكراً لك! تم نشر تقييمك الموثّق مباشرة.' : '✅ Thank you! Your verified review is now live.')
-          : (isAr ? '⏳ شكراً لك! تم إرسال تقييمك للمراجعة السريعة.' : '⏳ Thank you! Sent for quick admin review.');
+          ? (isAr ? '✓ شكراً لك! تم نشر تقييمك الموثّق مباشرة.' : '✓ Thank you! Your verified review is now live.')
+          : (isAr ? 'شكراً لك! تم إرسال تقييمك للمراجعة السريعة.' : 'Thank you! Sent for quick admin review.');
         loadZodiacReviews();
       } catch (err) {
         msg.style.color = '#dc2626';
-        msg.textContent = '⚠ ' + err.message;
+        msg.textContent = '' + err.message;
         if (btn) btn.disabled = false;
       }
     };
@@ -2762,11 +2762,11 @@
           ${list.map(r => `
             <div style="flex:0 0 calc((100% - 24px) / 3);min-width:255px;scroll-snap-align:start;background:#FFFFFF;border:${r.featured ? '1.5px solid #F26F24' : '1px solid #D1D1D1'};border-radius:14px;padding:15px 16px;font-size:0.85rem;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-                <div><strong style="color:#393747;">${escRev(r.displayName)}</strong> <span style="color:#737373;font-weight:700;font-size:0.74rem;">✔ ${isAr ? 'موثّق' : 'Verified'}</span></div>
+                <div><strong style="color:#393747;">${escRev(r.displayName)}</strong> <span style="color:#737373;font-weight:700;font-size:0.74rem;">✓ ${isAr ? 'موثّق' : 'Verified'}</span></div>
                 <span style="background:#393747;color:#FFFFFF;padding:2px 9px;border-radius:999px;font-size:0.74rem;font-weight:700;">${escRev(r.styleBadge)}</span>
               </div>
               <div style="color:#F26F24;margin-bottom:6px;">${stars(r.rating)} <span style="color:#737373;font-size:0.78rem;">(${isAr ? 'الدقة' : 'Accuracy'}: ${r.accuracyRating}/5)</span></div>
-              ${r.accuratePoint ? `<div style="color:#393747;"><b>✔ ${isAr ? 'الأكثر دقة:' : 'Accurate:'}</b> ${escRev(r.accuratePoint)}</div>` : ''}
+              ${r.accuratePoint ? `<div style="color:#393747;"><b>✓ ${isAr ? 'الأكثر دقة:' : 'Accurate:'}</b> ${escRev(r.accuratePoint)}</div>` : ''}
               ${r.attentionPoint ? `<div style="color:#393747;margin-top:3px;"><b>• ${isAr ? 'لفت انتباهي:' : 'Worth noting:'}</b> ${escRev(r.attentionPoint)}</div>` : ''}
               ${r.actionTaken ? `<div style="color:#393747;margin-top:3px;"><b>• ${isAr ? 'الخطوة العملية:' : 'Real action:'}</b> ${escRev(r.actionTaken)}</div>` : ''}
             </div>`).join('')}
@@ -3023,8 +3023,8 @@
       }
       const isAr = (document.getElementById('language')?.value || 'ar') !== 'en';
       alert(isAr
-        ? '📲 لتثبيت تطبيق HotGraphic Zodiac على جوالك (iPhone/iPad):\n\n1️⃣ اضغط على زر المشاركة (⬆️) في أسفل متصفح Safari\n2️⃣ اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen ➕)\n3️⃣ اضغط "إضافة" وسيظهر التطبيق بأيقونته الكاملة على شاشتك!'
-        : '📲 Install HotGraphic Zodiac on your iPhone/iPad:\n\n1️⃣ Tap the Share button (⬆️) at the bottom of Safari\n2️⃣ Select "Add to Home Screen" (➕)\n3️⃣ Tap Add — it will open full-screen like a native app!');
+        ? 'لتثبيت تطبيق HotGraphic Zodiac على جوالك (iPhone/iPad):\n\n1. اضغط على زر المشاركة (↑) في أسفل متصفح Safari\n2. اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen +)\n3. اضغط "إضافة" وسيظهر التطبيق بأيقونته الكاملة على شاشتك!'
+        : 'Install HotGraphic Zodiac on your iPhone/iPad:\n\n1. Tap the Share button (↑) at the bottom of Safari\n2. Select "Add to Home Screen" (+)\n3. Tap Add — it will open full-screen like a native app!');
     };
 
     // Anti-Clippy Human Micro-Nudge (fires ONLY after 2+ real friction errors in a session; 1-tap mute)
@@ -3077,5 +3077,6 @@
     loadZodiacReviews();
     init();
   </script>
+  <script src="/mcp-connect.js?v=5" defer></script>
 </body>
 </html>

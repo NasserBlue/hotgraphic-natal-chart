@@ -409,6 +409,23 @@ app.get("/api/admin/reports/:id/recovery.md", requireAdmin, async (req, res) => 
   res.send(md);
 });
 
+app.get("/api/admin/reports/:id/pdf", requireAdmin, async (req, res) => {
+  try {
+    const row = await getReportByIdAdmin(req.params.id);
+    if (!row || !row.report_json) return res.status(404).json({ error: "Saved report not found." });
+    const { buffer, pages } = await generateZodiacPdfBuffer(row.report_json);
+    const slug = String(row.person_name || row.id || "Report").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 28) || "Report";
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `attachment; filename="HotGraphic-Zodiac-${slug}.pdf"`);
+    res.setHeader("X-PDF-Pages", String(pages || 0));
+    res.setHeader("Cache-Control", "no-store");
+    res.send(buffer);
+  } catch (err) {
+    console.error("Admin Zodiac report PDF failed:", err);
+    res.status(500).json({ error: "Report PDF generation failed." });
+  }
+});
+
 // Pillar 3: Marketing Steering Queue
 app.get("/api/admin/directives", requireAdmin, async (_req, res) => {
   res.json({ directives: await listMarketingDirectives(80) });

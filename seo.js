@@ -9,6 +9,7 @@
  */
 
 import { SIGNS } from "./natal-data.js";
+import { callAiChat, hasAnyAiKey } from "./ai-failover.js";
 
 function escHtml(str) {
   return String(str || "")
@@ -812,17 +813,11 @@ export async function generateSeoArticleWithGemini({
   existingArticles = [],
   preserveSlug = ""
 }) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const attempts = [
-    { model: "gemini-3.5-flash", disableThinking: true },
-    { model: "gemini-3.5-flash-lite", disableThinking: false },
-    { model: "gemini-3.1-flash-lite", disableThinking: false }
-  ];
   const ar = language !== "en";
   const requiresAll12 = isMultiSignGuideTopic(topic, sourceNotes, preserveSlug);
 
-  if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is required to generate AI SEO articles.");
+  if (!hasAnyAiKey()) {
+    throw new Error("At least one AI API key (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY / DEEPSEEK_API_KEY) is required to generate AI SEO articles.");
   }
 
   const internalLinksList = (existingArticles || [])
@@ -889,70 +884,52 @@ HTML:
 3. Weave 4–8 natural internal links (<a class="inline-link" href="...">).
 4. End with <h2>Frequently Asked Questions (Click to Reveal)</h2> containing 4 interactive <details class="faq-item"><summary>Question?</summary><div class="faq-ans">Clear helpful answer...</div></details> items inside <div class="faq-list">.)`;
 
-  let lastErr = "Gemini request failed";
-  for (const attempt of attempts) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 55000);
-    try {
-      const generationConfig = { temperature: 0.7, maxOutputTokens: 8192 };
-      if (attempt.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attempt.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig
-          })
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        lastErr = data.error?.message || `Gemini HTTP ${res.status}`;
-        continue;
-      }
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const raw = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-      const cleaned = raw.replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
-      const pick = (label) => {
-        const m = cleaned.match(new RegExp(`^${label}:\\s*(.+)$`, "im"));
-        return m ? m[1].trim() : "";
-      };
-      const htmlIdx = cleaned.search(/^HTML:\s*/im);
-      const bodyHtml = (htmlIdx >= 0 ? cleaned.slice(htmlIdx).replace(/^HTML:\s*/i, "") : cleaned)
-        .replace(/^```html\s*/i, "")
-        .replace(/```\s*$/, "")
-        .replace(/<script[\s\S]*?<\/script>/gi, "")
-        .trim();
-
-      if (!bodyHtml || bodyHtml.length < 180) {
-        lastErr = `Empty article body from ${attempt.model}`;
-        continue;
-      }
-
-      // Guard: reject half-finished 12-zodiac guides (e.g. stopping at sign #4) so we never publish an incomplete listicle
-      const signCount = countMentionedSigns(bodyHtml);
-      if (requiresAll12 && signCount < 12) {
-        lastErr = `Incomplete 12-sign guide from ${attempt.model} (only ${signCount}/12 signs included)`;
-        continue;
-      }
-
-      return {
-        title: pick("TITLE") || topic,
-        slug: preserveSlug ? slugify(preserveSlug) : slugify(pick("SLUG") || topic),
-        meta_description: pick("META") || pick("TITLE") || topic,
-        keywords: pick("KEYWORDS") || keywords || topic,
-        language: ar ? "ar" : "en",
-        body_html: bodyHtml
-      };
-    } catch (err) {
-      lastErr = err.name === "AbortError" ? `Timed out waiting for ${attempt.model}` : err.message;
-    } finally {
-      clearTimeout(timer);
+  let lastErr = "AI SEO article generation failed";
+  for (let pass = 0; pass < 2; pass++) {
+    const res = await callAiChat({
+      question: prompt,
+      temperature: 0.7,
+      maxTokens: 8192,
+      maxQuestionChars: 16000,
+      timeoutMs: 55000,
+      jsonMode: false
+    });
+    if (!res.ok) {
+      lastErr = res.error || "AI SEO article generation failed";
+      break;
     }
+    const cleaned = String(res.text || "").replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
+    const pick = (label) => {
+      const m = cleaned.match(new RegExp(`^${label}:\\s*(.+)$`, "im"));
+      return m ? m[1].trim() : "";
+    };
+    const htmlIdx = cleaned.search(/^HTML:\s*/im);
+    const bodyHtml = (htmlIdx >= 0 ? cleaned.slice(htmlIdx).replace(/^HTML:\s*/i, "") : cleaned)
+      .replace(/^```html\s*/i, "")
+      .replace(/```\s*$/, "")
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .trim();
+
+    if (!bodyHtml || bodyHtml.length < 180) {
+      lastErr = `Empty article body from ${res.model}`;
+      continue;
+    }
+
+    // Guard: reject half-finished 12-zodiac guides (e.g. stopping at sign #4) so we never publish an incomplete listicle
+    const signCount = countMentionedSigns(bodyHtml);
+    if (requiresAll12 && signCount < 12) {
+      lastErr = `Incomplete 12-sign guide from ${res.model} (only ${signCount}/12 signs included)`;
+      continue;
+    }
+
+    return {
+      title: pick("TITLE") || topic,
+      slug: preserveSlug ? slugify(preserveSlug) : slugify(pick("SLUG") || topic),
+      meta_description: pick("META") || pick("TITLE") || topic,
+      keywords: pick("KEYWORDS") || keywords || topic,
+      language: ar ? "ar" : "en",
+      body_html: bodyHtml
+    };
   }
   throw new Error(lastErr);
 }

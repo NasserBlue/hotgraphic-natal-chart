@@ -5,11 +5,7 @@
  * - Maintains a live bilingual AI Consensus Summary of what verified readers found accurate & actionable.
  */
 
-const GEMINI_POOLS = [
-  { model: "gemini-3.5-flash", disableThinking: true },
-  { model: "gemini-3.5-flash-lite", disableThinking: false },
-  { model: "gemini-3.1-flash-lite", disableThinking: false }
-];
+import { callAiJson } from "./ai-failover.js";
 
 function quickRuleCheck(text) {
   const s = String(text || "").trim();
@@ -27,35 +23,8 @@ function quickRuleCheck(text) {
 }
 
 async function callGeminiJson(prompt, timeoutMs = 15000) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-  for (const pool of GEMINI_POOLS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const generationConfig = { temperature: 0.25, responseMimeType: "application/json", maxOutputTokens: 1024 };
-      if (pool.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(pool.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig })
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) continue;
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const text = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-      return JSON.parse(text.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
-    } catch {
-      // Try next pool
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  return null;
+  const res = await callAiJson({ prompt, temperature: 0.25, maxTokens: 1024, timeoutMs });
+  return res.ok ? res.data : null;
 }
 
 export async function moderateReviewWithAI({

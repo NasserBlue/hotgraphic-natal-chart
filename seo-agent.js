@@ -13,6 +13,7 @@
 
 import { getSeoAgentState, saveSeoAgentState, saveSeoArticle, listSeoArticles } from "./db.js";
 import { generateSeoArticleWithGemini } from "./seo.js";
+import { callAiJson, hasAnyAiKey } from "./ai-failover.js";
 
 const SALLA_BLOG_SITEMAP = "https://hotgraphicksa.com/ar/blog-1.xml";
 const ZODIAC_INCLUDE_RX = /(برج|أبراج|ابراج|الأبراج|الابراج|الحمل|الثور|الجوزاء|السرطان|الأسد|الاسد|العذراء|الميزان|العقرب|القوس|الجدي|الدلو|الحوت|فلك|خريطة|شخصي|توافق|الزودياك|كوكب|كواكب|طالع)/;
@@ -99,16 +100,7 @@ export async function generateCustomerProfileWithGemini({
   gscKeywords = "",
   existingTitles = []
 } = {}) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const models = [
-    process.env.SEO_GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
-    "gemini-flash-lite-latest",
-    "gemini-3.6-flash",
-    "gemini-3.7-flash",
-    "gemini-3.8-flash",
-    process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash"
-  ].filter((v, i, a) => v && a.indexOf(v) === i);
-  if (!apiKey) throw new Error("GEMINI_API_KEY is required.");
+  if (!hasAnyAiKey()) throw new Error("At least one AI API key (GEMINI_API_KEY / GROQ_API_KEY / OPENROUTER_API_KEY / DEEPSEEK_API_KEY) is required.");
 
   const prompt = `أنت خبير تسويق رقمي وخبير SEO متخصص في الجمهور العربي (السعودية، الخليج، العراق، ليبيا، تونس، والعالم العربي).
 أعطني ملف العميل المثالي (Customer Profile) المفصّل للموضوع/المنتج التالي:
@@ -138,43 +130,18 @@ ${existingTitles.length ? `مقالات منشورة مسبقاً (لا تكرر
 }
 ملاحظة مهمة: ضع 10 أفكار مقالات جديدة وعالية البحث في مصفوفة articleIdeas، بأسلوب إيجابي وعملي يربط القارئ بتجربة تحليل الشخصية المجاني لأول مرة.`;
 
-  let lastErr = "Gemini request failed";
-  for (const model of models) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 55000);
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: 0.7
-            }
-          })
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        lastErr = data.error?.message || `Gemini HTTP ${res.status}`;
-        continue;
-      }
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const textPart = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-      const profile = JSON.parse(textPart.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim());
-      profile.generatedAt = new Date().toISOString();
-      return profile;
-    } catch (err) {
-      lastErr = err.name === "AbortError" ? `Timed out waiting for ${model}` : err.message;
-    } finally {
-      clearTimeout(timer);
-    }
+  const res = await callAiJson({
+    prompt,
+    temperature: 0.7,
+    maxTokens: 4096,
+    timeoutMs: 55000
+  });
+  if (!res.ok || !res.data) {
+    throw new Error(res.error || "Customer profile AI request failed");
   }
-  throw new Error(lastErr);
+  const profile = res.data;
+  profile.generatedAt = new Date().toISOString();
+  return profile;
 }
 
 export async function refreshCustomerProfile({ title, gscKeywords } = {}) {

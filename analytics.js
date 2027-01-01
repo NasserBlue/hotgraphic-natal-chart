@@ -70,8 +70,8 @@ function pushLocalLog(entry) {
 
 export function trackVisit(req, referrer = "", user = null) {
   const host = String(req?.headers?.host || "").toLowerCase();
-  // In production, ignore Render preview subdomain pings — only count chart.hotgraphicksa.com (allow localhost for local dev)
-  if (host && host.includes("onrender.com")) return;
+  // In production, ignore Render/Railway preview subdomain pings — only count chart.hotgraphicksa.com (allow localhost for local dev)
+  if (host && (host.includes("onrender.com") || host.includes("up.railway.app"))) return;
 
   const visitor = hashVisitor(req);
   const rawRef = String(referrer || "").trim();
@@ -221,6 +221,29 @@ export function trackCardPayment({ provider = "lemonsqueezy", orderId, userId, u
   });
 }
 
+export function trackError(req, { category = "http_5xx", route = "", message = "", user = null } = {}) {
+  const cleanCat = String(category || "http_5xx").slice(0, 40);
+  const cleanRoute = String(route || "").slice(0, 100);
+  const cleanMsg = String(message || "Unknown error").slice(0, 260);
+  const details = cleanRoute ? `${cleanRoute}: ${cleanMsg}` : cleanMsg;
+  pushLocalLog({
+    type: "error",
+    mode: cleanCat,
+    visitor: req ? hashVisitor(req) : "",
+    userEmail: user?.email || "",
+    details
+  });
+  writeCloudLog({
+    event_type: "error",
+    mode: cleanCat,
+    visitor_id: req ? hashVisitor(req) : null,
+    user_id: user?.id || null,
+    user_email: user?.email || "",
+    revenue_usd: 0,
+    details
+  });
+}
+
 function resolveRangeBounds({ range = "all", from = "", to = "" } = {}) {
   const now = new Date();
   const r = String(range || "all").toLowerCase();
@@ -300,9 +323,28 @@ export async function getAnalyticsSummary(opts = {}) {
         logsQ = logsQ.lte("created_at", untilIso);
         savedQ = savedQ.lte("created_at", untilIso);
       }
-      const [{ data: logs, error }, { count: savedCount }] = await Promise.all([logsQ, savedQ]);
+      const since24h = new Date(Date.now() - 86400000).toISOString();
+      const errQ = supabaseAdmin
+        .from("usage_logs")
+        .select("created_at,mode,details")
+        .eq("event_type", "error")
+        .gte("created_at", since24h)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      const [{ data: logs, error }, { count: savedCount }, { data: errRows }] = await Promise.all([logsQ, savedQ, errQ]);
 
       if (!error && Array.isArray(logs)) {
+        const errByCat = {};
+        const errList = Array.isArray(errRows) ? errRows : [];
+        for (const e of errList) {
+          const c = e.mode || "error";
+          errByCat[c] = (errByCat[c] || 0) + 1;
+        }
+        const alerts24h = {
+          count: errList.length,
+          byCategory: errByCat,
+          recent: errList.slice(0, 10).map((e) => ({ at: e.created_at, category: e.mode || "error", message: e.details || "" }))
+        };
         const visitors = new Set();
         const emails = new Set();
         const byMode = { free: 0, vip: 0, "stellar-qr": 0, x402: 0 };
@@ -351,6 +393,7 @@ export async function getAnalyticsSummary(opts = {}) {
           byLanguage,
           topSigns,
           timeline,
+          alerts24h,
           recentLogs: logs.slice(0, 200).map((r) => ({
             at: r.created_at,
             type: r.event_type,
@@ -400,6 +443,18 @@ export async function getAnalyticsSummary(opts = {}) {
   }
   const topSigns = Object.entries(bySign).sort((a, b) => b[1] - a[1]).map(([sign, count]) => ({ sign, count }));
   const timeline = buildTimeline(filteredLocal, (l) => l.at, (l) => l.type, (l) => l.revenueUsd);
+  const since24h = new Date(Date.now() - 86400000).toISOString();
+  const localErrs = store.logs.filter((l) => l.type === "error" && l.at && l.at >= since24h);
+  const errByCat = {};
+  for (const e of localErrs) {
+    const c = e.mode || "error";
+    errByCat[c] = (errByCat[c] || 0) + 1;
+  }
+  const alerts24h = {
+    count: localErrs.length,
+    byCategory: errByCat,
+    recent: localErrs.slice(0, 10).map((e) => ({ at: e.at, category: e.mode || "error", message: e.details || "" }))
+  };
   return {
     storage: "local-file",
     range: String(params.range || "all"),
@@ -418,6 +473,7 @@ export async function getAnalyticsSummary(opts = {}) {
     byLanguage,
     topSigns,
     timeline,
+    alerts24h,
     recentLogs: filteredLocal.slice(0, 200)
   };
 }

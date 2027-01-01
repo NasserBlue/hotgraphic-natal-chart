@@ -17,5 +17,6 @@ DROP POLICY IF EXISTS "Service role full access support_messages" ON public.supp
 CREATE POLICY "Service role full access support_messages"
   ON public.support_messages
   FOR ALL
+  TO service_role
   USING (true)
   WITH CHECK (true);

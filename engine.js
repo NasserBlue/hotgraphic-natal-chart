@@ -1,8 +1,7 @@
 import { runNatalChartSkill } from "./natal-engine.js";
+import { callAiChat, hasAnyAiKey } from "./ai-failover.js";
 
 async function enrichNatalWithGemini(report) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
   const langLabel = report.language === "ar" ? "Arabic" : "English";
   const tone = `as a warm, natural third-person character profile about ${report.subject.name}`;
 
@@ -15,30 +14,24 @@ async function enrichNatalWithGemini(report) {
     })}`
   ].join("\n");
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }] }),
-      signal: controller.signal
+    const res = await callAiChat({
+      question: prompt,
+      temperature: 0.6,
+      maxTokens: 350,
+      maxQuestionChars: 4000,
+      timeoutMs: 7000,
+      jsonMode: false
     });
-    clearTimeout(timer);
-    if (!res.ok) return report;
-    const data = await res.json();
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const aiNote = parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("").trim();
-    if (!aiNote) return report;
+    const aiNote = String(res.text || "").trim();
+    if (!res.ok || !aiNote) return report;
 
     return {
       ...report,
-      engine: `${report.engine} + gemini:${model}`,
+      engine: `${report.engine} + ${res.model}`,
       aiWelcomeNote: aiNote
     };
   } catch {
-    clearTimeout(timer);
     return report;
   }
 }
@@ -52,7 +45,7 @@ export async function runSkill(skill, input) {
 
   if (skill.id === "natal-chart") {
     const report = await runNatalChartSkill(input);
-    if (process.env.GEMINI_API_KEY?.trim()) {
+    if (hasAnyAiKey()) {
       return await enrichNatalWithGemini(report);
     }
     return report;

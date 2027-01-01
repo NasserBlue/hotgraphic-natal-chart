@@ -11,6 +11,7 @@
  */
 
 import { HOUSES, SIGNS } from "./natal-data.js";
+import { callAiChat, hasAnyAiKey } from "./ai-failover.js";
 
 function getPlanet(report, key) {
   return (report.planets || []).find((p) => p.planetKey === key);
@@ -185,129 +186,34 @@ function buildLiveSystemPrompt(report) {
   ].join("\n\n");
 }
 
-async function askGeminiOpen(report, question, history = []) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return null;
-  const primaryModel = process.env.GEMINI_MODEL || "gemini-3.5-flash";
-  const modelsToTry = [primaryModel, "gemini-3.5-flash-lite"].filter((v, i, a) => a.indexOf(v) === i);
-
-  const recentHistory = (Array.isArray(history) ? history.slice(-8) : [])
-    .map((m) => `${m.role === "user" ? "User" : "Advisor"}: ${m.text}`)
-    .join("\n");
-
-  const fullPrompt = [
-    buildLiveSystemPrompt(report),
-    recentHistory ? `CONVERSATION HISTORY (adapt directly to this follow-up — do NOT repeat prior answers):\n${recentHistory}` : "",
-    `LATEST USER MESSAGE:\n${question}`
-  ].filter(Boolean).join("\n\n");
-
-  const defaultDisclaimer = report.language === "ar"
-    ? "ملاحظة: هذه النصائح إرشادية فقط مبنية على ملف الشخصية ومهارات التواصل، وليست مضمونة."
-    : "Note: These tips are practical guidance only — nothing is guaranteed.";
-
-  for (const model of modelsToTry) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 18000);
-    let res;
-    try {
-      res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.7 }
-        }),
-        signal: controller.signal
-      });
-    } catch {
-      clearTimeout(timer);
-      continue;
-    }
-    clearTimeout(timer);
-
-    if (!res.ok) continue;
-    const data = await res.json();
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const raw = parts.filter((p) => !p.thought && p.text).map((p) => p.text).join("").trim();
-    if (!raw) continue;
-
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    try {
-      const parsed = JSON.parse(cleaned);
-      if (parsed?.answer) {
-        return {
-          aiLive: true,
-          engine: `gemini:${model}`,
-          answer: parsed.answer,
-          tips: Array.isArray(parsed.tips) ? parsed.tips : [],
-          disclaimer: parsed.disclaimer || defaultDisclaimer
-        };
-      }
-    } catch {
-      return {
-        aiLive: true,
-        engine: `gemini:${model}`,
-        answer: cleaned,
-        tips: [],
-        disclaimer: defaultDisclaimer
-      };
-    }
-  }
-  return null;
-}
-
-async function askOpenAIOpen(report, question, history = []) {
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) return null;
-  const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
-
-  const messages = [
-    { role: "system", content: buildLiveSystemPrompt(report) },
-    ...(Array.isArray(history) ? history.slice(-8) : []).map((m) => ({
-      role: m.role === "user" ? "user" : "assistant",
-      content: m.text
-    })),
-    { role: "user", content: question }
-  ];
-
-  const res = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, response_format: { type: "json_object" }, temperature: 0.7, messages })
-  });
-
-  if (!res.ok) return null;
-  const data = await res.json();
-  const raw = data?.choices?.[0]?.message?.content;
-  if (!raw) return null;
-  const parsed = JSON.parse(raw);
-  if (!parsed?.answer) return null;
-  return {
-    aiLive: true,
-    engine: `openai:${model}`,
-    answer: parsed.answer,
-    tips: Array.isArray(parsed.tips) ? parsed.tips : [],
-    disclaimer: parsed.disclaimer || (report.language === "ar"
-      ? "ملاحظة: هذه النصائح إرشادية فقط وليست مضمونة."
-      : "Note: These tips are guidance only and nothing is guaranteed.")
-  };
-}
-
 export async function askCharacterAgent({ report, question, history = [] }) {
   const q = String(question || "").trim();
   if (!q) throw new Error("Please enter a question about this character.");
   if (!report || !report.planets) throw new Error("Generate a character profile first before asking the advisor.");
 
-  try {
-    const gemini = await askGeminiOpen(report, q, history);
-    if (gemini) return gemini;
-  } catch { /* fall through */ }
-
-  try {
-    const openai = await askOpenAIOpen(report, q, history);
-    if (openai) return openai;
-  } catch { /* fall through */ }
+  if (hasAnyAiKey()) {
+    const defaultDisclaimer = report.language === "ar"
+      ? "ملاحظة: هذه النصائح إرشادية فقط مبنية على ملف الشخصية ومهارات التواصل، وليست مضمونة."
+      : "Note: These tips are practical guidance only — nothing is guaranteed.";
+    const res = await callAiChat({
+      systemInstruction: buildLiveSystemPrompt(report),
+      history: Array.isArray(history) ? history.slice(-6) : [],
+      question: q,
+      temperature: 0.7,
+      maxTokens: 1400,
+      timeoutMs: 20000,
+      jsonMode: true
+    });
+    if (res.ok && res.data?.answer) {
+      return {
+        aiLive: true,
+        engine: res.model,
+        answer: String(res.data.answer).trim(),
+        tips: Array.isArray(res.data.tips) ? res.data.tips : [],
+        disclaimer: res.data.disclaimer || defaultDisclaimer
+      };
+    }
+  }
 
   return buildSmartOfflineReply(report, q, history);
 }

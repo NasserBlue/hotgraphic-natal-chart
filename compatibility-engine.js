@@ -15,6 +15,7 @@
  */
 
 import { computeNatalChart, resolveCityTimezone } from "./natal-engine.js";
+import { callAiJson, hasAnyAiKey } from "./ai-failover.js";
 
 // Deterministic in-memory cache so regenerating the exact same two people returns the exact same core report!
 const COMPAT_CACHE = new Map();
@@ -596,15 +597,14 @@ function normalizeNarrative(raw, fallback, ar = true) {
  */
 async function generateFullCompatibilityNarrativeWithGemini({ reportA, reportB, signals, rel, ar, seed }) {
   const fallback = buildGenderFallback(reportA, reportB, signals, rel, ar);
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return { narrative: fallback, aiLive: false, aiError: "GEMINI_API_KEY missing" };
+  if (!hasAnyAiKey()) return { narrative: fallback, aiLive: false, aiError: "No AI API key configured" };
 
-  // 4 attempts across 3 SEPARATE Google model pools (full 3.5-flash w/ thinkingBudget:0 -> 3.5-flash-lite -> 3.1-flash-lite -> backoff retry)
-  const attempts = [
+  // 4 Gemini attempts across 3 separate pools, followed automatically by Groq / OpenRouter / DeepSeek / OpenAI failover
+  const geminiPools = [
     { model: "gemini-3.5-flash", temp: 0.65, useSeed: true, disableThinking: true, delayMs: 0 },
     { model: "gemini-3.5-flash-lite", temp: 0.65, useSeed: true, disableThinking: false, delayMs: 0 },
     { model: "gemini-3.1-flash-lite", temp: 0.65, useSeed: true, disableThinking: false, delayMs: 0 },
-    { model: "gemini-3.5-flash", temp: 0.6, useSeed: false, disableThinking: true, delayMs: 1500 }
+    { model: "gemini-3.5-flash", temp: 0.6, useSeed: false, disableThinking: true, delayMs: 1200 }
   ];
 
   const nA = reportA.subject.name;
@@ -710,59 +710,24 @@ Return ONLY valid JSON:
   "avoidToKeepB": [ { "title": "Calm guidance for keeping ${nB} close", "detail": "Objective, non-personal explanation of what to avoid with ${nB} to protect comfort and trust", "instead": "Calm practical example or step" } ]
 }`;
 
-  let lastErr = "";
-  for (const attempt of attempts) {
-    if (attempt.delayMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, attempt.delayMs));
-    }
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), 35000);
-    try {
-      const generationConfig = {
-        responseMimeType: "application/json",
-        temperature: attempt.temp
-      };
-      if (attempt.useSeed) generationConfig.seed = seed;
-      if (attempt.disableThinking) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(attempt.model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: ac.signal,
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig
-          })
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        lastErr = `${attempt.model} HTTP ${res.status}: ${data.error?.message || "unknown"}`;
-        console.warn("[compatibility-ai]", lastErr);
-        continue;
-      }
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const txt = parts.find((p) => !p.thought && typeof p.text === "string")?.text || parts[0]?.text || "";
-      const cleaned = txt.replace(/^```json\s*/i, "").replace(/```\s*$/, "").trim();
-      const firstBrace = cleaned.indexOf("{");
-      const lastBrace = cleaned.lastIndexOf("}");
-      const jsonStr = firstBrace !== -1 && lastBrace > firstBrace ? cleaned.slice(firstBrace, lastBrace + 1) : cleaned;
-      const parsed = JSON.parse(jsonStr);
-      if (parsed.coreChemistry?.summary && Array.isArray(parsed.balanceAndFlow) && Array.isArray(parsed.mutualGains)) {
-        return { narrative: normalizeNarrative(parsed, fallback, ar), aiLive: true, aiModel: attempt.model };
-      }
-      lastErr = `${attempt.model} returned incomplete JSON structure`;
-      console.warn("[compatibility-ai]", lastErr);
-    } catch (err) {
-      lastErr = `${attempt.model} failed: ${err?.message || err}`;
-      console.warn("[compatibility-ai]", lastErr);
-    } finally {
-      clearTimeout(timer);
-    }
+  const res = await callAiJson({
+    prompt,
+    temperature: 0.65,
+    maxTokens: 6144,
+    timeoutMs: 35000,
+    seed,
+    geminiPools
+  });
+  if (
+    res.ok &&
+    res.data?.coreChemistry?.summary &&
+    Array.isArray(res.data.balanceAndFlow) &&
+    Array.isArray(res.data.mutualGains)
+  ) {
+    return { narrative: normalizeNarrative(res.data, fallback, ar), aiLive: true, aiModel: res.model };
   }
-  return { narrative: fallback, aiLive: false, aiError: lastErr };
+  console.warn("[compatibility-ai]", res.error || "Incomplete JSON structure");
+  return { narrative: fallback, aiLive: false, aiError: res.error || "Incomplete JSON structure" };
 }
 
 export async function generateCompatibilityReport(input = {}) {

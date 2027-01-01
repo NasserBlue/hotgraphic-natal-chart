@@ -1,4 +1,5 @@
 import "dotenv/config";
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import express from "express";
@@ -29,9 +30,11 @@ import {
   trackCardPayment,
   trackChat,
   trackCheckoutCreated,
+  trackError,
   trackProfile,
   trackVisit
 } from "./analytics.js";
+import { hasAnyAiKey } from "./ai-failover.js";
 import {
   adminSetUserBalances,
   consumeMatchCredit,
@@ -105,7 +108,7 @@ const CHAT_PRICE = process.env.NATAL_CHAT_PRICE || "$0.10";
 
 const LAUNCH_MODE = process.env.DEMO_MODE === "true" ? "free" : "paid";
 
-const ADMIN_KEY = String(process.env.ADMIN_KEY || "hotgraphic-admin-2026").trim();
+const ADMIN_KEY = String(process.env.ADMIN_KEY || "").trim();
 
 function getValidAccessCodes() {
   return new Set(
@@ -268,11 +271,52 @@ app.get("/admin", (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "admin.html"));
 });
 
+function getClientIp(req) {
+  return String(req?.headers?.["x-forwarded-for"] || req?.ip || req?.socket?.remoteAddress || "unknown").split(",")[0].trim();
+}
+
+function safeCompareKey(a, b) {
+  if (!a || !b) return false;
+  const hA = crypto.createHash("sha256").update(String(a)).digest();
+  const hB = crypto.createHash("sha256").update(String(b)).digest();
+  return crypto.timingSafeEqual(hA, hB);
+}
+
+const adminFailMap = new Map();
+const supportRateMap = new Map();
+
+function checkRateLimit(map, ip, maxCount, windowMs) {
+  const now = Date.now();
+  if (map.size > 1000) {
+    for (const [k, v] of map.entries()) {
+      if (now > v.resetAt) map.delete(k);
+    }
+  }
+  const entry = map.get(ip);
+  if (!entry || now > entry.resetAt) {
+    map.set(ip, { count: 1, resetAt: now + windowMs });
+    return { allowed: true, remaining: maxCount - 1 };
+  }
+  entry.count += 1;
+  return { allowed: entry.count <= maxCount, remaining: Math.max(0, maxCount - entry.count) };
+}
+
 function requireAdmin(req, res, next) {
-  const provided = String(req.headers["x-admin-key"] || req.query.key || "").trim();
-  if (!provided || provided !== ADMIN_KEY) {
+  if (!ADMIN_KEY) {
+    return res.status(503).json({ error: "Admin dashboard disabled — ADMIN_KEY is not configured on the server." });
+  }
+  const ip = getClientIp(req);
+  const now = Date.now();
+  const failEntry = adminFailMap.get(ip);
+  if (failEntry && now < failEntry.resetAt && failEntry.count >= 12) {
+    return res.status(429).json({ error: "Too many failed admin attempts. Please wait 15 minutes." });
+  }
+  const provided = String(req.headers["x-admin-key"] || "").trim();
+  if (!safeCompareKey(provided, ADMIN_KEY)) {
+    checkRateLimit(adminFailMap, ip, 12, 15 * 60 * 1000);
     return res.status(401).json({ error: "Unauthorized — invalid ADMIN_KEY" });
   }
+  adminFailMap.delete(ip);
   next();
 }
 
@@ -416,6 +460,10 @@ app.post("/api/admin/seo/autopilot-step", requireAdmin, async (_req, res) => {
 // Client Support / Payment Issue / Feedback Inbox APIs
 app.post("/api/support", async (req, res) => {
   try {
+    const ip = getClientIp(req);
+    if (!checkRateLimit(supportRateMap, ip, 10, 15 * 60 * 1000).allowed) {
+      return res.status(429).json({ error: "Too many support requests. Please wait a few minutes and try again." });
+    }
     const user = await getUserFromRequest(req);
     const { category, name, email, message, context } = req.body || {};
     const saved = await saveSupportMessage({ user, category, name, email, message, context });
@@ -487,7 +535,14 @@ app.post("/api/reviews", async (req, res) => {
     const styleBadge = String(body.styleBadge || "Zodiac").trim().slice(0, 32);
     const reportType = body.reportType === "match" ? "match" : "zodiac";
     const orderId = String(body.orderId || "").trim();
-    const isVerified = Boolean(user?.id || (orderId && getOrder(orderId)) || body.hasReport === true);
+    const chatToken = String(body.chatToken || "").trim();
+    const vipToken = String(body.vipToken || "").trim();
+    const isVerified = Boolean(
+      user?.id ||
+      (orderId && getOrder(orderId)) ||
+      (chatToken && creditChatSessions.has(chatToken)) ||
+      (vipToken && vipSessions.has(vipToken))
+    );
 
     if (!isVerified) {
       return res.status(401).json({ error: "Only verified readers who generated a report can submit a review." });
@@ -821,13 +876,19 @@ app.post("/api/reports/generate-with-credit", async (req, res) => {
     const user = await getUserFromRequest(req);
     if (!user) return res.status(401).json({ error: "Please sign in with Google first." });
 
-    const spent = await consumeUserCredit(user);
-    if (!spent.ok) {
+    const bal = await getUserBalances(user);
+    if (!bal.hasUnlimited && (bal.credits || 0) <= 0) {
       return res.status(402).json({ error: "No report credits remaining. Please purchase a credit first.", credits: 0 });
     }
 
     const skill = skillsById.get("natal-chart");
     const report = await runSkill(skill, req.body || {});
+
+    const spent = await consumeUserCredit(user);
+    if (!spent.ok) {
+      return res.status(402).json({ error: "No report credits remaining. Please purchase a credit first.", credits: 0 });
+    }
+
     const saved = await saveUserReport(user, report);
     trackProfile(req, { mode: "credit", report, revenueUsd: 0, user });
 
@@ -843,6 +904,7 @@ app.post("/api/reports/generate-with-credit", async (req, res) => {
       report
     });
   } catch (err) {
+    trackError(req, { category: "report_fail", route: "/api/reports/generate-with-credit", message: err.message });
     res.status(400).json({ error: err.message });
   }
 });
@@ -855,8 +917,12 @@ app.post("/api/credits/chat", async (req, res) => {
     if (!sess || sess.remainingCredits <= 0) {
       return res.status(402).json({ error: "All 10 included AI Advisor questions for this session have been used." });
     }
-    sess.remainingCredits -= 1;
     const reply = await askCharacterAgent({ report, question, history });
+    if (reply.aiLive) {
+      sess.remainingCredits -= 1;
+    } else {
+      trackError(req, { category: "ai_fallback", route: "/api/credits/chat", message: "Character advisor returned offline fallback (zero chat credit deducted)", user });
+    }
     trackChat(req, { mode: "credit", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
     res.json({ ...reply, remainingCredits: sess.remainingCredits });
   } catch (err) {
@@ -897,6 +963,7 @@ app.post("/api/compatibility/generate-with-credit", async (req, res) => {
     // Generate full AI report BEFORE charging credit so a paying user NEVER loses a credit on a brief AI spike!
     const report = await generateCompatibilityReport(req.body || {});
     if (!report.aiLive) {
+      trackError(req, { category: "ai_503", route: "/api/compatibility/generate-with-credit", message: "All AI providers failed for compatibility report (zero credits charged)", user });
       const ar = String(req.body?.language || "ar").toLowerCase() !== "en";
       return res.status(503).json({
         retryable: true,
@@ -944,13 +1011,20 @@ app.post("/api/compatibility/chat", async (req, res) => {
       if (sess.remainingCredits <= 0) {
         return res.status(402).json({ error: "All 10 included Relationship Advisor questions for this session have been used." });
       }
-      sess.remainingCredits -= 1;
       const reply = await askCompatibilityAgent({ report, question, history });
+      if (reply.aiLive) {
+        sess.remainingCredits -= 1;
+      } else {
+        trackError(req, { category: "ai_fallback", route: "/api/compatibility/chat", message: "Relationship advisor returned offline fallback (zero chat credit deducted)", user });
+      }
       trackChat(req, { mode: "compatibility", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
       return res.json({ ...reply, remainingCredits: sess.remainingCredits });
     }
     if (!user) return res.status(401).json({ error: "Sign in to chat with the Relationship Advisor." });
     const reply = await askCompatibilityAgent({ report, question, history });
+    if (!reply.aiLive) {
+      trackError(req, { category: "ai_fallback", route: "/api/compatibility/chat", message: "Relationship advisor returned offline fallback", user });
+    }
     trackChat(req, { mode: "compatibility", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
     res.json({ ...reply, remainingCredits: 9 });
   } catch (err) {
@@ -1362,7 +1436,7 @@ app.get("/skills", (_req, res) => {
     cardPaymentsEnabled: paypalEnabled || isLemonSqueezyConfigured(),
     cardPrice: getPayPalPriceLabel(),
     creditsPerOrder: paypalEnabled ? getPayPalCreditsPerOrder() : getCreditsPerOrder(),
-    aiMode: process.env.GEMINI_API_KEY?.trim() ? "gemini-live" : "built-in-advisor",
+    aiMode: hasAnyAiKey() ? "multi-provider-live" : "built-in-advisor",
     chatPrice: CHAT_PRICE,
     count: skills.length,
     skills: skills.map((s) => ({
@@ -1402,9 +1476,13 @@ app.post("/access/chat", async (req, res) => {
     if (!sess || sess.remainingCredits <= 0) {
       return res.status(402).json({ error: "VIP session expired or out of questions." });
     }
-    sess.remainingCredits -= 1;
     const user = await getUserFromRequest(req);
     const reply = await askCharacterAgent({ report, question, history });
+    if (reply.aiLive) {
+      sess.remainingCredits -= 1;
+    } else {
+      trackError(req, { category: "ai_fallback", route: "/access/chat", message: "VIP character advisor offline fallback (zero credit deducted)", user });
+    }
     trackChat(req, { mode: "vip", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
     res.json({ ...reply, remainingCredits: sess.remainingCredits });
   } catch (err) {
@@ -1460,11 +1538,16 @@ app.post("/checkout/chat", async (req, res) => {
     if (!order || order.status !== "paid") {
       return res.status(402).json({ error: "Please complete payment to unlock the Character Advisor." });
     }
-    if (!consumeChatCredit(memo)) {
+    if ((order.chatCredits || 0) <= 0) {
       return res.status(402).json({ error: "All included Advisor questions have been used." });
     }
     const user = await getUserFromRequest(req);
     const reply = await askCharacterAgent({ report, question, history });
+    if (reply.aiLive) {
+      consumeChatCredit(memo);
+    } else {
+      trackError(req, { category: "ai_fallback", route: "/checkout/chat", message: "Checkout advisor offline fallback (zero credit deducted)", user });
+    }
     trackChat(req, { mode: "stellar-qr", report, question, aiLive: reply.aiLive, revenueUsd: 0, user });
     res.json({ ...reply, remainingCredits: order.chatCredits });
   } catch (err) {

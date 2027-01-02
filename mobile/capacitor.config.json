@@ -1,0 +1,26 @@
+{
+  "appId": "com.hotgraphicksa.zodiac",
+  "appName": "HotGraphic Zodiac",
+  "webDir": "dist",
+  "backgroundColor": "#FFFFFF",
+  "server": {
+    "androidScheme": "https"
+  },
+  "ios": {
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    },
+    "Keyboard": {
+      "resize": "body",
+      "resizeOnFullScreen": true
+    },
+    "LocalNotifications": {
+      "iconColor": "#F26F24"
+    }
+  }
+}

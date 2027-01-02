@@ -5,3 +5,6 @@ node_modules
 data
 *.log
 *.pdf
+mobile
+mobile-store-kit
+.github

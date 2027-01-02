@@ -57,11 +57,13 @@ import {
   trackVisit
 } from "./analytics.js";
 import { hasAnyAiKey } from "./ai-failover.js";
+import { renderDeleteAccountPage, renderPrivacyPage, renderTermsPage } from "./legal-pages.js";
 import {
   adminSetUserBalances,
   consumeMatchCredit,
   consumeUserCredit,
   deleteSeoArticle,
+  deleteUserAccountData,
   deleteUserReport,
   getPublicSupabaseConfig,
   getReviewsStore,
@@ -283,8 +285,9 @@ const creditChatSessions = new Map(); // token -> { userId, remainingCredits }
 
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-PAYMENT, PAYMENT-SIGNATURE, Authorization, x-admin-key");
-  res.setHeader("Access-Control-Expose-Headers", "PAYMENT-REQUIRED, X-PAYMENT-REQUIRED, PAYMENT-RESPONSE");
+  res.setHeader("Access-Control-Expose-Headers", "PAYMENT-REQUIRED, X-PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PDF-Pages, Content-Disposition");
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
@@ -1333,6 +1336,33 @@ app.delete("/api/reports/:id", async (req, res) => {
   if (!user) return res.status(401).json({ error: "Unauthorized" });
   const ok = await deleteUserReport(user.id, req.params.id);
   res.json({ deleted: ok });
+});
+
+// Store-Mandatory In-App Account Deletion (Google Play Data Safety & Apple 5.1.1(v))
+app.delete("/api/account", async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return res.status(401).json({ error: "Sign in required to delete your account." });
+    const out = await deleteUserAccountData(user.id);
+    res.json(out);
+  } catch (err) {
+    console.error("Account deletion failed:", err);
+    res.status(500).json({ error: err.message || "Could not delete account right now." });
+  }
+});
+
+// Public Bilingual Store-Compliance Pages (Accessible Without Login)
+app.get("/privacy", (req, res) => {
+  res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  res.type("html").send(renderPrivacyPage(req.query.lang === "en" ? "en" : "ar"));
+});
+app.get("/terms", (req, res) => {
+  res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  res.type("html").send(renderTermsPage(req.query.lang === "en" ? "en" : "ar"));
+});
+app.get("/delete-account", (req, res) => {
+  res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  res.type("html").send(renderDeleteAccountPage(req.query.lang === "en" ? "en" : "ar"));
 });
 
 // Visitor tracking

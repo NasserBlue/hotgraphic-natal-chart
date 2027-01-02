@@ -574,6 +574,25 @@ export async function adminSetUserBalances({ email, credits, matchCredits, addCr
   return data;
 }
 
+/**
+ * Permanently delete a user's personal data & Supabase Auth identity
+ * (Mandatory for Google Play Data Safety & Apple Guideline 5.1.1(v)).
+ */
+export async function deleteUserAccountData(userId) {
+  if (!userId) throw new Error("Missing user ID.");
+  if (!supabaseAdmin) throw new Error("Cloud database not configured.");
+
+  await supabaseAdmin.from("saved_reports").delete().eq("user_id", userId);
+  await supabaseAdmin.from("user_credits").delete().eq("user_id", userId);
+  await supabaseAdmin.from("support_messages").delete().eq("user_id", userId);
+  await supabaseAdmin.from("usage_logs").update({ user_id: null, user_email: "" }).eq("user_id", userId);
+  await supabaseAdmin.from("payment_orders").update({ user_id: null, user_email: "deleted" }).eq("user_id", userId);
+
+  const { error: authErr } = await supabaseAdmin.auth.admin.deleteUser(userId);
+  if (authErr) throw new Error("Account auth removal failed: " + authErr.message);
+  return { deleted: true };
+}
+
 // ============================================================
 // Verified Reader Reviews & Cached Real Sample Report (stored in seo_agent_state -> ZERO extra SQL!)
 // ============================================================

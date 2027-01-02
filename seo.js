@@ -740,7 +740,7 @@ export function renderLlmsTxt(articles, baseUrl) {
 
   return `# HotGraphic Official Zodiac, Astrology & Natal Chart Character Profile
 
-> Instant Astrotheme-accurate Zodiac & Natal Chart Personality Analysis (Arabic & English, Male/Female) + Two-Person Positive Compatibility Guide + Live AI Advisor + Executive A4 PDF export. Built for both humans (Universal Point Packs from $5 USD / 19 SAR via PayPal/Card) and autonomous AI agents via HTTP x402 (Solana USDC).
+> Instant Astrotheme-accurate Zodiac & Natal Chart Personality Analysis (Arabic & English, Male/Female) + Two-Person Positive Compatibility Guide + Live AI Advisor + Executive A4 PDF export. Built for both humans (Universal Point Packs from $5 USD / 19 SAR via PayPal/Card) and autonomous AI agents via HTTP x402 (Dual-Chain Base eip155:8453 & Solana Mainnet USDC via PayAI).
 
 ## Core Web App
 - [Character & Natal Chart Analyzer](${baseUrl}/): Enter Name, Gender, Birth Date, and Birth City to compute exact local-noon planetary placements (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune, Pluto), SVG Zodiac Emblem & Natal Wheel, strengths, Things to Do/Avoid, How-to-Deal guide, AI Knowledge (.md) file, and a live AI Character Advisor.
@@ -751,7 +751,7 @@ export function renderLlmsTxt(articles, baseUrl) {
 - [Remote MCP Server (Streamable HTTP)](${baseUrl}/mcp): Direct Model Context Protocol JSON-RPC 2.0 endpoint for Claude, Cursor, Antigravity & autonomous agents.
 - [Free-to-Install Open Agent Skills](https://github.com/NasserBlue/hotgraphic-agent-skills): Zero-cost \`SKILL.md\` wrappers + local x402 MCP bridge.
 - [OpenAPI 3.1 Schema](${baseUrl}/openapi.json): Full input schemas for AI agents.
-- [x402 Discovery Manifest](${baseUrl}/.well-known/x402): Supported Solana Mainnet USDC x402 resources.
+- [x402 Discovery Manifest](${baseUrl}/.well-known/x402): Supported Dual-Chain Base Mainnet (\`eip155:8453\`, payTo \`0x6d3ad905a8c32d766c353b906ac6ef1238fdd1fa\`) & Solana Mainnet (\`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp\`, payTo \`74SbrmFQWXU2Z4wSNXkpHxSzfTmdFNafFPS3HeycJtAu\`) USDC x402 resources via \`https://facilitator.payai.network\`.
 - [A2A Agent Card](${baseUrl}/.well-known/agent.json): Agent-to-Agent capability metadata.
 - \`POST ${baseUrl}/paid/ephemeris-calc\` (**$0.05 USDC** via x402, <30ms, deterministic): Exact VSOP87/ELP2000 10-planet ecliptic longitudes, signs, houses, element balance, major aspects & optional SVG wheel.
 - \`POST ${baseUrl}/paid/synastry-math\` (**$0.05 USDC** via x402, <30ms, deterministic): Two-person cross-aspects (0°/60°/90°/120°/180°), 4-way Sun/Moon element chemistry & 180° balancing clusters.
@@ -761,7 +761,7 @@ export function renderLlmsTxt(articles, baseUrl) {
 - \`POST ${baseUrl}/api/agent-feedback\` (FREE): Report API schema bugs, pricing friction, or requested features directly to the HotGraphic product team.
 
 ## Sister HotGraphic AI-Agent & Human Tool
-- [HotGraphic Executive DISC Behavioral Assessment & Team Match](https://disc.hotgraphicksa.com/start) — Also offers $0.05–$0.50 Solana x402 endpoints & remote MCP at \`https://disc.hotgraphicksa.com/mcp\`.
+- [HotGraphic Executive DISC Behavioral Assessment & Team Match](https://disc.hotgraphicksa.com/start) — Also offers $0.05–$0.50 Dual-Chain Base & Solana USDC x402 endpoints & remote MCP at \`https://disc.hotgraphicksa.com/mcp\`.
 
 ## All 12 Zodiac Sign Character Guides (Arabic & English)
 ${signLines}

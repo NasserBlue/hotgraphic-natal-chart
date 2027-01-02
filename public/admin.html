@@ -601,7 +601,7 @@
             </div>`
           : `<div style="background:var(--ok-bg);border:1px solid #BBF7D0;color:var(--ok);border-radius:12px;padding:9px 14px;font-size:0.83rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <span style="display:inline-flex;align-items:center;gap:7px;">${ICONS.ok}<span>System Watchdog: Healthy · 0 errors in last 24h (AI Failover, PDF, Payments)</span></span>
-              <span style="font-weight:600;">Solana x402 + MCP Live</span>
+              <span style="font-weight:600;">Dual-Chain Base &amp; Solana x402 + MCP Live</span>
             </div>`;
 
         const rev = d.revenueSplit || { humanUsd: 0, agentUsd: 0 };
@@ -625,7 +625,7 @@
         document.getElementById('p1-funnel').innerHTML = `
           <div class="row-item"><span>AI Discovery Probes (/mcp, /openapi, /llms)</span><strong>${fn.probes}</strong></div>
           <div class="row-item"><span>Unpaid x402 402 Challenges</span><strong>${fn.x402Challenges}</strong></div>
-          <div class="row-item"><span>Paid Solana x402 Calls Settled</span><strong>${fn.paidCalls}</strong></div>
+          <div class="row-item"><span>Paid Dual-Chain x402 Calls Settled</span><strong>${fn.paidCalls}</strong></div>
           <div class="row-item"><span>Languages (AR / EN)</span><strong>${d.byLanguage?.ar || 0} / ${d.byLanguage?.en || 0}</strong></div>`;
 
         document.getElementById('p1-signs').innerHTML = '<div style="font-weight:700;margin-bottom:4px;">Top Signs Analyzed</div>' +

@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 import { paymentMiddlewareFromConfig } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
+import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { Keypair, StrKey } from "@stellar/stellar-sdk";
 import { runSkill } from "./engine.js";
@@ -170,26 +171,36 @@ const skillsById = new Map(skills.map((s) => [s.id, s]));
 const PAY_TO = resolveRecipient();
 const netCfg = getNetworkConfig(NETWORK);
 
+const BASE_NETWORK = "eip155:8453";
+const BASE_PAY_TO = String(
+  process.env.X402_BASE_WALLET || process.env.BASE_RECIPIENT || "0x6d3ad905a8c32d766c353b906ac6ef1238fdd1fa"
+).trim();
 const SOLANA_NETWORK = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
 const SOLANA_PAY_TO = String(
-  process.env.SOLANA_RECIPIENT || "5ckqxZb6Dtm7ioq2tU9xK6KyuU1ZPQBan1V2rg2mFP6w"
+  process.env.X402_SOLANA_WALLET || process.env.SOLANA_RECIPIENT || "74SbrmFQWXU2Z4wSNXkpHxSzfTmdFNafFPS3HeycJtAu"
 ).trim();
-const SOLANA_FACILITATOR_URL = String(
-  process.env.SOLANA_FACILITATOR_URL || "https://facilitator.payai.network"
+const PAYAI_FACILITATOR_URL = String(
+  process.env.X402_FACILITATOR_URL || process.env.SOLANA_FACILITATOR_URL || "https://facilitator.payai.network"
 ).trim();
 
 const needsOzKey = FACILITATOR_URL.includes("channels.openzeppelin.com");
 const hasOzKey = Boolean(process.env.OZ_API_KEY?.trim());
 const stellarX402Ready =
   process.env.ENABLE_STELLAR_X402 === "true" && Boolean(PAY_TO) && (!needsOzKey || hasOzKey);
+const baseX402Ready = Boolean(BASE_PAY_TO);
 const solanaX402Ready = Boolean(SOLANA_PAY_TO);
-const x402Ready = solanaX402Ready || stellarX402Ready;
+const x402Ready = baseX402Ready || solanaX402Ready || stellarX402Ready;
 
 const facilitatorClients = [];
 const schemeRegistrations = [];
 
+if (baseX402Ready || solanaX402Ready) {
+  facilitatorClients.push(new HTTPFacilitatorClient({ url: PAYAI_FACILITATOR_URL }));
+}
+if (baseX402Ready) {
+  schemeRegistrations.push({ network: BASE_NETWORK, server: new ExactEvmScheme() });
+}
 if (solanaX402Ready) {
-  facilitatorClients.push(new HTTPFacilitatorClient({ url: SOLANA_FACILITATOR_URL }));
   schemeRegistrations.push({ network: SOLANA_NETWORK, server: new ExactSvmScheme() });
 }
 if (stellarX402Ready) {
@@ -206,6 +217,14 @@ if (stellarX402Ready) {
 
 function buildAccepts(price) {
   const accepts = [];
+  if (baseX402Ready) {
+    accepts.push({
+      scheme: "exact",
+      price,
+      network: BASE_NETWORK,
+      payTo: BASE_PAY_TO
+    });
+  }
   if (solanaX402Ready) {
     accepts.push({
       scheme: "exact",
@@ -374,7 +393,7 @@ app.get("/api/admin/stats", requireAdmin, async (req, res) => {
   });
   const liveMode = getEffectiveLaunchMode(LAUNCH_MODE);
   const pulse = computeExecutivePulse(summary);
-  res.json({ launchMode: liveMode, network: SOLANA_NETWORK, pulse, ...summary });
+  res.json({ launchMode: liveMode, network: BASE_NETWORK, networks: [BASE_NETWORK, SOLANA_NETWORK], pulse, ...summary });
 });
 
 app.get("/api/admin/settings", requireAdmin, async (_req, res) => {
@@ -1383,7 +1402,7 @@ function buildOpenApiSpec(baseUrl) {
     info: {
       title: "HotGraphic Zodiac, Astrology & Natal Chart Character Profile API",
       version: "1.0.0",
-      description: "Pay-per-use x402 Zodiac, Horoscope, Astrology & Natal Chart API (Solana Mainnet USDC) for generating Astrotheme-accurate birth-chart personality analysis (Arabic & English, Male/Female, 10 planets, SVG chart, strengths, Do's/Don'ts, How-to-Deal guide) and querying a live AI Character Advisor.",
+      description: "Pay-per-use Dual-Chain x402 Zodiac, Horoscope, Astrology & Natal Chart API (Base Mainnet eip155:8453 & Solana Mainnet USDC via PayAI) for generating Astrotheme-accurate birth-chart personality analysis (Arabic & English, Male/Female, 10 planets, SVG chart, strengths, Do's/Don'ts, How-to-Deal guide) and querying a live AI Character Advisor.",
       contact: {
         name: "HotGraphic",
         email: "HotGraphic.KSA@gmail.com",
@@ -1417,7 +1436,7 @@ function buildOpenApiSpec(baseUrl) {
           },
           responses: {
             "200": { description: "Deterministic 10-planet ephemeris JSON", content: { "application/json": { schema: { type: "object" } } } },
-            "402": { description: "Payment Required via x402 (USDC on Solana Mainnet)" }
+            "402": { description: "Payment Required via x402 (USDC on Base Mainnet eip155:8453 or Solana Mainnet)" }
           }
         }
       },
@@ -1461,7 +1480,7 @@ function buildOpenApiSpec(baseUrl) {
           },
           responses: {
             "200": { description: "Deterministic cross-chart synastry geometry JSON", content: { "application/json": { schema: { type: "object" } } } },
-            "402": { description: "Payment Required via x402 (USDC on Solana Mainnet)" }
+            "402": { description: "Payment Required via x402 (USDC on Base Mainnet eip155:8453 or Solana Mainnet)" }
           }
         }
       },
@@ -1521,7 +1540,7 @@ function buildOpenApiSpec(baseUrl) {
               }
             },
             "402": {
-              description: "Payment Required via x402 (USDC on Solana Mainnet)"
+              description: "Payment Required via x402 (USDC on Base Mainnet eip155:8453 or Solana Mainnet)"
             }
           }
         }
@@ -1574,7 +1593,7 @@ function buildOpenApiSpec(baseUrl) {
               }
             },
             "402": {
-              description: "Payment Required via x402 (USDC on Solana Mainnet)"
+              description: "Payment Required via x402 (USDC on Base Mainnet eip155:8453 or Solana Mainnet)"
             }
           }
         }
@@ -1630,7 +1649,7 @@ function buildOpenApiSpec(baseUrl) {
           },
           responses: {
             "200": { description: "Full positive compatibility guide JSON + dual-emblem SVG", content: { "application/json": { schema: { type: "object" } } } },
-            "402": { description: "Payment Required via x402 (USDC on Solana Mainnet)" }
+            "402": { description: "Payment Required via x402 (USDC on Base Mainnet eip155:8453 or Solana Mainnet)" }
           }
         }
       },
@@ -1683,7 +1702,7 @@ function buildOpenApiSpec(baseUrl) {
           },
           responses: {
             "200": { description: "Warm, grounded relationship advisor tips", content: { "application/json": { schema: { type: "object" } } } },
-            "402": { description: "Payment Required via x402 (USDC on Solana Mainnet)" }
+            "402": { description: "Payment Required via x402 (USDC on Base Mainnet eip155:8453 or Solana Mainnet)" }
           }
         }
       }
@@ -1709,8 +1728,11 @@ app.get(["/llms.txt", "/llms-full.txt"], async (req, res) => {
 registerZodiacMcpRoutes(app, {
   getPublicBaseUrl,
   port: PORT,
+  baseNetwork: BASE_NETWORK,
+  basePayTo: BASE_PAY_TO,
   solanaNetwork: SOLANA_NETWORK,
   solanaPayTo: SOLANA_PAY_TO,
+  facilitatorUrl: PAYAI_FACILITATOR_URL,
   trackAgentDiscovery,
   getSampleSummary: async (lang) => {
     const r = await getNasserZodiacSampleReport(lang);
@@ -1730,7 +1752,7 @@ app.get("/.well-known/agent.json", (req, res) => {
   const baseUrl = getPublicBaseUrl(req);
   res.json({
     name: "HotGraphic Zodiac & Natal Chart Character Agent",
-    description: "Deterministic VSOP87/ELP2000 planetary ephemeris & synastry math ($0.05 USDC), Astrotheme-accurate Arabic/English character profiles ($0.50 USDC), two-person compatibility guides ($0.50 USDC), and live AI Advisor via Solana x402 & remote MCP.",
+    description: "Deterministic VSOP87/ELP2000 planetary ephemeris & synastry math ($0.05 USDC), Astrotheme-accurate Arabic/English character profiles ($0.50 USDC), two-person compatibility guides ($0.50 USDC), and live AI Advisor via Dual-Chain Base & Solana USDC x402 & remote MCP.",
     url: baseUrl,
     mcpEndpoint: `${baseUrl}/mcp`,
     openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
@@ -1738,7 +1760,19 @@ app.get("/.well-known/agent.json", (req, res) => {
     version: "2.0.0",
     documentationUrl: `${baseUrl}/openapi.json`,
     capabilities: { streaming: false, pushNotifications: false, mcp: true },
-    authentication: { schemes: ["x402"], network: SOLANA_NETWORK, asset: "USDC", payTo: SOLANA_PAY_TO },
+    authentication: {
+      schemes: ["x402"],
+      asset: "USDC",
+      facilitator: PAYAI_FACILITATOR_URL,
+      networks: [
+        { network: BASE_NETWORK, chain: "Base Mainnet", payTo: BASE_PAY_TO },
+        { network: SOLANA_NETWORK, chain: "Solana Mainnet", payTo: SOLANA_PAY_TO }
+      ],
+      network: BASE_NETWORK,
+      payTo: BASE_PAY_TO,
+      solanaNetwork: SOLANA_NETWORK,
+      solanaPayTo: SOLANA_PAY_TO
+    },
     skills: [
       {
         id: "ephemeris-calc",
@@ -1794,10 +1828,15 @@ app.get("/.well-known/x402", (req, res) => {
       `POST ${baseUrl}/paid/compatibility`,
       `POST ${baseUrl}/paid/compatibility-chat`
     ],
+    facilitator: PAYAI_FACILITATOR_URL,
+    networks: [
+      { network: BASE_NETWORK, chain: "Base Mainnet", asset: "USDC", payTo: BASE_PAY_TO },
+      { network: SOLANA_NETWORK, chain: "Solana Mainnet", asset: "USDC", payTo: SOLANA_PAY_TO }
+    ],
     openapi: `${baseUrl}/openapi.json`,
     mcp: `${baseUrl}/mcp`,
     openSkillsRepo: "https://github.com/NasserBlue/hotgraphic-agent-skills",
-    instructions: "Fast $0.05 USDC deterministic astronomy micro-APIs: POST /paid/ephemeris-calc (10-planet birth chart math) and POST /paid/synastry-math (2-person cross-aspects & element chemistry). Full bilingual AI-enriched reports: POST /paid/natal-chart ($0.50), POST /paid/compatibility ($0.50), and advisor chats ($0.10). Remote MCP server at /mcp."
+    instructions: `Dual-Chain Base (${BASE_NETWORK} -> ${BASE_PAY_TO}) & Solana (${SOLANA_NETWORK} -> ${SOLANA_PAY_TO}) USDC x402 via PayAI. Fast $0.05 USDC deterministic astronomy micro-APIs: POST /paid/ephemeris-calc (10-planet birth chart math) and POST /paid/synastry-math (2-person cross-aspects & element chemistry). Full bilingual AI-enriched reports: POST /paid/natal-chart ($0.50), POST /paid/compatibility ($0.50), and advisor chats ($0.10). Remote MCP server at /mcp.`
   });
 });
 
@@ -1809,9 +1848,16 @@ app.get("/.well-known/x402.json", (req, res) => {
   res.json({
     x402Version: 2,
     name: "HotGraphic Official Character Profile & Natal Chart Analyzer",
-    network: SOLANA_NETWORK,
-    facilitator: SOLANA_FACILITATOR_URL,
-    payTo: SOLANA_PAY_TO,
+    network: BASE_NETWORK,
+    networks: [
+      { network: BASE_NETWORK, chain: "Base Mainnet", asset: "USDC", payTo: BASE_PAY_TO },
+      { network: SOLANA_NETWORK, chain: "Solana Mainnet", asset: "USDC", payTo: SOLANA_PAY_TO }
+    ],
+    facilitator: PAYAI_FACILITATOR_URL,
+    payTo: BASE_PAY_TO,
+    basePayTo: BASE_PAY_TO,
+    solanaNetwork: SOLANA_NETWORK,
+    solanaPayTo: SOLANA_PAY_TO,
     stellarPayTo: PAY_TO,
     openapi: `${baseUrl}/openapi.json`,
     mcp: `${baseUrl}/mcp`,
@@ -1881,7 +1927,10 @@ app.get("/health", (_req, res) => {
   const liveMode = getEffectiveLaunchMode(LAUNCH_MODE);
   res.json({
     ok: true,
-    network: SOLANA_NETWORK,
+    network: BASE_NETWORK,
+    networks: [BASE_NETWORK, SOLANA_NETWORK],
+    baseNetwork: BASE_NETWORK,
+    solanaNetwork: SOLANA_NETWORK,
     stellarNetwork: NETWORK,
     launchMode: liveMode,
     demoMode: liveMode === "free",
@@ -2101,7 +2150,7 @@ app.post("/demo/:id", async (req, res) => {
   }
 });
 
-// Paid Solana x402 Endpoints (always active for AI Agents; also tracks unpaid 402 discovery challenges)
+// Paid Dual-Chain (Base & Solana) x402 Endpoints (always active for AI Agents; also tracks unpaid 402 discovery challenges)
 app.use("/paid", (req, res, next) => {
   res.on("finish", () => {
     if (res.statusCode === 402) {
@@ -2119,7 +2168,7 @@ app.post("/paid/ephemeris-calc", async (req, res) => {
       report: { language: req.body?.language || "en", subject: { name: req.body?.birth_date || "ephemeris" }, planets: (result.planets || []).map((p) => ({ planetKey: p.planet, signKey: p.sign })) },
       revenueUsd: Number(parseUsdPrice(MICRO_PRICE))
     });
-    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: MICRO_PRICE, ...result });
+    res.json({ mode: "paid-x402", paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO }, price: MICRO_PRICE, ...result });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -2133,7 +2182,7 @@ app.post("/paid/synastry-math", async (req, res) => {
       report: { language: req.body?.language || "en", subject: { name: `${result.personA?.name || "A"} & ${result.personB?.name || "B"}` }, planets: [] },
       revenueUsd: Number(parseUsdPrice(MICRO_PRICE))
     });
-    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: MICRO_PRICE, ...result });
+    res.json({ mode: "paid-x402", paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO }, price: MICRO_PRICE, ...result });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -2144,7 +2193,7 @@ for (const skill of skills) {
     try {
       const output = await runSkill(skill, req.body || {});
       trackProfile(req, { mode: "x402", report: output, revenueUsd: Number(parseUsdPrice(skill.price)) });
-      res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: skill.price, ...output });
+      res.json({ mode: "paid-x402", paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO }, price: skill.price, ...output });
     } catch (err) {
       res.status(400).json({ error: err.message });
     }
@@ -2156,7 +2205,7 @@ app.post("/paid/natal-chat", async (req, res) => {
     const { report, question, history } = req.body || {};
     const reply = await askCharacterAgent({ report, question, history });
     trackChat(req, { mode: "x402", report, question, aiLive: reply.aiLive, revenueUsd: Number(parseUsdPrice(CHAT_PRICE)) });
-    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: CHAT_PRICE, ...reply });
+    res.json({ mode: "paid-x402", paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO }, price: CHAT_PRICE, ...reply });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -2167,7 +2216,7 @@ app.post("/paid/compatibility", async (req, res) => {
     const price = process.env.COMPATIBILITY_X402_PRICE || "$0.50";
     const report = await generateCompatibilityReport(req.body || {});
     trackProfile(req, { mode: "x402-compatibility", report, revenueUsd: Number(parseUsdPrice(price)) });
-    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price, ...report });
+    res.json({ mode: "paid-x402", paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO }, price, ...report });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
@@ -2178,7 +2227,7 @@ app.post("/paid/compatibility-chat", async (req, res) => {
     const { report, question, history } = req.body || {};
     const reply = await askCompatibilityAgent({ report, question, history });
     trackChat(req, { mode: "x402-compatibility", report, question, aiLive: reply.aiLive, revenueUsd: Number(parseUsdPrice(CHAT_PRICE)) });
-    res.json({ mode: "paid-x402", paidTo: SOLANA_PAY_TO, price: CHAT_PRICE, ...reply });
+    res.json({ mode: "paid-x402", paidTo: { base: BASE_PAY_TO, solana: SOLANA_PAY_TO }, price: CHAT_PRICE, ...reply });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

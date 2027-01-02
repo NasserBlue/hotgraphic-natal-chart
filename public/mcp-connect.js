@@ -243,8 +243,8 @@
         <div class="hg-mcp-note">
           <strong>${ar ? "هل أحتاج مفتاح API أو اشتراك شهري؟" : "Do I need an API key or monthly subscription?"}</strong><br/>
           ${ar
-            ? "لا! الاستكشاف عبر <code>/mcp</code> و <code>/openapi.json</code> مجاني تماماً وبدون مفاتيح. عند استدعاء أداة مدفوعة، يتم التسديد تلقائياً لكل طلب عبر بروتوكول <strong>Solana x402 (USDC)</strong> بدءاً من <strong>$0.05</strong> فقط."
-            : "No! Discovery via <code>/mcp</code> and <code>/openapi.json</code> is 100% free with zero API keys. Paid tool calls settle automatically per request via <strong>Solana x402 (USDC)</strong> starting at just <strong>$0.05</strong>."}
+            ? "لا! الاستكشاف عبر <code>/mcp</code> و <code>/openapi.json</code> مجاني تماماً وبدون مفاتيح. عند استدعاء أداة مدفوعة، يتم التسديد تلقائياً لكل طلب عبر بروتوكول <strong>Dual-Chain x402 (Base &amp; Solana USDC)</strong> بدءاً من <strong>$0.05</strong> فقط."
+            : "No! Discovery via <code>/mcp</code> and <code>/openapi.json</code> is 100% free with zero API keys. Paid tool calls settle automatically per request via <strong>Dual-Chain x402 (Base &amp; Solana USDC)</strong> starting at just <strong>$0.05</strong>."}
         </div>
         <div style="font-weight:800;font-size:0.86rem;margin-top:8px;">${ar ? "الأدوات المتاحة عبر MCP:" : "Available MCP Tools:"}</div>
         <div class="hg-mcp-tools">
@@ -308,8 +308,8 @@
           <div>
             <div class="hg-mcp-strip-title">${ar ? "هل تستخدم وكلاء الذكاء الاصطناعي؟ اربط Zodiac عبر MCP الآن" : "Using AI Agents? Connect HotGraphic Zodiac via MCP"}</div>
             <p class="hg-mcp-strip-sub">${ar
-              ? "جرّب الأداة مباشرة داخل Antigravity أو Gemini أو Claude أو ChatGPT أو Cursor بدون مفاتيح API — دفع فوري لكل استدعاء بدءاً من $0.05 عبر Solana x402."
-              : "Use this engine directly inside Antigravity, Gemini, Claude, ChatGPT, or Cursor with zero API keys — pay-per-call from $0.05 via Solana x402."}</p>
+              ? "جرّب الأداة مباشرة داخل Antigravity أو Gemini أو Claude أو ChatGPT أو Cursor بدون مفاتيح API — دفع فوري لكل استدعاء بدءاً من $0.05 عبر Dual-Chain Base &amp; Solana x402 (USDC)."
+              : "Use this engine directly inside Antigravity, Gemini, Claude, ChatGPT, or Cursor with zero API keys — pay-per-call from $0.05 via Dual-Chain Base &amp; Solana x402 (USDC)."}</p>
           </div>
         </div>
         <div class="hg-mcp-strip-actions">

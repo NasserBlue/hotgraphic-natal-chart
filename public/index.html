@@ -2985,9 +2985,9 @@
       };
       box.innerHTML = `
         <div class="report x402-panel" style="margin-bottom:20px;">
-          <h3 style="margin-top:0;color:#393747;">Stellar x402 Passive AI-Agent Endpoints Active</h3>
+          <h3 style="margin-top:0;color:#393747;">Dual-Chain Base &amp; Solana x402 Passive AI-Agent Endpoints Active</h3>
           <p style="font-size:0.88rem;color:#737373;">Discovery: <code>/.well-known/x402.json</code> · Paid Report: HTTP ${r1.status} ($0.50 USDC) · Paid Q&amp;A: HTTP ${r2.status} ($0.10 USDC)</p>
-          <pre>${JSON.stringify({ discovery: manifest, reportInvoice: decode(r1).accepts?.[0], chatInvoice: decode(r2).accepts?.[0] }, null, 2)}</pre>
+          <pre>${JSON.stringify({ discovery: manifest, reportAccepts: decode(r1).accepts, chatAccepts: decode(r2).accepts }, null, 2)}</pre>
         </div>
       `;
     };
@@ -3080,6 +3080,6 @@
     loadZodiacReviews();
     init();
   </script>
-  <script src="/mcp-connect.js?v=6" defer></script>
+  <script src="/mcp-connect.js?v=7" defer></script>
 </body>
 </html>

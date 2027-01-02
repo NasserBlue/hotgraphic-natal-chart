@@ -2,21 +2,41 @@
  * HotGraphic Zodiac — Remote Streamable-HTTP MCP Server (JSON-RPC 2.0)
  * Exposes GET /mcp (manifest) and POST /mcp (initialize, tools/list, tools/call, ping).
  * Paid tools forward incoming x402 PAYMENT-SIGNATURE / X-PAYMENT headers to the local /paid/* routes
- * so Solana Mainnet USDC settlement happens through the exact same PayAI x402 middleware.
+ * so Dual-Chain Base (eip155:8453) & Solana Mainnet USDC settlement happens through the exact same PayAI x402 middleware.
  */
 
-export function registerZodiacMcpRoutes(app, { getPublicBaseUrl, port, solanaNetwork, solanaPayTo, trackAgentDiscovery, getSampleSummary }) {
+export function registerZodiacMcpRoutes(
+  app,
+  { getPublicBaseUrl, port, baseNetwork, basePayTo, solanaNetwork, solanaPayTo, facilitatorUrl, trackAgentDiscovery, getSampleSummary }
+) {
   const SERVER_INFO = {
     name: "hotgraphic-zodiac-mcp",
-    version: "1.0.0",
+    version: "1.1.0",
     title: "HotGraphic Zodiac & Natal Chart MCP Server"
   };
+
+  const ACCEPTED_NETWORKS = [
+    { network: baseNetwork, chain: "Base Mainnet", asset: "USDC", payTo: basePayTo },
+    { network: solanaNetwork, chain: "Solana Mainnet", asset: "USDC", payTo: solanaPayTo }
+  ];
+
+  const makeX402Meta = (price, endpoint) => ({
+    price,
+    asset: "USDC",
+    facilitator: facilitatorUrl,
+    accepts: ACCEPTED_NETWORKS,
+    network: baseNetwork,
+    payTo: basePayTo,
+    solanaNetwork,
+    solanaPayTo,
+    endpoint
+  });
 
   const TOOLS = [
     {
       name: "zodiac_ephemeris_calc",
-      description: "Compute exact VSOP87/ELP2000 10-planet ecliptic longitudes, signs, houses, element counts, and major aspects from a Gregorian birth date and city (<30ms, deterministic, $0.05 USDC via Solana x402).",
-      x402: { price: "$0.05", asset: "USDC", network: solanaNetwork, payTo: solanaPayTo, endpoint: "/paid/ephemeris-calc" },
+      description: "Compute exact VSOP87/ELP2000 10-planet ecliptic longitudes, signs, houses, element counts, and major aspects from a Gregorian birth date and city (<30ms, deterministic, $0.05 USDC via Dual-Chain Base & Solana x402).",
+      x402: makeX402Meta("$0.05", "/paid/ephemeris-calc"),
       inputSchema: {
         type: "object",
         required: ["birth_date"],
@@ -30,8 +50,8 @@ export function registerZodiacMcpRoutes(app, { getPublicBaseUrl, port, solanaNet
     },
     {
       name: "zodiac_synastry_math",
-      description: "Compute deterministic two-person synastry cross-aspects (0/60/90/120/180 deg with exact orbs), 4-way Sun/Moon element chemistry, and 180-degree balancing clusters (<30ms, $0.05 USDC via Solana x402).",
-      x402: { price: "$0.05", asset: "USDC", network: solanaNetwork, payTo: solanaPayTo, endpoint: "/paid/synastry-math" },
+      description: "Compute deterministic two-person synastry cross-aspects (0/60/90/120/180 deg with exact orbs), 4-way Sun/Moon element chemistry, and 180-degree balancing clusters (<30ms, $0.05 USDC via Dual-Chain Base & Solana x402).",
+      x402: makeX402Meta("$0.05", "/paid/synastry-math"),
       inputSchema: {
         type: "object",
         required: ["person_a", "person_b"],
@@ -60,8 +80,8 @@ export function registerZodiacMcpRoutes(app, { getPublicBaseUrl, port, solanaNet
     },
     {
       name: "zodiac_character_profile",
-      description: "Generate a full third-person Zodiac & Natal Chart Character Profile in English or Arabic with strengths, Sun/Moon balance states, Do's/Don'ts, and 7-point How-to-Deal guide ($0.50 USDC via Solana x402).",
-      x402: { price: "$0.50", asset: "USDC", network: solanaNetwork, payTo: solanaPayTo, endpoint: "/paid/natal-chart" },
+      description: "Generate a full third-person Zodiac & Natal Chart Character Profile in English or Arabic with strengths, Sun/Moon balance states, Do's/Don'ts, and 7-point How-to-Deal guide ($0.50 USDC via Dual-Chain Base & Solana x402).",
+      x402: makeX402Meta("$0.50", "/paid/natal-chart"),
       inputSchema: {
         type: "object",
         required: ["full_name", "birth_date"],
@@ -76,8 +96,8 @@ export function registerZodiacMcpRoutes(app, { getPublicBaseUrl, port, solanaNet
     },
     {
       name: "zodiac_compatibility_guide",
-      description: "Generate a full 7-section positive Two-Person Compatibility & Understanding Guide in English or Arabic ($0.50 USDC via Solana x402).",
-      x402: { price: "$0.50", asset: "USDC", network: solanaNetwork, payTo: solanaPayTo, endpoint: "/paid/compatibility" },
+      description: "Generate a full 7-section positive Two-Person Compatibility & Understanding Guide in English or Arabic ($0.50 USDC via Dual-Chain Base & Solana x402).",
+      x402: makeX402Meta("$0.50", "/paid/compatibility"),
       inputSchema: {
         type: "object",
         required: ["person_a", "person_b"],
@@ -139,9 +159,13 @@ export function registerZodiacMcpRoutes(app, { getPublicBaseUrl, port, solanaNet
       serverInfo: SERVER_INFO,
       payment: {
         protocol: "x402",
-        network: solanaNetwork,
         asset: "USDC",
-        payTo: solanaPayTo,
+        facilitator: facilitatorUrl,
+        networks: ACCEPTED_NETWORKS,
+        network: baseNetwork,
+        payTo: basePayTo,
+        solanaNetwork,
+        solanaPayTo,
         headers: ["PAYMENT-SIGNATURE", "X-PAYMENT"]
       },
       discovery: {
@@ -188,7 +212,7 @@ export function registerZodiacMcpRoutes(app, { getPublicBaseUrl, port, solanaNet
           protocolVersion: params.protocolVersion || "2025-03-26",
           capabilities: { tools: { listChanged: false } },
           serverInfo: SERVER_INFO,
-          instructions: `HotGraphic Zodiac MCP Server. Call 'zodiac_pricing_and_sample' for free, or call paid tools with a Solana Mainnet USDC x402 PAYMENT-SIGNATURE header (or call ${baseUrl}/paid/* directly via @x402/fetch).`
+          instructions: `HotGraphic Zodiac MCP Server. Call 'zodiac_pricing_and_sample' for free, or call paid tools with a Dual-Chain Base (${baseNetwork}) or Solana Mainnet USDC x402 PAYMENT-SIGNATURE header (or call ${baseUrl}/paid/* directly via @x402/fetch).`
         }
       });
     }
@@ -213,7 +237,7 @@ export function registerZodiacMcpRoutes(app, { getPublicBaseUrl, port, solanaNet
           jsonrpc: "2.0",
           id,
           result: {
-            content: [{ type: "text", text: JSON.stringify({ baseUrl, x402Network: solanaNetwork, payTo: solanaPayTo, tools: TOOLS, sample }, null, 2) }],
+            content: [{ type: "text", text: JSON.stringify({ baseUrl, facilitator: facilitatorUrl, x402Networks: ACCEPTED_NETWORKS, basePayTo, solanaPayTo, tools: TOOLS, sample }, null, 2) }],
             isError: false
           }
         });
@@ -263,10 +287,14 @@ export function registerZodiacMcpRoutes(app, { getPublicBaseUrl, port, solanaNet
                   paymentRequired: true,
                   status: 402,
                   directEndpoint: `${baseUrl}${route}`,
-                  network: solanaNetwork,
+                  facilitator: facilitatorUrl,
+                  networks: ACCEPTED_NETWORKS,
+                  network: baseNetwork,
                   asset: "USDC",
-                  payTo: solanaPayTo,
-                  howToPay: "Attach a Solana x402 PAYMENT-SIGNATURE header to POST /mcp or call the directEndpoint using @x402/fetch + @x402/svm.",
+                  payTo: basePayTo,
+                  solanaNetwork,
+                  solanaPayTo,
+                  howToPay: "Attach a Base (eip155:8453) or Solana Mainnet x402 PAYMENT-SIGNATURE header to POST /mcp or call the directEndpoint using @x402/fetch + @x402/evm or @x402/svm.",
                   paymentRequiredHeader: payReqHdr || null
                 }, null, 2)
               }]

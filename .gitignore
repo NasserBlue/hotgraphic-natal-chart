@@ -3,16 +3,3 @@ node_modules/
 *.log
 knowledge/
 data/
-mobile/node_modules/
-mobile/dist/
-mobile/builds/
-mobile/android/app/build/
-mobile/android/.gradle/
-mobile/android/build/
-mobile/android/local.properties
-mobile/android/app/src/main/assets/public/
-mobile/android/keystore.properties
-*.jks
-*.keystore
-mobile/ios/App/App/public/
-mobile/ios/DerivedData/

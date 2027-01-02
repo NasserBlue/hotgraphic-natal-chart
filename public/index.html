@@ -2996,10 +2996,7 @@
     let deferredInstallPrompt = null;
     const isStandaloneApp = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone === true;
     const isIosDevice = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isNativeCapacitor = Boolean(window.Capacitor?.isNativePlatform?.());
-    if (isNativeCapacitor && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
-    } else if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
     window.addEventListener('beforeinstallprompt', (e) => {
